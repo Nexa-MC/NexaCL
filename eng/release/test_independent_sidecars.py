@@ -59,8 +59,10 @@ class MarketSourceInputsTests(unittest.TestCase):
                              built_lock(root, ('win-x64',), source, run)['artifacts'])
             with self.assertRaisesRegex(ValueError, 'does not match'):
                 built_lock(root, RIDS, source, {**run, 'buildRun': 322})
+            major, minor, patch = map(int, source['runtimeVersion'].split('.'))
+            other_version = f'{major}.{minor}.{patch + 1}'
             with self.assertRaisesRegex(ValueError, 'does not match'):
-                built_lock(root, RIDS, {**source, 'runtimeVersion': '1.0.2'}, run)
+                built_lock(root, RIDS, {**source, 'runtimeVersion': other_version}, run)
             provenance_path(root, 'osx-arm64').unlink()
             with self.assertRaisesRegex(ValueError, 'Missing'):
                 built_lock(root, RIDS, source, run)
