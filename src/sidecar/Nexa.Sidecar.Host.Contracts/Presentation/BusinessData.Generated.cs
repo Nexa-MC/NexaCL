@@ -37,5 +37,6 @@ public enum SidecarNxmlOperation : global::System.UInt32
     Replace = 6,
     Page = 7,
     OnboardingPage = 8,
+    Dialog = 9,
 }
 

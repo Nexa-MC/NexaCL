@@ -114,10 +114,10 @@ internal sealed partial class ServiceWireReader
         var p0 = Int64();
         return new global::Nexa.Sidecar.Host.Presentation.Data.HostPresentationRevision(p0);
     }
-    internal global::Nexa.Sidecar.Host.Presentation.Data.SidecarNxmlOperation SidecarNxmlOperation() { uint value = UInt32(); return value is 1u or 2u or 3u or 4u or 5u or 6u or 7u or 8u ? (global::Nexa.Sidecar.Host.Presentation.Data.SidecarNxmlOperation)value : throw new global::System.IO.InvalidDataException("Invalid service enum."); }
+    internal global::Nexa.Sidecar.Host.Presentation.Data.SidecarNxmlOperation SidecarNxmlOperation() { uint value = UInt32(); return value is 1u or 2u or 3u or 4u or 5u or 6u or 7u or 8u or 9u ? (global::Nexa.Sidecar.Host.Presentation.Data.SidecarNxmlOperation)value : throw new global::System.IO.InvalidDataException("Invalid service enum."); }
 }
 
 internal static class ServiceWireSchema
 {
-    internal const string Fingerprint = "7817A2380E907D3F844BB94852F447F1FE68C6726B2070EB65E41BCA50A9016D";
+    internal const string Fingerprint = "D347DA357D7B56AA141691E2CDDB51EE93FA5BB7A44DB84897DBE506CD1149C0";
 }
