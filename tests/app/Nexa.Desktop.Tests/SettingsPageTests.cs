@@ -420,58 +420,16 @@ internal static partial class Program
         AssertTrue(SpinWait.SpinUntil(() => fixture.Foundation.Host.Settings.GetValue<string>("LaunchAdvanceGame").Value == "--fullscreen", TimeSpan.FromSeconds(5)));
     }
 
-    private static void SettingsPlatformReadsAndRefreshesServiceSnapshot()
+    private static void SettingsOmitsDevicePageAndPreservesUpdateLayout()
     {
         using var fixture = new LaunchPageFixture(new ImmediateInstanceSource([]));
-        // Test the sealed read/refresh presentation contract, independently of real Java
-        // discovery and OS hardware probe deadlines on the developer machine.
-        var queries = new Nexa.Xsr.Runtime.XsrQueryRouterBuilder();
-        fixture.Foundation.Queries.TryResolve(SettingsPolicyContract.CatalogQuery, out var catalog);
-        fixture.Foundation.Queries.TryResolve(SettingsPolicyContract.EffectiveQuery, out var effective);
-        queries.Register<SettingsCatalogQuery, SettingsCatalogSnapshot>(SettingsPolicyContract.CatalogQuery,
-            (query, token) => fixture.Foundation.Queries.QueryAsync<SettingsCatalogQuery, SettingsCatalogSnapshot>(catalog, query, cancellationToken: token));
-        queries.Register<SettingsEffectiveQuery, SettingsEffectiveSnapshot>(SettingsPolicyContract.EffectiveQuery,
-            (query, token) => fixture.Foundation.Queries.QueryAsync<SettingsEffectiveQuery, SettingsEffectiveSnapshot>(effective, query, cancellationToken: token));
-        long machineRevision = 0;
-        queries.Register<Nexa.Services.Capabilities.MachineCapabilityQuery, Nexa.Services.Capabilities.MachineCapabilitySnapshot>(
-            Nexa.Services.Capabilities.MachineCapabilityStateContract.SnapshotQuery, (_, _) => new(XsrResult.Success(
-                new Nexa.Services.Capabilities.MachineCapabilitySnapshot(machineRevision, DateTimeOffset.UtcNow,
-                    [Nexa.Services.Capabilities.MachineCapabilityCatalog.Os.Observe("Test OS", DateTimeOffset.UtcNow, "fixture")]))));
-        var commands = new Nexa.Xsr.Runtime.XsrCommandRouterBuilder();
-        commands.Register<Nexa.Services.Capabilities.MachineCapabilityRefresh>(Nexa.Services.Capabilities.MachineCapabilityStateContract.RefreshCommand, (_, token) =>
-        {
-            fixture.Store.Publish(fixture.Store.Resolve(Nexa.Services.Capabilities.MachineCapabilityStateContract.RevisionKey), ++machineRevision, cancellationToken: token);
-            return new(XsrResult.Success());
-        });
-        using var settings = new SettingsPageController(fixture.Shell, fixture.Intents, queries.Build(new NoopDispatchObserver()), commands.Build(new NoopDispatchObserver()), fixture.Store, fixture.Feedback);
+        using var settings = new SettingsPageController(fixture.Shell, fixture.Intents, fixture.Foundation.Queries,
+            fixture.Foundation.Commands, fixture.Store, fixture.Feedback);
         fixture.Shell.Renderer.ReducedMotion = true;
         fixture.Controller.SettingsPage = settings.Page;
         Emit(fixture.Intents, "ui.navigation.settings");
         var scene = fixture.Shell.Render(new(1000, 650));
-        Emit(fixture.Intents, "ui.settings.section", FindByKey(fixture.Shell, scene, "SettingsNav.platform").Entity);
-        bool Ready()
-        {
-            scene = fixture.Shell.Render(new(1000, 650));
-            bool found = false;
-            fixture.Shell.Tree.Walk(settings.Page, entity => { found |= fixture.Shell.Tree.Name(entity) == "PlatformCapability.platform.os"; return true; });
-            return found;
-        }
-        AssertTrue(SpinWait.SpinUntil(Ready, TimeSpan.FromSeconds(5)));
-        var id = fixture.Store.Resolve(Nexa.Services.Capabilities.MachineCapabilityStateContract.RevisionKey);
-        foreach (var body in scene.Nodes.Where(node => fixture.Shell.Tree.Name(node.Entity).StartsWith("PlatformCard.", StringComparison.Ordinal)
-            && fixture.Shell.Tree.Name(node.Entity).EndsWith(".Body", StringComparison.Ordinal)))
-        {
-            var card = scene.Nodes.Single(node => node.Entity == fixture.Shell.Tree.Parent(body.Entity));
-            AssertTrue(Math.Abs(body.Rect.X - card.Rect.X - 16) < .01);
-            AssertTrue(Math.Abs(card.Rect.Width - body.Rect.Width - 32) < .01);
-        }
-        long before = fixture.Store.Read<long>(id).Value;
-        var refresh = FindByKey(fixture.Shell, scene, "PlatformRefresh");
-        AssertTrue(fixture.Shell.Tree.GetComponent<XsrUiImage>(refresh.Entity) is not null);
-        AssertTrue(fixture.Shell.Tree.GetComponent<XsrUiText>(refresh.Entity) is null);
-        Emit(fixture.Intents, "ui.settings.platform.refresh", FindByKey(fixture.Shell, scene, "PlatformRefresh").Entity);
-        AssertTrue(SpinWait.SpinUntil(() => { Ready(); return fixture.Store.Read<long>(id).Value > before; }, TimeSpan.FromSeconds(5)));
-        AssertTrue(SpinWait.SpinUntil(Ready, TimeSpan.FromSeconds(5)));
+        AssertFalse(HasKey(fixture.Shell, scene, "SettingsNav.platform"));
         settings.ConfigureUpdates(fixture.Foundation.Queries, new("2.0.0.alpha.5", "win-x64", "alpha"), _ => { });
         Emit(fixture.Intents, "ui.settings.section", FindByKey(fixture.Shell, scene, "SettingsNav.advanced").Entity);
         foreach (var width in new[] { 760d, 1000d })

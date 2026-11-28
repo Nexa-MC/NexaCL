@@ -7,6 +7,8 @@ namespace Nexa.Desktop.Ui;
 
 internal sealed partial class SettingsPageController
 {
+    internal Func<Task<string?>>? PickRemediationJava { get; set; }
+
     private static readonly XsrSemanticId ScanJava = XsrSemanticId.Parse("ui.settings.java.scan");
     private static readonly XsrSemanticId ChooseJava = XsrSemanticId.Parse("ui.settings.java.choose");
     private static readonly XsrSemanticId AddJava = XsrSemanticId.Parse("ui.settings.java.add");

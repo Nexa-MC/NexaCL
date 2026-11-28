@@ -96,7 +96,7 @@ internal static partial class Program
                         window.Surface.CommitScene();
                     }, timeout.Token);
                 }
-                if (!visited.Contains("platform")) throw new InvalidOperationException("The gesture must actually enter device capabilities.");
+                if (visited.Contains("platform") || !visited.Contains("privacy")) throw new InvalidOperationException("The gesture must reach privacy without exposing the retired device page.");
                 if (visited.Count < 8) throw new InvalidOperationException("The gesture must traverse settings rather than only scroll a page.");
                 File.WriteAllLines(Path.Combine(output, "settings-drag.csv"), samples.Select(s =>
                     FormattableString.Invariant($"{s.Section},{s.Milliseconds:F4},{s.Bytes},{s.Collections}"))

@@ -81,8 +81,7 @@ internal sealed partial class SettingsPageController : IDisposable
     private void OnIntent(object? sender, DesktopUiIntentEventArgs args)
     {
         if (_shell.Stage.Navigation.Current != Page) return;
-        if (args.Intent.Command == ThemeAction || IsContentSelectionIntent(args.Intent.Command) || IsRuntimeTraceIntent(args.Intent.Command) || IsRuntimeDiagnosticsIntent(args.Intent.Command) || args.Intent.Command == IdentityAction || args.Intent.Command == ContentWorkspaceAction || args.Intent.Command == LauncherMigrationAction || args.Intent.Command == LaunchProfileAction || IsDeveloperDiagnosticsIntent(args.Intent.Command) || IsHookIntent(args.Intent.Command) || IsProxyIntent(args.Intent.Command) || IsStoragePreferencesIntent(args.Intent.Command) || IsJavaInventoryIntent(args.Intent.Command) || IsSettingsTransferIntent(args.Intent.Command) || IsUpdateIntent(args.Intent.Command) || args.Intent.Command == ScreenshotPreviewAction || args.Intent.Command == ManagementAction || args.Intent.Command == Inherit || args.Intent.Command == Select || args.Intent.Command == Edit || args.Intent.Command == Choice || args.Intent.Command == ArgumentAdd || args.Intent.Command == ArgumentRemove || args.Intent.Command == RefreshPlatform) _pending.Enqueue(args.Intent);
-        else if (args.Intent.Command == RemediationExecuted) OnPlatformRemediation(sender, args);
+        if (args.Intent.Command == ThemeAction || IsContentSelectionIntent(args.Intent.Command) || IsRuntimeTraceIntent(args.Intent.Command) || IsRuntimeDiagnosticsIntent(args.Intent.Command) || args.Intent.Command == IdentityAction || args.Intent.Command == ContentWorkspaceAction || args.Intent.Command == LauncherMigrationAction || args.Intent.Command == LaunchProfileAction || IsDeveloperDiagnosticsIntent(args.Intent.Command) || IsHookIntent(args.Intent.Command) || IsProxyIntent(args.Intent.Command) || IsStoragePreferencesIntent(args.Intent.Command) || IsJavaInventoryIntent(args.Intent.Command) || IsSettingsTransferIntent(args.Intent.Command) || IsUpdateIntent(args.Intent.Command) || args.Intent.Command == ScreenshotPreviewAction || args.Intent.Command == ManagementAction || args.Intent.Command == Inherit || args.Intent.Command == Select || args.Intent.Command == Edit || args.Intent.Command == Choice || args.Intent.Command == ArgumentAdd || args.Intent.Command == ArgumentRemove) _pending.Enqueue(args.Intent);
     }
     private void OnFrame(object? sender, EventArgs args)
     {
@@ -102,7 +101,7 @@ internal sealed partial class SettingsPageController : IDisposable
                 CancelContentIntegrity();
                 CancelIdentityRead(); CancelManagementRead(); CancelOfflineReadiness(); CancelWorldSnapshots(); CancelOnlineContent(); CancelModRemovalPreview(); CancelSettingsTransfer(); CancelJavaInventory(); CancelDiskLogExport(); CancelDiagnosticExport(); CancelStoragePreferences(); CancelContentWorkspace(); CancelLauncherMigration();
                 ReleaseContentGraph();
-                RetireHardwareAdvice(); RetireDeveloperDiagnostics(); RetireRuntimeDiagnostics(); RetireRuntimeTrace(); CancelAdvancedWorkspace();
+                RetireDeveloperDiagnostics(); RetireRuntimeDiagnostics(); RetireRuntimeTrace(); CancelAdvancedWorkspace();
             }
             _visible = visible;
             if (visible && _catalog is not null && DeveloperDiagnosticsVisible) BuildSections();
@@ -139,11 +138,6 @@ internal sealed partial class SettingsPageController : IDisposable
             _instance = instance; _reading = null; _values = null; _revision = -1;
             ResetManagement();
             if (_catalog is not null) BuildSections(navigating: true);
-        }
-        if (!deferFactUpdates)
-        {
-            if (_instanceDirectory is null) UpdatePlatformCapabilities();
-            UpdateHardwareAdvice();
         }
         if (_catalog is null)
         {
@@ -211,7 +205,6 @@ internal sealed partial class SettingsPageController : IDisposable
                 TrackHookInheritance(inheritKey, _writing);
                 continue;
             }
-            if (intent.Command == RefreshPlatform) { RefreshPlatformCapabilities(); continue; }
             if (intent.Command == Select && _navigation.TryGetValue(intent.Source, out string? page) && page != _selected)
             {
                 SwitchPage(page);
@@ -235,8 +228,6 @@ internal sealed partial class SettingsPageController : IDisposable
         if (deferFactUpdates)
         {
             UpdateIndependentFacts();
-            if (_instanceDirectory is null) UpdatePlatformCapabilities();
-            UpdateHardwareAdvice();
         }
         UpdateManagement();
         UpdateRecoveryStorage();
@@ -273,7 +264,7 @@ internal sealed partial class SettingsPageController : IDisposable
         CancelWorldDetails();
         CloseScreenshotPreview(restoreFocus: false); CancelScreenshotThumbnails();
         CancelContentIntegrity();
-        RetireHardwareAdvice(); RetireDeveloperDiagnostics(); RetireRuntimeDiagnostics(); RetireRuntimeTrace(); CancelAdvancedWorkspace();
+        RetireDeveloperDiagnostics(); RetireRuntimeDiagnostics(); RetireRuntimeTrace(); CancelAdvancedWorkspace();
         CancelIdentityRead(); CancelSettingsTransfer(); CancelJavaInventory(); CancelDiskLogExport(); CancelStoragePreferences(); CancelContentWorkspace(); CancelLauncherMigration();
         CancelOfflineReadiness(); CancelWorldSnapshots(); CancelInstanceDiagnostics(); CancelAdvancedLaunchDiagnostics(); CancelFileWorkspace();
         _scrollPositions[_selected] = _shell.Tree.GetComponent<XsrUiScroll>(_sections)!.OffsetY;
@@ -344,7 +335,6 @@ internal sealed partial class SettingsPageController : IDisposable
             if (focus == "ManagementContentSearch" && _contentSearch.IsAssigned) _shell.Renderer.Focus(_contentSearch, showIndicator: false);
             return;
         }
-        if (_selected == "platform") { BuildPlatformCapabilities(); return; }
         if (_selected == "about") { BuildAboutPage(); return; }
         if (_selected == "advanced") BuildUpdateCard();
         if (_instanceDirectory is null && _selected == "storage") BuildStoragePreferences();
@@ -527,7 +517,7 @@ internal sealed partial class SettingsPageController : IDisposable
     {
         RetireThemeScope();
         CancelContentIntegrity();
-        RetireHardwareAdvice(); RetireDeveloperDiagnostics(); RetireRuntimeDiagnostics(); RetireRuntimeTrace(); CancelAdvancedWorkspace();
+        RetireDeveloperDiagnostics(); RetireRuntimeDiagnostics(); RetireRuntimeTrace(); CancelAdvancedWorkspace();
         _disposed = true; CancelIdentityRead(); CancelSettingsTransfer(); CancelJavaInventory(); CancelDiskLogExport(); CancelDiagnosticExport(); CancelStoragePreferences(); CancelContentWorkspace(); CancelLauncherMigration(); CancelManagementRead(); CancelOfflineReadiness(); CancelWorldSnapshots(); CancelOnlineContent(); CancelModRemovalPreview(); _updateStop.Cancel(); _updateCheckStop?.Dispose(); _intents.IntentEmitted -= OnIntent; _shell.Renderer.FramePreparing -= OnFrame;
     }
 }

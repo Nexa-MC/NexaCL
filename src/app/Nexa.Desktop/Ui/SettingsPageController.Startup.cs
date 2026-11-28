@@ -52,7 +52,7 @@ internal sealed partial class SettingsPageController
             OnFrame(this, EventArgs.Empty);
             Task[] pending = new Task?[]
             {
-                _reading, _catalogReading, _machineReading, _hardwareAdviceRead,
+                _reading, _catalogReading,
                 _identityRead, _managementRead, _storageStatusRead, _javaInventoryRead,
                 _launchProfilesReading, _runtimeTraceRead,
                 _updatePolicyReading,

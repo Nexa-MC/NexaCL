@@ -271,7 +271,7 @@ internal static partial class Program
     private static void SettingsCatalogLocksFinalIa()
     {
         var catalog = SettingsCatalog.Read(new(true));
-        AssertEqual(10, catalog.GlobalPages.Count); AssertEqual(9, catalog.InstancePages.Count); AssertEqual(10, catalog.InstanceSettingsSections.Count);
+        AssertFalse(catalog.GlobalPages.Any(page => page.Id == "platform")); AssertEqual(9, catalog.GlobalPages.Count); AssertEqual(9, catalog.InstancePages.Count); AssertEqual(10, catalog.InstanceSettingsSections.Count);
         AssertEqual(529, catalog.Entries.Count);
         foreach (string key in new[] { "game.cpu-sets", "game.process-quality", "game.cpu-quota-percent", "game.process-memory-limit-mib", "game.io-read-limit-mib", "game.io-write-limit-mib" })
         {
