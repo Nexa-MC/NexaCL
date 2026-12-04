@@ -19,7 +19,7 @@ internal sealed partial class SettingsPageController
         if (OpenAboutLink is { } open)
         {
             _managementActions[nodes[ProductPresentationText.Raw("settings.about.sourceKey")]] = () => open(new Uri(Nexa.Services.LauncherRepository.Url));
-            _managementActions[nodes[ProductPresentationText.Raw("settings.about.licenseKey")]] = () => open(new Uri(Nexa.Services.LauncherRepository.Url + "/blob/refactor/xsr/LICENSE"));
+            _managementActions[nodes[ProductPresentationText.Raw("settings.about.licenseKey")]] = () => open(new Uri(Nexa.Services.LauncherRepository.Url + "/blob/main/LICENSE"));
             _managementActions[nodes[ProductPresentationText.Raw("settings.about.contributorsKey")]] = () => open(new Uri(Nexa.Services.LauncherRepository.Url + "/graphs/contributors"));
         }
         if (ExportDiagnostics is not null) BuildDiagnosticExportControls(nodes["AboutDiagnosticActions"]);
