@@ -14,6 +14,7 @@
 
   {"source":"来自局域网的服务器 {data address}","en":"LAN server {data address}","zh-Hant":"來自區域網路的伺服器 {data address}"},
   {"source": "确定", "en": "OK", "zh-Hant": "確定"},
+  {"source": "错误", "en": "Error", "zh-Hant": "錯誤"},
   {"source": "权限不足", "en": "Insufficient permission", "zh-Hant": "權限不足"},
   {"source": "深度清理", "en": "Deep cleanup", "zh-Hant": "深度清理"},
   {"source": "逐进程工作集观察减少量", "en": "Observed per-process working-set reduction", "zh-Hant": "逐程序工作集觀察減少量"},

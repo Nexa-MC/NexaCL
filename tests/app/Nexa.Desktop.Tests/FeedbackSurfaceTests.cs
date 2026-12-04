@@ -126,9 +126,9 @@ internal static partial class Program
         AssertClose(expectedX, host.Rect.X);
         AssertClose(size.Height - 18, host.Rect.Y + host.Rect.Height);
         AssertTrue(notifications.All(node => Math.Abs(node.Rect.X - expectedX) < .001));
-        XsrUiSceneNode compact = notifications.Single(node => node.Label!.StartsWith("Info：", StringComparison.Ordinal));
-        XsrUiSceneNode wrapped = notifications.Single(node => node.Label!.StartsWith("Warn：", StringComparison.Ordinal));
-        XsrUiSceneNode compactError = notifications.Single(node => node.Label!.StartsWith("Error：", StringComparison.Ordinal));
+        XsrUiSceneNode compact = notifications.Single(node => node.Label!.StartsWith("提示：", StringComparison.Ordinal));
+        XsrUiSceneNode wrapped = notifications.Single(node => node.Label!.StartsWith("警告：", StringComparison.Ordinal));
+        XsrUiSceneNode compactError = notifications.Single(node => node.Label!.StartsWith("错误：", StringComparison.Ordinal));
         AssertClose(62, compact.Rect.Height);
         AssertClose(82, wrapped.Rect.Height);
         AssertClose(compact.Rect.Height, compactError.Rect.Height);
@@ -148,19 +148,19 @@ internal static partial class Program
         AssertTrue(summary.TextTrimsOverflow);
 
         AssertNotificationPresentation(
-            notifications.Single(node => node.Label!.StartsWith("Info：", StringComparison.Ordinal)),
+            notifications.Single(node => node.Label!.StartsWith("提示：", StringComparison.Ordinal)),
             XsrUiLiveSetting.Polite,
             new XsrUiColor(244, 248, 255, 252));
         AssertNotificationPresentation(
-            notifications.Single(node => node.Label!.StartsWith("Warn：", StringComparison.Ordinal)),
+            notifications.Single(node => node.Label!.StartsWith("警告：", StringComparison.Ordinal)),
             XsrUiLiveSetting.Assertive,
             new XsrUiColor(255, 249, 235, 252));
         AssertNotificationPresentation(
-            notifications.Single(node => node.Label!.StartsWith("Error：", StringComparison.Ordinal)),
+            notifications.Single(node => node.Label!.StartsWith("错误：", StringComparison.Ordinal)),
             XsrUiLiveSetting.Assertive,
             new XsrUiColor(255, 244, 245, 252));
 
-        foreach (string level in new[] { "Info", "Warn", "Error" })
+        foreach (string level in new[] { "提示", "警告", "错误" })
         {
             scene = fixture.Shell.Render(size);
             XsrUiSceneNode close = scene.Nodes.Single(node =>
@@ -200,7 +200,7 @@ internal static partial class Program
         XsrUiSceneNode viewport = FindByKey(fixture.Shell, scene, "DialogMessageViewport");
         XsrUiSceneNode accept = FindByKey(fixture.Shell, scene, "DialogAccept");
         AssertEqual(complete, message.Text);
-        AssertEqual("OK", accept.Text);
+        AssertEqual("确定", accept.Text);
         AssertFalse(HasKey(fixture.Shell, scene, "DialogCancel"));
         AssertTrue(viewport.Scroll is { ShowsVerticalIndicator: true, CanScrollVertically: true });
         AssertTrue(viewport.Scroll!.Value.ContentHeight > viewport.Scroll.Value.ViewportHeight);

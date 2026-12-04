@@ -152,7 +152,7 @@ internal static partial class Program
         XsrUiSceneNode feedback = scene.Nodes.Single(node =>
             node.Role == XsrUiSemanticRole.Status
             && node.Label!.Contains("账户档案", StringComparison.Ordinal));
-        AssertEqual("Warn", feedback.Label![..4]);
+        AssertEqual("警告", feedback.Label![..2]);
         AssertClose(XsrUiShell.ExpandedRailWidth + 18, feedback.Rect.X);
         AssertClose(size.Height - 18, feedback.Rect.Y + feedback.Rect.Height);
         AssertFalse(FindByKey(fixture.Shell, scene, "CardVersion").Rect.Contains(

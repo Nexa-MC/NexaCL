@@ -15,14 +15,14 @@
   <Text Key="command.error.unknown" Content="未知导航命令；使用 --list-commands 查看可用命令。" />
   <Text Key="command.error.format" Content="命令行选项格式无效。" />
   <Text Key="command.error.conflict" Content="命令列表与导航命令不能同时使用。" />
-  <Text Key="notification.info" Content="Info" />
-  <Text Key="notification.warn" Content="Warn" />
-  <Text Key="notification.error" Content="Error" />
+  <Text Key="notification.info" Content="提示" />
+  <Text Key="notification.warn" Content="警告" />
+  <Text Key="notification.error" Content="错误" />
   <Text Key="notification.icon.info" Content="lucide/info" />
   <Text Key="notification.icon.warn" Content="lucide/triangle-alert" />
   <Text Key="notification.icon.error" Content="lucide/circle-x" />
   <Text Key="common.close" Content="关闭" />
   <Text Key="common.confirm" Content="确认" />
   <Text Key="common.cancel" Content="取消" />
-  <Text Key="common.ok" Content="OK" />
+  <Text Key="common.ok" Content="确定" />
 </StackPanel>

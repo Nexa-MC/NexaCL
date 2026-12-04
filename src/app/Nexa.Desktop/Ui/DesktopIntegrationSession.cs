@@ -46,7 +46,8 @@ internal sealed class DesktopIntegrationSession : IAsyncDisposable
 
     internal DesktopIntegrationSession(XsrUiShell shell, DesktopUiIntentSink intents, XsrStateStore state,
         AvaloniaUiPlatformActions platform, DesktopSingleInstance? instance, string[] args, Action<string> report,
-        Action<string>? openFile = null, bool registerProtocol = true, Action<string>? notify = null, Action<string>? openExtension = null, Action<string>? openTheme = null, Action<string, string>? openInstance = null)
+        Action<string>? openFile = null, bool registerProtocol = true, Action<string>? notify = null, Action<string>? openExtension = null, Action<string>? openTheme = null, Action<string, string>? openInstance = null,
+        Action<string>? log = null)
     {
         _state = state; _platform = platform; _instance = instance; _report = report; _intents = intents; _shell = shell;
         _openInstance = openInstance; _openExtension = openExtension; _openFile = openFile; _openTheme = openTheme; _notify = notify ?? report;
@@ -98,7 +99,8 @@ internal sealed class DesktopIntegrationSession : IAsyncDisposable
         _registration = registerProtocol ? Task.Run(async () =>
         {
             string? error = await DesktopProtocolRegistration.RegisterAsync(_stop.Token).ConfigureAwait(false);
-            if (!_stop.IsCancellationRequested && error is not null) report(error);
+            // Background self-registration is not user-actionable; the explicit settings action reports.
+            if (!_stop.IsCancellationRequested && error is not null) (log ?? report)(error);
         }) : Task.CompletedTask;
     }
 
