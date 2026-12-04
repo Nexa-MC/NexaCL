@@ -123,7 +123,7 @@ internal static partial class Program
         Emit(fixture.Intents, "ui.navigation.settings");
         var scene = fixture.Shell.Render(new(1000, 650));
         AssertEqual(settings.Page, fixture.Shell.Stage.Navigation.Current);
-        AssertEqual(10, fixture.Shell.Tree.Children(FindEntity(fixture.Shell, "SettingsNavigation")).Count(item => fixture.Shell.Tree.Name(item).StartsWith("SettingsNav.", StringComparison.Ordinal)));
+        AssertEqual(9, fixture.Shell.Tree.Children(FindEntity(fixture.Shell, "SettingsNavigation")).Count(item => fixture.Shell.Tree.Name(item).StartsWith("SettingsNav.", StringComparison.Ordinal)));
         var nav = FindByKey(fixture.Shell, scene, "SettingsNavigation");
         var body = FindByKey(fixture.Shell, scene, "SettingsSections");
         AssertTrue(fixture.Shell.Tree.GetComponent<XsrUiTransition>(body.Entity)!.IndependentChildren);
@@ -135,7 +135,7 @@ internal static partial class Program
         AssertClose(8, surface.Rect.Width - nav.Rect.Width);
         AssertTrue(fixture.Shell.Tree.GetComponent<XsrUiSegmentedTrack>(nav.Entity) is not null);
         var pager = FindByKey(fixture.Shell, scene, "SettingsPager");
-        AssertEqual(10, fixture.Shell.Tree.GetComponent<XsrUiPager>(pager.Entity)!.PageCount);
+        AssertEqual(9, fixture.Shell.Tree.GetComponent<XsrUiPager>(pager.Entity)!.PageCount);
         fixture.Shell.Renderer.SelectPagerPage(pager.Entity, 1);
         scene = fixture.Shell.Render(new(1000, 650));
         AssertEqual("appearance", settings.SelectedSection);

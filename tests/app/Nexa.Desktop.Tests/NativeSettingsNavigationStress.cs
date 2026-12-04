@@ -1,7 +1,7 @@
+using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Media.Imaging;
-using System.Diagnostics;
 using Nexa.Desktop.Ui;
 using Nexa.Services.Capabilities;
 using Nexa.Xsr.Renderer;
