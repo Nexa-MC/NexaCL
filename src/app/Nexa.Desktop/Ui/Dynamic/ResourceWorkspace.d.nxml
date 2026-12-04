@@ -26,6 +26,7 @@
         <Button Key="ResourceSearchButton" Content="{data searchCaption}" Localize="{data searchLocalize}" Command="ui.resources.action" Class="resource-base resource-button resource-search-button" Label="{data searchCaption}" />
         <Button Key="ResourceCurrentInstance" Content="当前版本" Enabled="{data currentEnabled}" Command="ui.resources.action" Class="resource-base resource-button resource-current" Label="当前版本" />
         <Button Key="ResourceReset" Content="重置" Command="ui.resources.action" Class="resource-base resource-button resource-reset" Label="重置" />
+        <Button Key="ResourceImportModpack" Content="导入整合包" IsVisible="{data importModpackVisible}" Command="ui.resources.action" Class="resource-base resource-button resource-import" Label="导入整合包" />
       </StackPanel>
       <Dynamic Key="ResourceFilterSlot" />
       <Dynamic Key="ResourceExtensionCard" IsVisible="{data extensionVisible}" Scroll="true" ScrollGesture="true" Class="layout-ResourcesPage-ResourceExtensionCard resource-base resource-extension" />

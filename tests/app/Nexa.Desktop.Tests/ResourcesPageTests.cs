@@ -36,6 +36,32 @@ internal static partial class Program
         AssertEqual("selected-game-root", installed!.RootDirectory); AssertEqual("Version", installed.VersionId);
     }
 
+    private static void ResourceModpackTabImportsLocalArchiveThroughFileAdmission()
+    {
+        using var fixture = new LaunchPageFixture(new ImmediateInstanceSource([]));
+        var queries = new XsrQueryRouterBuilder();
+        queries.Register<ResourceSearchQuery, ResourceSearchResult>(ResourceCatalogContract.Search, (_, _) => ValueTask.FromResult(XsrResult.Success(new ResourceSearchResult([], 0, 0))));
+        using var page = new ResourcesPageController(fixture.Shell, fixture.Intents, queries.Build(new NoopDispatchObserver()), fixture.Store, _ => { });
+        int picks = 0;
+        List<string> opened = [];
+        page.ConfigureModpackImport(() => { picks++; return Task.FromResult<string?>(picks == 1 ? "/packs/demo.mrpack" : null); }, opened.Add);
+        fixture.Shell.Stage.Navigation.Replace(page.Page); fixture.Shell.Renderer.ReducedMotion = true;
+        bool Visible() => fixture.Shell.Tree.GetComponent<XsrUiElement>(page.Find("ResourceImportModpack"))!.IsVisible;
+        fixture.Shell.Render(new(1000, 650));
+        AssertFalse(Visible());
+        Emit(fixture.Intents, "ui.resources.action", page.Find("ResourceCategory.2"));
+        AssertTrue(SpinWait.SpinUntil(() => { fixture.Shell.Render(new(1000, 650)); return Visible(); }, TimeSpan.FromSeconds(5)));
+        Emit(fixture.Intents, "ui.resources.action", page.Find("ResourceImportModpack"));
+        AssertTrue(SpinWait.SpinUntil(() => { fixture.Shell.Render(new(1000, 650)); return opened.Count == 1; }, TimeSpan.FromSeconds(5)));
+        AssertEqual("/packs/demo.mrpack", opened[0]);
+        Emit(fixture.Intents, "ui.resources.action", page.Find("ResourceImportModpack"));
+        AssertTrue(SpinWait.SpinUntil(() => { fixture.Shell.Render(new(1000, 650)); return picks == 2; }, TimeSpan.FromSeconds(5)));
+        fixture.Shell.Render(new(1000, 650));
+        AssertEqual(1, opened.Count); // A canceled picker does not start an installation.
+        Emit(fixture.Intents, "ui.resources.action", page.Find("ResourceCategory.1"));
+        AssertTrue(SpinWait.SpinUntil(() => { fixture.Shell.Render(new(1000, 650)); return !Visible(); }, TimeSpan.FromSeconds(5)));
+    }
+
     private static void ResourceLanguageUsesOriginalMetadataAndRejectsLateChineseTranslations()
     {
         using var fixture = new LaunchPageFixture(new ImmediateInstanceSource([]));

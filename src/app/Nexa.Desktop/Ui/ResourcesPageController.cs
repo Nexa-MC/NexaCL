@@ -45,6 +45,11 @@ internal sealed partial class ResourcesPageController : IDisposable
     private Func<Task<string?>>? _pickDownload;
     private Func<string?>? _modpackRoot;
     internal void ConfigureModpackRoot(Func<string?> root) => _modpackRoot = root;
+    private Func<Task<string?>>? _pickModpack;
+    private Action<string>? _openModpack;
+    private bool _pickingModpack;
+    /// <summary>Routes a picked local archive through the same admission, preview and confirmation as a dropped file.</summary>
+    internal void ConfigureModpackImport(Func<Task<string?>> pick, Action<string> open) { _pickModpack = pick; _openModpack = open; }
     private DesktopFeedbackService? _feedback;
     private readonly CancellationTokenSource _downloadsStop = new();
     private CancellationTokenSource _planStop = new();
@@ -100,6 +105,7 @@ internal sealed partial class ResourcesPageController : IDisposable
         workspaceData["initialLoading"] = "false";
         workspaceData["appendLoading"] = "false";
         workspaceData["mirrorEnabled"] = Flag(_region.IsMainlandChina);
+        workspaceData["importModpackVisible"] = "false";
         _workspace = AppendResource(_entities["ResourceWorkspaceSlot"], "ResourceWorkspace.d.nxml", workspaceData);
         InitializeCatalogVirtualMetrics();
         _filters = AppendResource(_entities["ResourceFilterSlot"], "ResourceFilters.d.nxml", new()
@@ -121,6 +127,7 @@ internal sealed partial class ResourcesPageController : IDisposable
         { string captured = kind; BindResource("Resource" + kind, () => OpenFilter(captured)); }
         BindResource("ResourceSearchButton", () => { if (_sidecarSignals?.CatchResourceSearch() != true) Search(); });
         BindResource("ResourceCurrentInstance", UseCurrentInstance);
+        BindResource("ResourceImportModpack", () => _ = ImportLocalModpackAsync());
         BindResource("ResourceReset", () =>
         {
             _shell.Renderer.SetTextInputValue(_search, "");
@@ -237,7 +244,8 @@ internal sealed partial class ResourcesPageController : IDisposable
                 _shell.Tree.MarkDirty(entity, XsrUiDirtyKinds.Paint);
             }
         }
-        WorkspaceResource(("currentEnabled", Flag(_instanceReading is null && _selectedInstance?.Invoke() is not null)));
+        WorkspaceResource(("currentEnabled", Flag(_instanceReading is null && _selectedInstance?.Invoke() is not null)),
+            ("importModpackVisible", Flag(_openModpack is not null && !_favoriteMode && _filter.Kind == ResourceKind.Modpack)));
         if (!_started) { _started = true; ReadFavorites(); Search(); }
         while (_pending.TryDequeue(out var source)) if (AdmitResource(source) && _actions.TryGetValue(source, out var action)) action();
         if (_instanceReading is { IsCompleted: true } instanceReading)
@@ -373,6 +381,19 @@ internal sealed partial class ResourcesPageController : IDisposable
     }
     internal void ConfigureInstanceFilter(XsrQueryRouter queries, Func<MinecraftInstallEditQuery?> selected, XsrCommandRouter? catalogCommands = null)
     { _instanceQueries = queries; _selectedInstance = selected; _resourceCatalogCommands = catalogCommands; }
+    private async Task ImportLocalModpackAsync()
+    {
+        if (_pickModpack is not { } pick || _openModpack is not { } open || _pickingModpack) return;
+        _pickingModpack = true;
+        try
+        {
+            if (await pick().ConfigureAwait(false) is { Length: > 0 } file && !_disposed) open(file);
+        }
+        catch (Exception error) when (error is not OutOfMemoryException and not AccessViolationException)
+        { if (!_disposed) _feedback?.Error(error.Message, localizeMessage: false); }
+        finally { _pickingModpack = false; }
+    }
+
     private void UseCurrentInstance()
     {
         if (_selectedInstance?.Invoke() is not { } query || _instanceQueries is null || !_instanceQueries.TryResolve(MinecraftInstallEditContract.Query, out var route)) return;

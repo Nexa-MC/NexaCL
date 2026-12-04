@@ -7,6 +7,7 @@
 .resource-search-button { Width: 56; }
 .resource-current { Width: 76; }
 .resource-reset { Width: 48; }
+.resource-import { Width: 92; }
 .resource-track { Orientation: Horizontal; Spacing: 0; MaxWidth: 960; Background: #f1f5fa; Foreground: #2b3340; CornerRadius: 10; }
 .resource-track-fill { Weight: 1; }
 .resource-option { Height: 34; VerticalAlignment: Center; TextAlignment: Center; CornerRadius: 8; }

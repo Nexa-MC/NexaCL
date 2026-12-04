@@ -889,6 +889,7 @@ internal static partial class Program
         launchPage.ResourcesPage = resourcesPage.Page;
         resourcesPage.ConfigureDownloads(resourcesRuntime.Commands!, platformActions.PickDownloadDirectoryAsync, feedback);
         resourcesPage.ConfigureModpackRoot(() => ((MinecraftLibrarySnapshot?)host.StateStore.ReadAppliedValue(host.StateStore.Resolve(MinecraftLibraryContract.StateKey)))?.RootDirectory);
+        resourcesPage.ConfigureModpackImport(() => platformActions.PickModpackFileAsync(), dropController.OpenFile);
         resourcesPage.ConfigureInstanceFilter(installCatalog.Queries, () =>
         {
             var selected = ((MinecraftLibrarySnapshot?)host.StateStore.ReadAppliedValue(host.StateStore.Resolve(MinecraftLibraryContract.StateKey)))?.SelectedInstance;

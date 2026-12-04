@@ -432,6 +432,7 @@ internal static partial class Program
         ("settings reuses startup update discovery and allows refresh", SettingsReusesStartupUpdateDiscoveryAndAllowsRefresh),
         ("disabled startup updates keep manual check", DisabledStartupUpdatesKeepManualCheck),
         ("resource modpack action installs without download picker", ResourceModpackActionInstallsWithoutDownloadPicker),
+        ("resource modpack tab imports local archive through file admission", ResourceModpackTabImportsLocalArchiveThroughFileAdmission),
         ("resource language uses original metadata and rejects late Chinese translations", ResourceLanguageUsesOriginalMetadataAndRejectsLateChineseTranslations),
         ("Java registration picker retires on navigation and dispatches captured revision", JavaRegistrationPickerRetiresOnNavigationAndDispatchesCapturedRevision),
         ("Presentation settings apply outside navigation and preserve activity policy", PresentationSettingsApplyWithoutNavigation),
