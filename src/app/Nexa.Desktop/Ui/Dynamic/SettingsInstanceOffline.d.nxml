@@ -2,7 +2,10 @@
   <StackPanel Key="InstanceOfflineReadiness" Class="settings-diagnostics-card">
     <StackPanel Class="instance-tools-body">
       <Text Key="InstanceOfflineReadiness.Title" Content="离线就绪" Class="instance-tools-title" />
-      <LoadingView Key="InstanceOfflineReadiness.Busy" IsVisible="{data busy}" Label="离线就绪" />
+      <LoadingView Key="InstanceOfflineReadiness.Busy" IsVisible="{data busy}" Label="离线就绪">
+        <Text Key="InstanceOfflineReadiness.Checking" Content="正在检查本地离线依赖…" IsVisible="{data checking}" Class="loading-hint" LiveSetting="Polite" />
+        <Text Key="InstanceOfflineReadiness.Preparing" Content="正在准备离线所需文件…" IsVisible="{data preparing}" Class="loading-hint" LiveSetting="Polite" />
+      </LoadingView>
       <StackPanel Key="InstanceOfflineReadiness.Actions" IsVisible="{data idle}" Class="instance-tools-toolbar">
         <Button Key="InstanceOfflineReadiness.Check" Content="检查本地离线依赖" Command="ui.settings.management.action" Enabled="{data canCheck}" Class="settings-catalog-action instance-tools-check" />
         <Button Key="InstanceOfflineReadiness.Prepare" Content="一键准备离线就绪" Command="ui.settings.management.action" Enabled="{data canPrepare}" Class="settings-catalog-action instance-tools-check" />

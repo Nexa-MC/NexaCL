@@ -50,6 +50,16 @@ internal static partial class Program
         finally { Directory.Delete(directory, recursive: true); }
     }
 
+    private static void MicrosoftLoginNamesEachAuthenticationStep()
+    {
+        double[] milestones = [.45, .58, .7, .82, .94];
+        string[] stages = [.. milestones.Select(Nexa.Services.Accounts.AccountOnboardingService.MicrosoftStage)];
+        AssertEqual(4, stages.Distinct().Count());
+        AssertTrue(stages[0].Contains("Xbox Live", StringComparison.Ordinal) && stages[0].Contains("1/4", StringComparison.Ordinal));
+        AssertTrue(stages[3].Contains("4/4", StringComparison.Ordinal));
+        AssertEqual(stages[3], stages[4]);
+    }
+
     private static void AccountAuthorizationUrlsStayOnProviderOrigins()
     {
         AssertTrue(AccountOnboardingService.IsVerificationUri(AccountLoginProvider.Microsoft, "https://www.microsoft.com/link"));

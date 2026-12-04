@@ -208,9 +208,24 @@ internal sealed partial class LaunchPageController
     /// tokens become legacy stage labels, the progress fraction formats as whole percent, and
     /// the title switches to the launched state once the pipeline reports the game running.
     /// </summary>
+    private bool _launchButtonBusy;
+
+    /// <summary>The busy launch button names the current stage and progress, e.g. "补全文件 · 42%",
+    /// so the home page shows what is happening without opening the launching page.</summary>
+    private string BusyActionLabel()
+    {
+        var snapshot = LaunchSnapshot;
+        string stage = snapshot.Stage.Length == 0 ? "" : HomeFind("launch.stage." + snapshot.Stage) ?? "";
+        if (stage.Length == 0) return HomeCopy("launch.busy-action");
+        double progress = Math.Clamp(snapshot.Progress, 0d, 1d);
+        if (progress <= 0d) return stage + "…";
+        return stage + " · " + HomeFormat("Percent", new() { ["value"] = Math.Round(progress * 100).ToString(CultureInfo.InvariantCulture) });
+    }
+
     private void RefreshLaunchingDisplay()
     {
         var snapshot = LaunchSnapshot;
+        if (_launchButtonBusy) Publish(LaunchPageState.ActionLabelKey, BusyActionLabel());
         string stage = snapshot.Stage;
         if (stage.Length > 0)
         {

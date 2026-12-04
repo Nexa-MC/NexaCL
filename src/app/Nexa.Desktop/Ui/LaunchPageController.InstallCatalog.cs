@@ -102,6 +102,15 @@ internal sealed partial class LaunchPageController
         "LiteLoader" => InstallLoader.LiteLoader,
         _ => null,
     };
+    /// <summary>Names the source being fetched (e.g. "正在获取 Fabric 版本…") rather than a bare spinner.</summary>
+    private string CatalogLoadingMessage(InstallLoader? loader) => InstallFormat("CatalogLoading", ("source", loader switch
+    {
+        null => "Minecraft",
+        InstallLoader.LegacyFabric => "Legacy Fabric",
+        InstallLoader.FabricApi => "Fabric API",
+        InstallLoader.Qsl => "QSL",
+        InstallLoader value => value.ToString(),
+    }));
     private void InitializeInstallCatalog()
     {
         foreach (JavaInstallSubpage page in JavaInstallSubpages)
@@ -354,7 +363,7 @@ internal sealed partial class LaunchPageController
         if (first > 0) order.Add(spacers.Before);
         var eligibility = QueryInstallEligibility(snapshot.Loader, window.Select(version => version.Id).ToArray());
         string message = snapshot.IsStale ? snapshot.Error ?? InstallCopy("catalog.stale")
-            : snapshot.Loading ? InstallCopy(_startupCatalogOffline ? "catalog.offline" : "catalog.loading")
+            : snapshot.Loading ? _startupCatalogOffline ? InstallCopy("catalog.offline") : CatalogLoadingMessage(snapshot.Loader)
                 : snapshot.Unsupported ?? (snapshot.Error is not null ? InstallCopy("catalog.failed") : snapshot.Versions.Count == 0
                     ? InstallCopy(query.Length > 0 ? "catalog.unmatched" : "catalog.empty")
                     : snapshot.Versions[0].Warning is not null ? InstallCopy("catalog.partial") : "");

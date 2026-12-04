@@ -46,6 +46,8 @@ internal sealed partial class SettingsPageController
             ["canPrepare"] = Flag(_offlineRead is null && _offlinePrepare is null && report is { Ready: false }
                 && _commands.TryResolve(MachineCapabilityStateContract.RemediationCommand, out _)),
             ["busy"] = Flag(busy),
+            ["preparing"] = Flag(_offlinePrepare is not null),
+            ["checking"] = Flag(_offlinePrepare is null && _offlineRead is not null),
             ["idle"] = Flag(!busy),
             ["hasError"] = Flag(!busy && _offlineError is not null),
             ["error"] = _offlineError is null ? "" : InstanceToolTerm(_offlineError),

@@ -50,6 +50,9 @@ internal static partial class Program
         Click("InstanceOfflineReadiness.Prepare");
         Wait(() => { lock (repairs) return repairs.Count == 1; });
         AssertTrue(fixture.Shell.Tree.GetComponent<XsrUiElement>(Find("InstanceOfflineReadiness.Busy"))!.IsVisible);
+        // The busy indicator names the running stage.
+        AssertTrue(fixture.Shell.Tree.GetComponent<XsrUiElement>(Find("InstanceOfflineReadiness.Preparing"))!.IsVisible);
+        AssertFalse(fixture.Shell.Tree.GetComponent<XsrUiElement>(Find("InstanceOfflineReadiness.Checking"))!.IsVisible);
         AssertTrue(fixture.Shell.Tree.GetComponent<XsrUiElement>(Find("InstanceOfflineReadiness.Title"))!.IsVisible);
         AssertFalse(fixture.Shell.Tree.GetComponent<XsrUiElement>(Find("InstanceOfflineReadiness.Actions"))!.IsVisible);
         AssertFalse(fixture.Shell.Tree.GetComponent<XsrUiElement>(Find("InstanceOfflineReadiness.Report"))!.IsVisible);

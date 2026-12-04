@@ -358,11 +358,21 @@ public sealed class AccountOnboardingService : IDisposable
             if (IsCurrent(operation) && double.IsFinite(value))
             {
                 var next = _snapshot with { Progress = Math.Clamp(value, 0, .94) };
-                if (microsoft && value >= .45 && _snapshot.Phase == AccountLoginPhase.AwaitingAuthorization)
-                    next = next with { Phase = AccountLoginPhase.Starting, Message = "Microsoft 授权已完成，正在完成 Xbox 与 Minecraft 认证…", UserCode = "", VerificationUri = "" };
+                // After browser authorization the Microsoft chain reports fixed milestones; name
+                // each step so a slow Xbox or Minecraft service is visible instead of one long wait.
+                if (microsoft && value >= .45 && _snapshot.Phase is AccountLoginPhase.AwaitingAuthorization or AccountLoginPhase.Starting)
+                    next = next with { Phase = AccountLoginPhase.Starting, Message = MicrosoftStage(value), UserCode = "", VerificationUri = "" };
                 Publish(next);
             }
     }
+
+    internal static string MicrosoftStage(double value) => value switch
+    {
+        >= .82 => "正在读取 Minecraft 档案与游戏所有权（4/4）…",
+        >= .70 => "正在登录 Minecraft 服务（3/4）…",
+        >= .58 => "正在获取 Xbox 安全令牌（2/4）…",
+        _ => "正在登录 Xbox Live（1/4）…",
+    };
 
     private Task<object?> PrepareAsync(Operation operation, string message, Func<CancellationToken, Task> action) =>
         PrepareAsync<object?>(operation, message, async token => { await action(token).ConfigureAwait(false); return null; });

@@ -86,7 +86,7 @@ internal static partial class Program
         Emit(fixture.Intents, "ui.install.page.fabric");
         scene = fixture.Shell.Render(new(1024, 600));
         AssertTrue(source.LoaderReads > 0);
-        AssertEqual("正在获取版本…", FindByKey(fixture.Shell, scene, "JavaFabricPageStatus").Text);
+        AssertEqual("正在获取 Fabric 版本…", FindByKey(fixture.Shell, scene, "JavaFabricPageStatus").Text);
         var loading = FindByKey(fixture.Shell, scene, "JavaFabricPageStatus");
         AssertEqual(XsrUiSemanticRole.Text, loading.Role);
         AssertTrue(loading.IsEnabled);

@@ -402,7 +402,8 @@ internal sealed partial class LaunchPageController : IDisposable, IAsyncDisposab
 
         bool busy = LaunchBusy && (LaunchSnapshot.InstanceId is null || LaunchSnapshot.InstanceId == ReadCell(LaunchPageState.SelectedInstanceKey))
             && (LaunchSnapshot.MinecraftRootDirectory is null || Nexa.Core.PathIdentity.Comparer.Equals(LaunchSnapshot.MinecraftRootDirectory, ReadCell(LaunchPageState.InstanceDirectoryKey)));
-        if (busy) { label = HomeCopy("launch.busy-action"); enabled = false; }
+        _launchButtonBusy = busy;
+        if (busy) { label = BusyActionLabel(); enabled = false; }
         Publish(LaunchPageState.ActionBusyKey, busy);
         Publish(LaunchPageState.ActionLabelKey, label);
         Publish(LaunchPageState.ActionEnabledKey, enabled);

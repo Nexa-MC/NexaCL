@@ -133,6 +133,7 @@ internal static partial class Program
         ("profile imports validate deduplicate and persist before publication", Sync(ProfileImportIsValidatedDeduplicatedAndDurable)),
         ("legacy import never repairs or writes source data", LegacyImportNeverRepairsOrWritesSource),
         ("account authorization addresses stay on provider origins", Sync(AccountAuthorizationUrlsStayOnProviderOrigins)),
+        ("Microsoft login names each authentication step", Sync(MicrosoftLoginNamesEachAuthenticationStep)),
         ("account preparation bounds stalled response bodies", AccountPreparationBoundsStalledResponseBodies),
         ("account preparation cancellation and replacement do not await transport", AccountPreparationCancellationAndReplacementDoNotWaitForTransport),
         ("account preparation bounds offline ownership refresh", AccountPreparationBoundsOfflineOwnershipRefresh),

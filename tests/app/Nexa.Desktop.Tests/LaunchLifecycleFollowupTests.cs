@@ -19,8 +19,12 @@ internal static partial class Program
         new MinecraftLaunchProgressPublisher(fixture.Store).Report(new("get_java", 0.4));
         var scene = fixture.Shell.Render(new(850, 500));
         AssertFalse(FindByKey(fixture.Shell, scene, "LaunchButton").IsClickable);
-        AssertEqual("正在启动…", FindByKey(fixture.Shell, scene, "LaunchButtonText").Text);
+        // The busy button names the current stage and progress instead of a generic label.
+        AssertEqual("获取 Java · 40%", FindByKey(fixture.Shell, scene, "LaunchButtonText").Text);
         AssertTrue(HasKey(fixture.Shell, scene, "LaunchButtonProgress"));
+        new MinecraftLaunchProgressPublisher(fixture.Store).Report(new("complete_files", 0.6));
+        scene = fixture.Shell.Render(new(850, 500));
+        AssertEqual("补全文件 · 60%", FindByKey(fixture.Shell, scene, "LaunchButtonText").Text);
         AssertFalse(fixture.Shell.Renderer.Activate(FindByKey(fixture.Shell, scene, "LaunchButton").Entity));
         Emit(fixture.Intents, "ui.launch.restore");
         new MinecraftLaunchProgressPublisher(fixture.Store).RequestAcquisition("java-runtime-gamma", 17, Array.AsReadOnly<int>([17, 21]));
