@@ -24,6 +24,7 @@
           </StackPanel>
           <StackPanel Key="AccountPicker" IsVisible="{state launch.account.roster-visible}" Class="layout-LaunchPage-AccountPicker">
             <Text Key="AccountHint" Localize="false" Content="{state launch.account.hint}" IsVisible="{state launch.account.hint-visible}" Class="layout-LaunchPage-AccountHint" />
+            <Button Key="AccountEmptyAdd" Label="添加账户" Content="添加账户" Icon="lucide/plus" Command="ui.account.add" IsVisible="{state launch.account.empty-visible}" Class="layout-LaunchPage-AccountEmptyAdd" />
             <Dynamic Scroll="true" ScrollGesture="true" Key="AccountRows" Class="layout-LaunchPage-AccountRows" />
             <Button Key="AccountImport" Label="导入旧档案" Content="导入旧档案" Command="ui.account.import" Class="layout-LaunchPage-AccountImport" />
           </StackPanel>
@@ -41,8 +42,8 @@
             <StackPanel Key="InstanceRowContent" Class="layout-LaunchPage-InstanceRowContent">
               <Text Key="VersionName" Localize="false" Content="{state launch.instance.summary}" Class="layout-LaunchPage-VersionName" />
               <StackPanel Key="VersionActions" Class="layout-LaunchPage-VersionActions">
-                <Button Key="InstanceModify" Label="修改" Content="修改" Command="ui.launch.modify" Icon="lucide/wrench" Clickable="{state launch.instance.available}" Class="layout-LaunchPage-InstanceModify" />
-                <Button Key="InstanceSettings" Label="设置" Content="设置" Command="ui.launch.settings" Icon="lucide/settings" Clickable="{state launch.instance.available}" Class="layout-LaunchPage-InstanceSettings" />
+                <Button Key="InstanceModify" Label="修改" Content="修改" Command="ui.launch.modify" Icon="lucide/wrench" Clickable="{state launch.instance.available}" IsVisible="{state launch.instance.available}" Class="layout-LaunchPage-InstanceModify" />
+                <Button Key="InstanceSettings" Label="设置" Content="设置" Command="ui.launch.settings" Icon="lucide/settings" Clickable="{state launch.instance.available}" IsVisible="{state launch.instance.available}" Class="layout-LaunchPage-InstanceSettings" />
               </StackPanel>
             </StackPanel>
           </StackPanel>

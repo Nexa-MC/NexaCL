@@ -4,7 +4,7 @@
   <Text Key="account.switch" Content="切换档案" />
   <Text Key="account.none" Content="未选择账户" />
   <Text Key="account.unavailable" Content="账户安全存储不可用，原档案已保留。&#10;请解锁系统密钥库并重启后重试。" />
-  <Text Key="account.empty" Content="还没有账户档案。&#10;点击上方＋添加，或导入旧档案。" />
+  <Text Key="account.empty" Content="还没有账户档案。&#10;添加正版或离线账户后即可启动游戏。" />
   <Text Key="account.need-login" Content="请选择或创建一个账户档案后再启动。" />
   <Text Key="account.microsoft" Content="Microsoft 账户" />
   <Text Key="account.third-party" Content="第三方账户" />

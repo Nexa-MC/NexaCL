@@ -3214,9 +3214,9 @@
     "zh-Hant": "光影需要 Iris / OptiFine 等支援，否則版本頁不會顯示光影入口。"
   },
   {
-    "source": "还没有账户档案。\n点击上方＋添加，或导入旧档案。",
-    "en": "No account profiles yet.\nUse + above to add one, or import existing profiles.",
-    "zh-Hant": "還沒有帳戶檔案。\n點擊上方＋添加，或導入舊檔案。"
+    "source": "还没有账户档案。\n添加正版或离线账户后即可启动游戏。",
+    "en": "No account profiles yet.\nAdd a Microsoft or offline account to start playing.",
+    "zh-Hant": "還沒有帳戶檔案。\n添加正版或離線帳戶後即可啟動遊戲。"
   },
   {
     "source": "还原",

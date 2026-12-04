@@ -19,6 +19,7 @@
 .layout-LaunchPage-AccountPicker { Orientation: Vertical; Weight: 1; Spacing: 10; }
 .layout-LaunchPage-AccountHint { Height: 36; }
 .layout-LaunchPage-AccountRows { Orientation: Vertical; Weight: 1; MaxHeight: 300; Spacing: 6; }
+.layout-LaunchPage-AccountEmptyAdd { Height: 40; }
 .layout-LaunchPage-AccountImport { Height: 34; }
 .layout-LaunchPage-RightColumn { Orientation: Vertical; Spacing: 12; Weight: 1.35; MinWidth: 280; }
 .layout-LaunchPage-CardVersion { Orientation: Vertical; }

@@ -33,6 +33,11 @@ internal static partial class Program
 
         AssertTrue(FindByKey(fixture.Shell, scene, "AccountHint").Text!.Contains("还没有账户档案", StringComparison.Ordinal));
         AssertFalse(HasKey(fixture.Shell, scene, "AccountName"));
+        // Empty states offer one obvious next step and hide actions that cannot apply yet.
+        XsrUiSceneNode emptyAdd = FindByKey(fixture.Shell, scene, "AccountEmptyAdd");
+        AssertTrue(emptyAdd.IsClickable && emptyAdd.Rect.Height >= 40);
+        AssertFalse(HasKey(fixture.Shell, scene, "InstanceModify"));
+        AssertFalse(HasKey(fixture.Shell, scene, "InstanceSettings"));
         AssertEqual(
             ReadCell(fixture.Store, LaunchPageState.InstanceSummaryKey),
             FindByKey(fixture.Shell, scene, "VersionName").Text);

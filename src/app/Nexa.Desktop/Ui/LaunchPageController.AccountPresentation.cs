@@ -48,6 +48,8 @@ internal sealed partial class LaunchPageController
         Publish(LaunchPageState.AccountBackVisibleKey, onboarding || (picker && hasSelection));
         Publish(LaunchPageState.AccountAddVisibleKey, !onboarding);
         Publish(LaunchPageState.AccountHintVisibleKey, roster.Count == 0 || roster.Availability == XsrStateAvailability.Unavailable);
+        // An empty roster gets one obvious next step instead of a blank card.
+        Publish(LaunchPageState.AccountEmptyVisibleKey, roster.Count == 0 && roster.Availability != XsrStateAvailability.Unavailable && !onboarding);
         Publish(LaunchPageState.AccountHintKey, roster.Availability == XsrStateAvailability.Unavailable
             ? HomeCopy("account.unavailable") : roster.Count == 0 ? HomeCopy("account.empty") : string.Empty);
         if (_presentedAccountPicker is { } previous && previous != picker && _shell.Stage.Navigation.Current == _launchPage)

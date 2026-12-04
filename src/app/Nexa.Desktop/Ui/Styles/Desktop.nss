@@ -11,6 +11,7 @@
 #AccountAvatarSurface { Background: #f4f6fa; Foreground: #0b5bcb; CornerRadius: 16; Surface: Solid; }
 #AccountBack { Background: #f4f6fa; Foreground: #606c7c; CornerRadius: 16; Hover: #e0eafd; Surface: Solid; }
 #AccountAdd { Background: #f4f6fa; Foreground: #0b5bcb; CornerRadius: 16; Hover: #e0eafd; HoverExpand: true; FontSize: 13; FontWeight: 600; TextAlignment: Center; Surface: Solid; }
+#AccountEmptyAdd { Background: #0b5bcb; Foreground: #ffffff; CornerRadius: 12; Hover: #1370f3; FontSize: 14; FontWeight: 600; TextAlignment: Center; Surface: Solid; }
 #AccountImport { Background: #f4f6fa; Foreground: #0b5bcb; CornerRadius: 17; Hover: #e0eafd; FontSize: 13; FontWeight: 600; TextAlignment: Center; Surface: Solid; }
 #AccountAvatar { Foreground: #0b5bcb; FontSize: 14; }
 #AccountSwitch, #AccountWardrobe { Background: #e0eafd; Foreground: #0b5bcb; CornerRadius: 18; Hover: #cfe1fe; HoverExpand: true; FontSize: 13; FontWeight: 600; Surface: Solid; }
