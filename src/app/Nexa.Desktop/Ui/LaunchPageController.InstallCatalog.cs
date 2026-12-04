@@ -50,6 +50,8 @@ internal sealed partial class LaunchPageController
     private string _catalogSearch = "";
     private long _filteredRevision = -1;
     private IReadOnlyList<InstallCatalogVersion> _filteredGames = [];
+    private IReadOnlyList<InstallCatalogVersion>? _orderedGamesSource;
+    private IReadOnlyList<InstallCatalogVersion> _orderedGames = [];
     private readonly Dictionary<string, InstallCatalogSnapshot> _catalogCache = [];
     private string CurrentCatalogKey => ActiveCatalogLoader is null ? "games" : _selectedInstallVersion + ":" + _activeJavaInstallPage;
     private readonly Dictionary<string, XsrUiEntityId> _catalogHosts = [];
@@ -169,6 +171,8 @@ internal sealed partial class LaunchPageController
         _catalogRevision = -1;
         return true;
     }
+    internal static IReadOnlyList<InstallCatalogVersion> ReleasesFirst(IReadOnlyList<InstallCatalogVersion> versions) =>
+        versions.All(version => version.Stable) ? versions : versions.OrderBy(version => version.Stable ? 0 : 1).ToArray();
     private void QueueCatalogBuildSelection(InstallLoader? loader, string version)
     {
         if (_installCatalogQueries is null || _installCatalogCommands is null
@@ -281,6 +285,17 @@ internal sealed partial class LaunchPageController
             && _selectedInstallBuilds.TryGetValue(selectedLoader, out string? selectedBuild)
             && !snapshot.Versions.Any(version => version.Id == selectedBuild))
             snapshot = snapshot with { Versions = new[] { new InstallCatalogVersion(selectedBuild, LaunchInstallText.Raw("catalog.installed")) }.Concat(snapshot.Versions).ToArray() };
+        if (snapshot.Loader is null && _installEdit is null)
+        {
+            // Releases lead the game list so the first row is never a snapshot or pre-release;
+            // the manifest's newest-first order is kept inside each group.
+            if (!ReferenceEquals(_orderedGamesSource, snapshot.Versions))
+            {
+                _orderedGamesSource = snapshot.Versions;
+                _orderedGames = ReleasesFirst(snapshot.Versions);
+            }
+            snapshot = snapshot with { Versions = _orderedGames };
+        }
         if (!_catalogHosts.TryGetValue(_activeJavaInstallPage, out XsrUiEntityId host)) return;
         XsrUiScroll scroll = _shell.Tree.GetComponent<XsrUiScroll>(_javaInstallEntities[_activeJavaInstallPage])!;
         var virtualMetrics = ReadInstallVirtualMetrics(_activeJavaInstallPage, scroll);

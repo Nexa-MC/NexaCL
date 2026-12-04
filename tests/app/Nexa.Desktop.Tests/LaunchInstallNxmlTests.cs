@@ -158,6 +158,35 @@ internal static partial class Program
         AssertTrue(ReferenceEquals(text, fixture.Shell.Tree.GetComponent<XsrUiText>(FindEntity(fixture.Shell, "CatalogName:game:1.20.1"))));
     }
 
+    private static void LaunchInstallGameCatalogListsReleasesBeforePreviews()
+    {
+        using var fixture = new LaunchPageFixture(new ImmediateInstanceSource([]), installSource: new MixedChannelCatalogSource());
+        fixture.Shell.Renderer.ReducedMotion = true;
+        Emit(fixture.Intents, "ui.navigation.download");
+        fixture.Controller.WaitUntilIdle().GetAwaiter().GetResult();
+        var scene = fixture.Shell.Render(new(900, 600));
+        string[] rows = scene.Nodes.Select(node => fixture.Shell.Tree.Name(node.Entity))
+            .Where(name => name.StartsWith("CatalogRow:game:", StringComparison.Ordinal)).Distinct().ToArray();
+        // Newest-first order is kept inside each channel, but releases always lead.
+        AssertEqual("CatalogRow:game:1.21.4,CatalogRow:game:1.21.3,CatalogRow:game:24w46a,CatalogRow:game:1.22-pre-1",
+            string.Join(',', rows));
+        var input = FindByKey(fixture.Shell, scene, "JavaInstallVersionInput").Entity;
+        fixture.Shell.Renderer.SetTextInputValue(input, "1.2");
+        scene = fixture.Shell.Render(new(900, 600));
+        rows = scene.Nodes.Select(node => fixture.Shell.Tree.Name(node.Entity))
+            .Where(name => name.StartsWith("CatalogRow:game:", StringComparison.Ordinal)).Distinct().ToArray();
+        AssertEqual("CatalogRow:game:1.21.4,CatalogRow:game:1.21.3,CatalogRow:game:1.22-pre-1", string.Join(',', rows));
+    }
+
+    private sealed class MixedChannelCatalogSource : IInstallCatalogSource
+    {
+        public Task<IReadOnlyList<InstallCatalogVersion>> GetGamesAsync(CancellationToken token) =>
+            Task.FromResult<IReadOnlyList<InstallCatalogVersion>>([new("24w46a", "snapshot", false), new("1.22-pre-1", "snapshot", false),
+                new("1.21.4", "release"), new("1.21.3", "release")]);
+        public Task<IReadOnlyList<InstallCatalogVersion>> GetLoadersAsync(InstallLoader loader, string game, CancellationToken token) =>
+            Task.FromResult<IReadOnlyList<InstallCatalogVersion>>([]);
+    }
+
     private sealed class LiteralInstallCatalogSource(string version, string detail) : IInstallCatalogSource
     {
         public Task<IReadOnlyList<InstallCatalogVersion>> GetGamesAsync(CancellationToken token) =>

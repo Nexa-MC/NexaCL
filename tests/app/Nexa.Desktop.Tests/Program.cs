@@ -252,6 +252,7 @@ internal static partial class Program
         ("ThemeScreenshotMetricsReflowOwnedCardsAndRetainPreviewRoutes", ThemeScreenshotMetricsReflowOwnedCardsAndRetainPreviewRoutes),
         ("LaunchInstallOwnedCatalogRetainsSelectionDraftFocusAndScroll", LaunchInstallOwnedCatalogRetainsSelectionDraftFocusAndScroll),
         ("LaunchInstallShutdownCancelsTheQueuedDraft", LaunchInstallShutdownCancelsTheQueuedDraft),
+        ("LaunchInstallGameCatalogListsReleasesBeforePreviews", LaunchInstallGameCatalogListsReleasesBeforePreviews),
         ("LaunchInstallCatalogLiteralDataUsesBoundedIdentity", LaunchInstallCatalogLiteralDataUsesBoundedIdentity),
         ("LaunchInstallCatalogLocaleReloadRetainsLiteralDraftAndOwnedRows", LaunchInstallCatalogLocaleReloadRetainsLiteralDraftAndOwnedRows),
         ("CustomIdentityProjectionPreservesLiveDraftsAndOwnedNotes", CustomIdentityProjectionPreservesLiveDraftsAndOwnedNotes),
