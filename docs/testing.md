@@ -42,7 +42,11 @@ Download lifecycle regressions cover new callers arriving while a canceled write
 is retiring, independently canceled waiters, failing cancellation callbacks, and
 release of per-artifact cache coordination after the last active or queued user.
 DoH tests stall the response body after headers to verify that the request deadline
-still triggers fallback while explicit caller cancellation propagates.
+still triggers fallback while explicit caller cancellation propagates. They also check
+that any DoH failure, including unexpected exception types, resolves through system DNS;
+that a failing endpoint is skipped for a cool-down while NXDOMAIN answers keep it healthy;
+and that a DoH answer the network cannot connect to is retried with the system resolver's
+addresses, after which that host keeps using system DNS for a while.
 
 `ResourceInstalledFilterScansInventoryOnce` exercises the real resource-page toggle
 with 5,003 installed files, merged provider identities, disabled mods, and a non-mod

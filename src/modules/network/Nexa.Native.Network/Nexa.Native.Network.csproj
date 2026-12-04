@@ -12,5 +12,6 @@
     <Compile Include="../protocol/*.cs" Exclude="../protocol/NetworkHttpStreamHandler.cs" Link="Wire/%(Filename)%(Extension)" />
     <Compile Include="../protocol/downloads/*.cs" Exclude="../protocol/downloads/HostWorkLeaseServer.cs;../protocol/downloads/DownloadProgressSink.cs;../protocol/downloads/NativeNetworkClient.Downloads.cs" Link="Downloads/%(Filename)%(Extension)" />
     <Compile Include="../Nexa.Services.Network/Network/DnsOverHttpsResolver.cs" Link="DnsOverHttpsResolver.cs" />
+    <InternalsVisibleTo Include="Nexa.Services.Tests" />
   </ItemGroup>
 </Project>

@@ -11,18 +11,25 @@ namespace Nexa.Services.Network;
 #endif
 
 /// <summary>Bounded HTTPS JSON DNS queries, with system bootstrap and system-DNS fallback.</summary>
+/// <remarks>DoH is an enhancement, never a requirement: any DoH failure resolves through the system
+/// resolver, a failing endpoint is skipped for a cool-down, and a host whose DoH answer could not be
+/// connected keeps using system DNS for a while.</remarks>
 internal sealed class DnsOverHttpsResolver : IDisposable
 {
     private const int MaximumResponseBytes = 64 * 1024;
+    internal static readonly TimeSpan EndpointCooldown = TimeSpan.FromMinutes(2);
+    internal static readonly TimeSpan SystemPreference = TimeSpan.FromMinutes(10);
     private readonly HttpClient _client;
     private readonly string[] _endpoints;
     private readonly Func<string, CancellationToken, Task<IPAddress[]>> _system;
     private readonly TimeProvider _clock;
     private readonly ConcurrentDictionary<string, CacheEntry> _cache = new(StringComparer.OrdinalIgnoreCase);
+    private readonly ConcurrentDictionary<string, DateTimeOffset> _endpointCooldowns = new(StringComparer.OrdinalIgnoreCase);
+    private readonly ConcurrentDictionary<string, DateTimeOffset> _systemHosts = new(StringComparer.OrdinalIgnoreCase);
 
     internal DnsOverHttpsResolver(bool mainlandChina, int proxyMode)
         : this(new HttpClient(CreateBootstrapHandler(proxyMode))
-        { Timeout = TimeSpan.FromSeconds(8) }, mainlandChina, Dns.GetHostAddressesAsync)
+        { Timeout = TimeSpan.FromSeconds(4) }, mainlandChina, Dns.GetHostAddressesAsync)
     { }
 
     internal static SocketsHttpHandler CreateBootstrapHandler(int proxyMode)
@@ -39,14 +46,37 @@ internal sealed class DnsOverHttpsResolver : IDisposable
             : ["https://cloudflare-dns.com/dns-query"];
     }
 
+    internal Task<IPAddress[]> ResolveSystemAsync(string host, CancellationToken token) => _system(host, token);
+
+    /// <summary>Records that <paramref name="host"/>'s DoH answer could not be connected, so it resolves
+    /// through system DNS until <see cref="SystemPreference"/> passes.</summary>
+    internal void PreferSystem(string host)
+    {
+        _cache.TryRemove(host, out _);
+        if (_systemHosts.Count >= 1024) _systemHosts.Clear();
+        _systemHosts[host] = _clock.GetUtcNow() + SystemPreference;
+    }
+
     internal async Task<IPAddress[]> ResolveAsync(string host, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         if (IPAddress.TryParse(host, out IPAddress? literal)) return [literal];
-        if (_cache.TryGetValue(host, out CacheEntry? entry) && entry.Expires > _clock.GetUtcNow()) return entry.Addresses.ToArray();
+        DateTimeOffset now = _clock.GetUtcNow();
+        if (_systemHosts.TryGetValue(host, out DateTimeOffset preferSystemUntil))
+        {
+            if (preferSystemUntil > now) return await _system(host, token).ConfigureAwait(false);
+            _systemHosts.TryRemove(host, out _);
+        }
+        if (_cache.TryGetValue(host, out CacheEntry? entry) && entry.Expires > now) return entry.Addresses.ToArray();
         foreach (string endpoint in _endpoints)
         {
+            if (_endpointCooldowns.TryGetValue(endpoint, out DateTimeOffset until) && until > _clock.GetUtcNow()) continue;
             var results = await Task.WhenAll(QueryAsync(endpoint, host, 1, token), QueryAsync(endpoint, host, 28, token)).ConfigureAwait(false);
+            token.ThrowIfCancellationRequested();
+            // An endpoint that is blocked, times out or answers garbage is skipped for a while
+            // instead of delaying every new host by its timeout.
+            if (results.All(result => result.Failed)) _endpointCooldowns[endpoint] = _clock.GetUtcNow() + EndpointCooldown;
+            else _endpointCooldowns.TryRemove(endpoint, out _);
             IPAddress[] addresses = results.SelectMany(result => result.Addresses).Distinct()
                 .OrderBy(address => address.AddressFamily == AddressFamily.InterNetworkV6 ? 0 : 1).ToArray();
             if (addresses.Length == 0) continue;
@@ -74,8 +104,8 @@ internal sealed class DnsOverHttpsResolver : IDisposable
             using var request = new HttpRequestMessage(HttpMethod.Get, endpoint + "?name=" + Uri.EscapeDataString(host) + "&type=" + type);
             request.Headers.Accept.ParseAdd("application/dns-json");
             using HttpResponseMessage response = await _client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, requestToken).ConfigureAwait(false);
-            response.EnsureSuccessStatusCode();
-            if (response.Content.Headers.ContentLength > MaximumResponseBytes) return new([], 0);
+            if (!response.IsSuccessStatusCode) return QueryResult.Failure;
+            if (response.Content.Headers.ContentLength > MaximumResponseBytes) return QueryResult.Failure;
             await using Stream stream = await response.Content.ReadAsStreamAsync(requestToken).ConfigureAwait(false);
             using MemoryStream bounded = new();
             byte[] buffer = new byte[4096];
@@ -83,14 +113,15 @@ internal sealed class DnsOverHttpsResolver : IDisposable
             {
                 int read = await stream.ReadAsync(buffer.AsMemory(), requestToken).ConfigureAwait(false);
                 if (read == 0) break;
-                if (bounded.Length + read > MaximumResponseBytes) return new([], 0);
+                if (bounded.Length + read > MaximumResponseBytes) return QueryResult.Failure;
                 bounded.Write(buffer, 0, read);
             }
             using JsonDocument document = JsonDocument.Parse(bounded.GetBuffer().AsMemory(0, (int)bounded.Length), new() { MaxDepth = 16 });
             JsonElement root = document.RootElement;
             if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty("Status", out var status)
-                || status.ValueKind != JsonValueKind.Number || !status.TryGetInt32(out int code) || code != 0
-                || !root.TryGetProperty("Answer", out var answers) || answers.ValueKind != JsonValueKind.Array) return new([], 0);
+                || status.ValueKind != JsonValueKind.Number || !status.TryGetInt32(out int code)) return QueryResult.Failure;
+            // A well-formed answer without records (NXDOMAIN, no AAAA) is a healthy endpoint.
+            if (code != 0 || !root.TryGetProperty("Answer", out var answers) || answers.ValueKind != JsonValueKind.Array) return new([], 0);
             List<IPAddress> addresses = []; int ttl = 300;
             foreach (JsonElement answer in answers.EnumerateArray())
             {
@@ -105,12 +136,15 @@ internal sealed class DnsOverHttpsResolver : IDisposable
             }
             return new(addresses.ToArray(), ttl);
         }
-        catch (Exception failure) when (failure is HttpRequestException or IOException or JsonException
-            || failure is OperationCanceledException && !token.IsCancellationRequested)
-        { return new([], 0); }
+        // Any DoH failure (TLS, proxy, socket, timeout, malformed body, disposal race) falls back to
+        // system DNS; only the caller's own cancellation propagates.
+        catch (Exception) when (!token.IsCancellationRequested) { return QueryResult.Failure; }
     }
 
     public void Dispose() => _client.Dispose();
     private sealed record CacheEntry(IPAddress[] Addresses, DateTimeOffset Expires);
-    private sealed record QueryResult(IPAddress[] Addresses, int Ttl);
+    private sealed record QueryResult(IPAddress[] Addresses, int Ttl, bool Failed = false)
+    {
+        internal static readonly QueryResult Failure = new([], 0, true);
+    }
 }

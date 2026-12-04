@@ -216,6 +216,8 @@ internal static partial class Program
         ("consumer catalog requires contracts and keeps future features reserved", Sync(ConsumerCatalogRequiresRealContractsAndKeepsFutureFeaturesReserved)),
         ("network proxy modes and IP preferences preserve trust", NetworkProxyModesAndIpPreferencesPreserveTrust),
         ("DNS over HTTPS bounds records caches and regional fallback", DnsOverHttpsBoundsRecordsCachesAndUsesRegionalFallback),
+        ("DNS over HTTPS failures never block resolution", DnsOverHttpsFailuresNeverBlockResolution),
+        ("DNS over HTTPS unreachable answers fall back to system DNS", DnsOverHttpsUnreachableAnswerFallsBackToSystemDns),
         ("download bandwidth captures generations and serializes reads", DownloadBandwidthCapturesGenerationsAndSerializesBodyReads),
         ("download engine captures bandwidth and cleans cancellation", DownloadEngineUsesCapturedBandwidthAndCleansUpOnCancellation),
         ("downloads await disk feedback before commit and physical cancellation", DownloadsAwaitAsynchronousDiskFeedback),

@@ -18,6 +18,12 @@ public sealed class NetworkConnector : IDisposable
         _resolver = dnsOverHttps && proxyMode != 2 ? new(mainlandChina, proxyMode) : null;
     }
 
+    internal NetworkConnector(DnsOverHttpsResolver resolver, string preference)
+    {
+        _resolver = resolver;
+        _preference = preference;
+    }
+
     public Task<Socket> ConnectAsync(string host, int port, bool destination, CancellationToken token) =>
         ConnectCoreAsync(host, port, destination, transferable: false, token);
 
@@ -27,11 +33,36 @@ public sealed class NetworkConnector : IDisposable
     private async Task<Socket> ConnectCoreAsync(string host, int port, bool destination, bool transferable, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        IPAddress[] addresses = destination && _resolver is not null
-            ? await _resolver.ResolveAsync(host, token).ConfigureAwait(false)
-            : await Dns.GetHostAddressesAsync(host, token).ConfigureAwait(false);
+        DnsOverHttpsResolver? resolver = destination ? _resolver : null;
+        if (resolver is null)
+            return await ConnectAnyAsync(await Dns.GetHostAddressesAsync(host, token).ConfigureAwait(false), port, transferable, [], token).ConfigureAwait(false)
+                ?? throw Unreachable(token);
+        IPAddress[] resolved;
+        try { resolved = await resolver.ResolveAsync(host, token).ConfigureAwait(false); }
+        catch (Exception) when (!token.IsCancellationRequested) { resolved = []; }
+        HashSet<IPAddress> attempted = [];
+        Socket? socket = await ConnectAnyAsync(resolved, port, transferable, attempted, token).ConfigureAwait(false);
+        if (socket is not null) return socket;
+        // DoH may answer with addresses this network cannot reach (filtered ranges, IPv6 without a
+        // route). Never let that cut the user off: retry the system resolver's own answer.
+        IPAddress[] system = await resolver.ResolveSystemAsync(host, token).ConfigureAwait(false);
+        socket = await ConnectAnyAsync(system, port, transferable, attempted, token).ConfigureAwait(false);
+        if (socket is null) throw Unreachable(token);
+        resolver.PreferSystem(host);
+        return socket;
+    }
+
+    private static HttpRequestException Unreachable(CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        return new HttpRequestException("The destination could not be connected.");
+    }
+
+    private async Task<Socket?> ConnectAnyAsync(IPAddress[] addresses, int port, bool transferable, HashSet<IPAddress> attempted, CancellationToken token)
+    {
         foreach (IPAddress address in OrderAddresses(addresses, _preference))
         {
+            if (!attempted.Add(address)) continue;
             var socket = new Socket(address.AddressFamily, SocketType.Stream, ProtocolType.Tcp) { NoDelay = true };
             try
             {
@@ -48,7 +79,7 @@ public sealed class NetworkConnector : IDisposable
             catch { socket.Dispose(); throw; }
         }
         token.ThrowIfCancellationRequested();
-        throw new HttpRequestException("The destination could not be connected.");
+        return null;
     }
 
     private static async Task ConnectWithoutCompletionPortAsync(Socket socket, IPEndPoint endpoint, CancellationToken token)
