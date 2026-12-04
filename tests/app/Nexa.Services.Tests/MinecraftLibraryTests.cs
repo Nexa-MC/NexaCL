@@ -140,6 +140,17 @@ internal static partial class Program
         AssertFalse((await service.ChangeDirectoryAsync("relative/path", true)).IsSuccess);
     }
 
+    private static async ValueTask LibraryDefaultDirectoryNotYetCreatedIsEmpty()
+    {
+        using LibraryFixture fixture = new();
+        string missing = Path.Combine(fixture.AddRoot("parent"), ".minecraft");
+        using MinecraftLibraryService service = new(fixture.Host.Settings, missing, new MinecraftInstanceDiscovery());
+        AssertTrue((await service.RefreshAsync()).IsSuccess);
+        AssertTrue(fixture.Snapshot.Error is null);
+        AssertEqual(0, fixture.Snapshot.Instances.Count);
+        AssertFalse(Directory.Exists(missing));
+    }
+
     private static async ValueTask LibraryUnknownDocumentsArePreserved()
     {
         using LibraryFixture fixture = new();

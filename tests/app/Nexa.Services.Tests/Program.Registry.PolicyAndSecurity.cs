@@ -118,6 +118,7 @@ internal static partial class Program
         ("library rejects stale scans and preserves newer selections", LibraryRejectsStaleScansAndPreservesLiveSelection),
         ("library save failures and unavailable roots preserve truth", LibraryFailedSavesAndUnavailableRootsRemainHonest),
         ("library preserves unknown persisted schemas", LibraryUnknownDocumentsArePreserved),
+        ("library treats a not-yet-created default directory as empty", LibraryDefaultDirectoryNotYetCreatedIsEmpty),
         ("operation breadcrumbs retain stage source and one terminal outcome", Sync(OperationBreadcrumbsKeepStageSourceAndOneOutcome)),
         ("diagnostic redaction covers quoted secrets and device codes", Sync(DiagnosticRedactionCoversQuotedSecretsAndDeviceCodes)),
         ("foundation startup failures reach configured sinks", Sync(FoundationStartupFailuresReachConfiguredSinks)),

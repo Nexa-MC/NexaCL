@@ -27,13 +27,15 @@ public sealed class MinecraftLibraryService : IDisposable, IMinecraftLibraryPort
     private long _generation;
     private bool _disposed;
     private XsrError? _configurationError;
+    private readonly string _defaultDirectory;
 
     public MinecraftLibraryService(SettingsService settings, string defaultDirectory, IMinecraftInstanceSource source)
     {
         _settings = settings ?? throw new ArgumentNullException(nameof(settings));
         _source = source ?? throw new ArgumentNullException(nameof(source));
         _state = settings.StateStore.Resolve(StateKey);
-        _document = Load(NormalizeDirectory(defaultDirectory));
+        _defaultDirectory = NormalizeDirectory(defaultDirectory);
+        _document = Load(_defaultDirectory);
         _snapshot = new(0, Array.AsReadOnly(_document.Directories), _document.ActiveDirectory, [], "", false, _configurationError);
         Publish(_snapshot);
     }
@@ -244,6 +246,7 @@ public sealed class MinecraftLibraryService : IDisposable, IMinecraftLibraryPort
     {
         IReadOnlyList<MinecraftInstanceDescriptor> instances = [];
         XsrError? error = _configurationError;
+        bool seenBefore = false;
         try
         {
             if (_source is IMinecraftInstanceSnapshotSource persisted)
@@ -251,6 +254,7 @@ public sealed class MinecraftLibraryService : IDisposable, IMinecraftLibraryPort
                 var cached = await persisted.LoadSnapshotAsync(root, cancellationToken).ConfigureAwait(false);
                 if (cached is not null)
                 {
+                    seenBefore = true;
                     lock (_gate)
                     {
                         if (_disposed || generation != _generation || cancellationToken.IsCancellationRequested)
@@ -260,8 +264,14 @@ public sealed class MinecraftLibraryService : IDisposable, IMinecraftLibraryPort
                     }
                 }
             }
-            if (!Directory.Exists(root)) throw new IOException("The Minecraft directory is unavailable.");
-            instances = await _source.DiscoverAsync(root, cancellationToken).ConfigureAwait(false);
+            // A never-scanned default directory that does not exist yet (a fresh .minecraft before
+            // the first install) simply holds no versions. Any other missing directory, including a
+            // default one that held versions before, is honestly unavailable (an offline drive).
+            if (!Directory.Exists(root))
+            {
+                if (seenBefore || !PathComparer.Equals(root, _defaultDirectory)) throw new IOException("The Minecraft directory is unavailable.");
+            }
+            else instances = await _source.DiscoverAsync(root, cancellationToken).ConfigureAwait(false);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
