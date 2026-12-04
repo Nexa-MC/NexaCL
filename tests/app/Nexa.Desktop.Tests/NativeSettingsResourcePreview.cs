@@ -34,7 +34,7 @@ internal static partial class Program
                     fixture.Shell.Render(new(1280, 800));
                     return fixture.Shell.Tree.LiveEntities.Any(node => fixture.Shell.Tree.Name(node) == "SettingsNav.general");
                 }, TimeSpan.FromSeconds(5)));
-                foreach (bool dark in InstallGuidePreviewThemes)
+                foreach (bool dark in InstallPreviewThemes)
                 {
                     fixture.Shell.Renderer.ColorScheme = new(dark);
                     foreach (var page in SettingsCatalog.GlobalPages)
@@ -49,10 +49,10 @@ internal static partial class Program
                 Emit(fixture.Intents, "ui.navigation.launch");
                 using var resources = new NativeResourcePreviewHarness();
                 resources.Fixture.Shell.Renderer.ReducedMotion = true;
-                foreach (bool dark in InstallGuidePreviewThemes)
+                foreach (bool dark in InstallPreviewThemes)
                 {
                     resources.Fixture.Shell.Renderer.ColorScheme = new(dark);
-                    foreach (var size in InstallGuidePreviewSizes)
+                    foreach (var size in InstallPreviewSizes)
                     {
                         var scene = CaptureNativeReviewScene(window, resources.Fixture.Shell, size,
                             Path.Combine(output, $"resources-loading-{(dark ? "dark" : "light")}-{size.Width}.png"));

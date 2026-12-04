@@ -36,9 +36,9 @@ internal sealed partial class LaunchPageController
         _editPlan = null;
         _editPlanKey = null;
         _editPlanRequestKey = null; _editPlanRead = null;
-        ReloadInstall(_installWorkspace, ("startEnabled", InstallFlag(!editing && _region.AllowMinecraftDownloads)),
-            ("startText", InstallCopy(editing ? "edit.save" : _region.AllowMinecraftDownloads ? "install.start" : "install.download-unavailable")),
-            ("startLabel", editing || _region.AllowMinecraftDownloads ? InstallCopy(editing ? "edit.save-label" : "install.start-label") : _shell.Renderer.LocalizeText(Nexa.Services.RegionalPolicy.MinecraftDownloadUnavailable)));
+        ReloadInstall(_installWorkspace, ("startEnabled", InstallFlag(!editing)),
+            ("startText", InstallCopy(editing ? "edit.save" : "install.start")),
+            ("startLabel", InstallCopy(editing ? "edit.save-label" : "install.start-label")));
     }
 
     private void ProjectInstallEditor()

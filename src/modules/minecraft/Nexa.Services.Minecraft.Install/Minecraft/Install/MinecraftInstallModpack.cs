@@ -75,7 +75,6 @@ public sealed partial class MinecraftInstallService
             await InstallRecoveredScratch.ResetAsync(buildRoot, token).ConfigureAwait(false);
             Directory.CreateDirectory(buildRoot);
             var metadata = new PersistentInstallMetadataSource(buildRoot, _metadata, journal);
-            await EnsureLocalModpackBaseAsync(pack, baseReuseRoot ?? root, baseReuseClientPath, metadata, token).ConfigureAwait(false);
             var excluded = MinecraftModpackArchive.ValidateSelection(plan, command.ExcludedOptionalFiles);
             var pinnedFiles = await journal.ReadFilesAsync(token).ConfigureAwait(false);
             var files = pinnedFiles?.ToList() ?? plan.Files.Where(file => !file.Optional || (command.IncludeOptional && !excluded.Contains("path:" + file.Path))).ToList();
@@ -197,16 +196,12 @@ public sealed partial class MinecraftInstallService
         }
         catch (Exception error) when (error is not OutOfMemoryException and not AccessViolationException)
         {
-            Exception failure = !CountryPolicy.AllowMinecraftDownloads && error is InvalidDataException && error.Message == RegionalPolicy.MinecraftDownloadUnavailable
-                ? new ModpackLocalBaseRequiredException(command.Pack.Game) : error;
             if (parentTask is null)
             {
                 if (journal is not null) _tasks.SetDismissAction(task, journal.DismissAsync);
-                task.Fail(failure.Message);
+                task.Fail(error.Message);
             }
-            return XsrResult.Failure<MinecraftInstallResult>(failure is ModpackLocalBaseRequiredException
-                ? new(XsrErrorKind.Rejected, XsrSemanticId.Parse("minecraft.modpack_base_required"), failure.Message)
-                : MinecraftErrors.InvalidRequest(failure.Message));
+            return XsrResult.Failure<MinecraftInstallResult>(MinecraftErrors.InvalidRequest(error.Message));
         }
         finally
         {

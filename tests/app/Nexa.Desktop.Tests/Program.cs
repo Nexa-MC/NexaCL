@@ -83,9 +83,9 @@ internal static partial class Program
             Environment.ExitCode = RunNativeGamepadEntryPreview(gamepadPreviewOutput);
             return;
         }
-        if (args is ["--native-install-guides-preview", var installGuidesOutput])
+        if (args is ["--native-install-preview", var installPreviewOutput])
         {
-            Environment.ExitCode = RunNativeInstallGuidesPreview(installGuidesOutput);
+            Environment.ExitCode = RunNativeInstallPreview(installPreviewOutput);
             return;
         }
         if (args is ["--native-settings-resource-preview", var settingsResourceOutput])
@@ -198,8 +198,8 @@ internal static partial class Program
         ("gamepad actuator leases expire and never fake axis damping", GamepadActuatorLeasesExpireAndNeverFakeAxisDamping),
         ("gamepad native feedback layouts and CoreHaptics pattern", GamepadNativeFeedbackLayoutsAndCoreHapticsPattern),
         ("RegionalSettingsHideMainlandFacilitiesAndRestoreSavedPreferences", RegionalSettingsHideMainlandFacilitiesAndRestoreSavedPreferences),
-        ("RegionalPrimaryNavigationHidesOnlyMainlandInstall", RegionalPrimaryNavigationHidesOnlyMainlandInstall),
-        ("MainlandBaseInstallControlsExplainAndRejectUnavailableActions", MainlandBaseInstallControlsExplainAndRejectUnavailableActions),
+        ("RegionalPrimaryNavigationShowsInstallEverywhere", RegionalPrimaryNavigationShowsInstallEverywhere),
+        ("MainlandInstallUsesJavaInstallationLikeEveryRegion", MainlandInstallUsesJavaInstallationLikeEveryRegion),
         ("AccountFormsRejectUnverifiedOfflineCreationInEveryRegion", AccountFormsRejectUnverifiedOfflineCreationInEveryRegion),
         ("RegionalResourcesHideMirrorChoicesAndRejectSyntheticIntents", RegionalResourcesHideMirrorChoicesAndRejectSyntheticIntents),
         ("RegionalAutomaticOptiFineTabsStayHiddenAndRejectIntents", RegionalAutomaticOptiFineTabsStayHiddenAndRejectIntents),

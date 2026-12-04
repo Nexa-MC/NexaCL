@@ -11,7 +11,7 @@ namespace Nexa.Desktop.Tests;
 
 internal static partial class Program
 {
-    private static void RegionalPrimaryNavigationHidesOnlyMainlandInstall()
+    private static void RegionalPrimaryNavigationShowsInstallEverywhere()
     {
         foreach (string country in new[] { "CN", "US", "HK", "MO", "TW", "" })
         {
@@ -20,84 +20,33 @@ internal static partial class Program
             var scene = fixture.Shell.Render(new(1000, 800));
             var installId = XsrSemanticId.Parse("navigation.download");
             var install = fixture.Shell.NavigationEntities[installId];
-            bool mainland = country == "CN";
-            AssertEqual(!mainland, scene.Nodes.Any(node => node.Entity == install));
-            AssertEqual(!mainland, scene.Nodes.Any(node => node.Entity == install && node.IsEnabled));
-            AssertEqual(!mainland, fixture.Shell.Select(installId));
-            AssertEqual(!mainland, fixture.Shell.Renderer.Activate(install));
-            if (mainland)
-            {
-                AssertFalse(scene.Nodes.Any(node => node.Entity == install));
-                var previous = fixture.Shell.Stage.Navigation.Current;
-                Emit(fixture.Intents, "ui.navigation.download", install);
-                fixture.Shell.Render(new(1000, 800));
-                AssertEqual(previous, fixture.Shell.Stage.Navigation.Current);
-                AssertEqual(XsrSemanticId.Parse("navigation.launch"), fixture.Shell.SelectedNavigationId);
-            }
+            // The country selects download sources only; it never hides a destination.
+            AssertTrue(scene.Nodes.Any(node => node.Entity == install && node.IsEnabled));
+            AssertTrue(fixture.Shell.Renderer.Activate(install));
+            fixture.Controller.WaitUntilIdle().GetAwaiter().GetResult();
+            scene = fixture.Shell.Render(new(1000, 800));
+            AssertEqual(installId, fixture.Shell.SelectedNavigationId);
+            AssertTrue(HasKey(fixture.Shell, scene, "JavaInstallPage"));
             foreach (string destination in new[] { "launch", "community", "settings" })
                 AssertTrue(RegionalVisible(fixture.Shell, fixture.Shell.NavigationEntities[XsrSemanticId.Parse("navigation." + destination)]));
         }
     }
 
-    private static void MainlandBaseInstallControlsExplainAndRejectUnavailableActions()
+    private static void MainlandInstallUsesJavaInstallationLikeEveryRegion()
     {
         var source = new GuideCatalogSource();
         using var fixture = new LaunchPageFixture(new ImmediateInstanceSource([]), regionalPolicy: new("CN"), installSource: source);
         fixture.Shell.Renderer.ReducedMotion = true;
-        int opened = 0;
-        fixture.Controller.OpenJavaLauncherStore = uri =>
-        {
-            AssertEqual("https://apps.microsoft.com/detail/9PGW18NPBZV5", uri.AbsoluteUri);
-            opened++;
-        };
         Emit(fixture.Intents, "ui.install.java");
+        fixture.Controller.WaitUntilIdle().GetAwaiter().GetResult();
         var scene = fixture.Shell.Render(new(1280, 800));
-        AssertTrue(HasKey(fixture.Shell, scene, "JavaLauncherGuidePage"));
-        AssertFalse(HasKey(fixture.Shell, scene, "JavaInstallStart"));
-        AssertFalse(HasKey(fixture.Shell, scene, "JavaInstallVersionInput"));
-        var store = FindByKey(fixture.Shell, scene, "JavaLauncherStore");
-        AssertTrue(store.IsEnabled);
-        Emit(fixture.Intents, "ui.install.java.store", fixture.Shell.Stage.Root);
-        AssertEqual(0, opened);
-        AssertTrue(fixture.Shell.Renderer.Activate(store.Entity));
-        AssertEqual(1, opened);
-        Emit(fixture.Intents, "ui.install.start");
-        Emit(fixture.Intents, "ui.install.page.forge");
-        Emit(fixture.Intents, "ui.install.catalog.retry");
-        AssertEqual(0, fixture.Foundation.Host.Tasks.ReadEntries().Count);
-        AssertEqual(0, source.Reads);
-        var catalog = new UiLocalizationCatalog();
-        fixture.Shell.Renderer.TextLocalizer = catalog.Translate;
-        foreach (var (language, caption) in new[] { ("en", "Go to Microsoft Store"), ("zh-Hant", "前往 Microsoft Store") })
-        {
-            catalog.SetLanguage(language);
-            scene = fixture.Shell.Render(new(1280, 800));
-            store = FindByKey(fixture.Shell, scene, "JavaLauncherStore");
-            AssertEqual(caption, store.Text);
-            AssertEqual(catalog.Translate("Java 版下载"), FindByKey(fixture.Shell, scene, "TitleSubpage").Text);
-            AssertTrue(store.Rect.Height >= 40);
-            AssertTrue(FindByKey(fixture.Shell, scene, "JavaLauncherGuideDescription").Rect.Height > 0);
-        }
-        foreach (var size in new[] { new XsrUiSize(810, 500), new XsrUiSize(1280, 800) })
-        {
-            scene = fixture.Shell.Render(size);
-            foreach (string key in new[] { "JavaLauncherGuideTitle", "JavaLauncherGuideDescription", "JavaLauncherStore", "JavaLauncherGuideLocal", "JavaLauncherGuidePlatform" })
-            {
-                var node = FindByKey(fixture.Shell, scene, key);
-                AssertTrue(node.Rect.Width > 0 && node.Rect.Height > 0);
-                AssertTrue(node.Rect.Y >= 0 && node.Rect.Y + node.Rect.Height <= size.Height);
-            }
-        }
-        fixture.Controller.OpenJavaLauncherStore = _ => throw new IOException("test browser unavailable");
-        AssertTrue(fixture.Shell.Renderer.Activate(store.Entity));
-        AssertTrue(fixture.Feedback.Snapshot().Notifications.Any(notice => notice.Message == catalog.Translate("无法打开 Microsoft Store，请稍后重试。")));
-        fixture.Controller.OpenJavaLauncherStore = _ => opened++;
-        AssertTrue(fixture.Shell.Renderer.Activate(store.Entity));
-        AssertEqual(2, opened);
-        Emit(fixture.Intents, "ui.page.back");
-        fixture.Shell.Render(new(1280, 800));
-        Emit(fixture.Intents, "ui.install.java.store", store.Entity);
-        AssertEqual(2, opened);
+        AssertTrue(HasKey(fixture.Shell, scene, "JavaInstallPage"));
+        AssertTrue(HasKey(fixture.Shell, scene, "JavaInstallVersionInput"));
+        var start = FindByKey(fixture.Shell, scene, "JavaInstallStart");
+        AssertEqual("开始安装", start.Text);
+        AssertFalse(HasKey(fixture.Shell, scene, "InstallJavaChoice"));
+        AssertTrue(SpinWait.SpinUntil(() => Volatile.Read(ref source.Reads) > 0, TimeSpan.FromSeconds(5)));
+        AssertEqual(1, fixture.Shell.Stage.Navigation.Depth);
     }
 
     private sealed class GuideCatalogSource : IInstallCatalogSource
@@ -218,11 +167,6 @@ internal static partial class Program
             Emit(fixture.Intents, "ui.install.java");
             fixture.Controller.WaitUntilIdle().GetAwaiter().GetResult();
             var scene = fixture.Shell.Render(new(1280, 800));
-            if (country == "CN")
-            {
-                AssertTrue(HasKey(fixture.Shell, scene, "JavaLauncherGuidePage"));
-                continue;
-            }
             AssertTrue(fixture.Shell.Renderer.Activate(FindByKey(fixture.Shell, scene, "CatalogRow:game:1.20.6").Entity));
             fixture.Controller.WaitUntilIdle().GetAwaiter().GetResult();
             fixture.Shell.Render(new(1280, 800));

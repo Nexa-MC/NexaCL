@@ -8,6 +8,6 @@ Credentials, tokens, private keys, and API client identities must not enter sour
 
 Downloads, imports, extraction, themes, and updates have bounded byte/count/path budgets. Reject traversal, link escapes, replacement races, duplicate entries, and cross-platform ambiguous paths. Protected updates retain admitted object permissions and use the installed helper; ordinary UI cannot reconstruct privileged targets from arbitrary paths.
 
-Account eligibility checks apply worldwide. Mainland China does not provide Minecraft game downloads: pack installation reuses a complete local vanilla installation and directs users to the official Minecraft Launcher when it is missing. UI, network, and plugin changes must preserve these service rules.
+Account eligibility checks apply worldwide. Game installation, modpack installation and launch file completion are available in every region; the country code only selects default download sources and mirrors and never hides or refuses a feature. UI, network, and plugin changes must preserve these service rules.
 
 Themes are restricted styling resources, with a different admission policy from executable updates. Extensions pass capability, session, and resource admission. Trust changes must update contracts, implementations, and regression evidence together.

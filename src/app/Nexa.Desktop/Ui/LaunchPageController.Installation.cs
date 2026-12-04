@@ -78,7 +78,6 @@ internal sealed partial class LaunchPageController
     }
     private void CommitConfirmedInstallation(InstallEligibilityResult eligibility)
     {
-        if (!_editingInstall && !_region.AllowMinecraftDownloads) { _feedback.Warn(_shell.Renderer.LocalizeText(Nexa.Services.RegionalPolicy.MinecraftDownloadUnavailable)); return; }
         if (_editingInstall && _installEdit is null) { _feedback.Warn(InstallCopy("copy.8599bb4a4f3b")); return; }
         if (!_installGameChosen) { _feedback.Warn(InstallCopy("copy.26a1214b777a")); return; }
         if (eligibility.CommitError is { } conflict) { _feedback.Warn(conflict); return; }
@@ -210,8 +209,6 @@ internal sealed partial class LaunchPageController
         bool subpage = _shell.Stage.Navigation.Depth > 1;
         string caption = subpage ? _shell.Stage.Navigation.Current == _javaInstallPage
             ? InstallCopy(_editingInstall ? "edit.title" : "install.title")
-            : _shell.Stage.Navigation.Current == _javaLauncherGuidePage
-                ? InstallCopy("java-guide.title")
             : _shell.Tree.GetComponent<XsrUiSemantic>(_shell.Stage.Navigation.Current)?.Label ?? string.Empty : string.Empty;
         Publish(LaunchPageState.TitleRootKey, !subpage);
         Publish(LaunchPageState.TitleSubpageKey, subpage);

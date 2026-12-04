@@ -226,7 +226,6 @@ internal sealed partial class LaunchPageController : IDisposable, IAsyncDisposab
         (_javaInstallPage, _javaInstallEntities) = LoadJavaInstallPage();
         InitializeInstallCatalog();
         UpdateJavaInstallSubpageVisibility();
-        InitializeJavaLauncherGuide();
         (_launchingPage, _launchingEntities) = LoadLaunchingPage();
         _shell.Tree.Walk(_shell.TitleBar, entity =>
         {
@@ -245,7 +244,7 @@ internal sealed partial class LaunchPageController : IDisposable, IAsyncDisposab
         }
 
         _attached = true;
-        _store.Publish(_store.Resolve(LaunchPageState.InstallNavigationVisibleKey), !_region.IsMainlandChina);
+        _store.Publish(_store.Resolve(LaunchPageState.InstallNavigationVisibleKey), true);
         _intents.IntentEmitted += OnIntentEmitted;
         _shell.Renderer.FramePreparing += OnFramePreparing;
         _shell.StyleChanged += OnShellStyleChanged;
@@ -311,7 +310,6 @@ internal sealed partial class LaunchPageController : IDisposable, IAsyncDisposab
         foreach (var dock in _launchDocks.Values) if (_shell.Tree.IsAlive(dock)) _shell.Tree.Destroy(dock);
         _launchDocks.Clear();
         if (_javaChoicePage.IsAssigned) _shell.Tree.Destroy(_javaChoicePage);
-        if (_javaLauncherGuidePage.IsAssigned) _shell.Tree.Destroy(_javaLauncherGuidePage);
         DismissAcquisitionDialog();
 
         _shutdownTask = CompleteShutdownAsync(save);

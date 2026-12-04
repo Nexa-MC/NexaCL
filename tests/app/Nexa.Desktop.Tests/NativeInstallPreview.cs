@@ -9,13 +9,13 @@ namespace Nexa.Desktop.Tests;
 
 internal static partial class Program
 {
-    private static readonly bool[] InstallGuidePreviewThemes = [false, true];
-    private static readonly XsrUiSize[] InstallGuidePreviewSizes = [new(1280, 800), new(810, 500)];
+    private static readonly bool[] InstallPreviewThemes = [false, true];
+    private static readonly XsrUiSize[] InstallPreviewSizes = [new(1280, 800), new(810, 500)];
 
-    private static int RunNativeInstallGuidesPreview(string output) =>
-        AvaloniaUiStartupSession.RunApplicationOnMainThread(() => CaptureInstallGuidesAsync(Path.GetFullPath(output)));
+    private static int RunNativeInstallPreview(string output) =>
+        AvaloniaUiStartupSession.RunApplicationOnMainThread(() => CaptureInstallPreviewAsync(Path.GetFullPath(output)));
 
-    private static async Task<int> CaptureInstallGuidesAsync(string output)
+    private static async Task<int> CaptureInstallPreviewAsync(string output)
     {
         Directory.CreateDirectory(output);
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
@@ -23,19 +23,26 @@ internal static partial class Program
             new AvaloniaUiStartupAppearance(XsrUiThemeMode.Light, ReducedMotion: true), cancellationToken: timeout.Token);
         await startup.InvokeAsync(() =>
         {
+            // Mainland China uses the same Install destination as every other region.
             using var fixture = new LaunchPageFixture(new ImmediateInstanceSource([]), regionalPolicy: new("CN"));
             fixture.Shell.Renderer.ReducedMotion = true;
-            fixture.Controller.OpenJavaLauncherStore = _ => throw new InvalidOperationException("Preview must not launch a browser.");
             var window = new Window { Width = 1280, Height = 800, ShowInTaskbar = false };
             window.Show();
             try
             {
-                foreach (bool dark in InstallGuidePreviewThemes)
+                foreach (bool dark in InstallPreviewThemes)
                 {
                     fixture.Shell.Renderer.ColorScheme = new(dark);
-                    foreach (var size in InstallGuidePreviewSizes)
+                    foreach (var size in InstallPreviewSizes)
                     {
-                        Capture("java", "ui.install.java", "JavaLauncherStore", size, dark);
+                        Emit(fixture.Intents, "ui.navigation.launch");
+                        Emit(fixture.Intents, "ui.navigation.download");
+                        var scene = CaptureNativeReviewScene(window, fixture.Shell, size,
+                            Path.Combine(output, $"java-install-{(dark ? "dark" : "light")}-{size.Width}.png"));
+                        AssertTrue(HasKey(fixture.Shell, scene, "JavaInstallPage"));
+                        var start = FindByKey(fixture.Shell, scene, "JavaInstallStart");
+                        AssertTrue(start.Rect.X >= 0 && start.Rect.X + start.Rect.Width <= size.Width);
+                        AssertTrue(start.Rect.Y >= 0 && start.Rect.Y + start.Rect.Height <= size.Height);
                     }
                 }
             }
@@ -43,26 +50,9 @@ internal static partial class Program
             {
                 window.Content = null;
                 window.Close();
-                Emit(fixture.Intents, "ui.page.back");
-            }
-
-            void Capture(string page, string command, string action, XsrUiSize size, bool dark)
-            {
-                Emit(fixture.Intents, "ui.page.back");
-                Emit(fixture.Intents, "ui.navigation.download");
-                Emit(fixture.Intents, command);
-                var scene = CaptureNativeReviewScene(window, fixture.Shell, size,
-                    Path.Combine(output, $"{page}-{(dark ? "dark" : "light")}-{size.Width}.png"));
-                var button = FindByKey(fixture.Shell, scene, action);
-                AssertTrue(button.IsEnabled && button.Rect.Height >= 40);
-                AssertTrue(button.Rect.X >= 0 && button.Rect.X + button.Rect.Width <= size.Width);
-                AssertTrue(button.Rect.Y >= 0 && button.Rect.Y + button.Rect.Height <= size.Height);
-                var card = FindByKey(fixture.Shell, scene, "JavaLauncherGuideCard");
-                AssertTrue(button.Rect.X >= card.Rect.X + 20);
-                AssertTrue(button.Rect.Y + button.Rect.Height <= card.Rect.Y + card.Rect.Height - 20);
             }
         }, timeout.Token);
-        Console.WriteLine("PASS: actual Java launcher guide NXML page, light/dark and 1280x800/810x500 native previews; no external effects.");
+        Console.WriteLine("PASS: actual Java installation NXML page under the mainland region, light/dark and 1280x800/810x500 native previews; no external effects.");
         return 0;
     }
 

@@ -186,8 +186,9 @@ internal static partial class Program
         AssertFalse(IsVisible(fixture.Shell, "JavaOptiFineTab"));
         Emit(fixture.Intents, "ui.page.back"); fixture.Shell.Render(new(1024, 600));
         Emit(fixture.Intents, "ui.install.java"); scene = fixture.Shell.Render(new(1024, 600));
-        AssertTrue(HasKey(fixture.Shell, scene, "JavaLauncherGuidePage"));
-        AssertFalse(HasKey(fixture.Shell, scene, "CatalogRow:game:1.20.1"));
+        // Mainland China keeps the regular Java installation page; there is no Store-guide detour.
+        AssertTrue(HasKey(fixture.Shell, scene, "JavaInstallPage"));
+        AssertEqual(1, fixture.Shell.Stage.Navigation.Depth);
     }
     private sealed class BridgeInstallSource : IInstallCatalogSource
     {

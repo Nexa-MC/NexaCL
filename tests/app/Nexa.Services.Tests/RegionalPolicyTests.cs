@@ -66,8 +66,5 @@ internal static partial class Program
         }
         AssertEqual(mirror[0], MinecraftDownloadSourcePlanner.OrderSources(official, mirror, false, new("CN"))[0]);
         AssertTrue(RegionalPolicy.Resolve("cn").RequireMinecraftOwnership);
-        AssertFalse(RegionalPolicy.Resolve("cn").AllowMinecraftDownloads);
-        AssertTrue(RegionalPolicy.Resolve("HK").AllowMinecraftDownloads);
-        AssertTrue(RegionalPolicy.Resolve("US").AllowMinecraftDownloads);
     }
 }

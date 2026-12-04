@@ -659,7 +659,7 @@ internal static partial class Program
         }
     }
 
-    private static async Task ValidateDynamicLaunchInstallAsync(bool mainlandGuide = false)
+    private static async Task ValidateDynamicLaunchInstallAsync(string country = "US")
     {
         // This validates production controllers against bounded, typed in-memory service facts.
         // It does not contact a catalogue provider, launch Minecraft or open a native Store/browser.
@@ -699,7 +699,7 @@ internal static partial class Program
             using var feedback = new DesktopFeedbackService();
             await using var controller = new LaunchPageController(shell, intents, minecraft, foundation.Commands,
                 host.StateStore, library, feedback, installCatalogCommands: catalogs.Commands, installCatalogQueries: catalogs.Queries,
-                regionalPolicy: new(mainlandGuide ? "CN" : "US"));
+                regionalPolicy: new(country));
             using var subscription = observation.Subscribe(controller.StateObserver);
             using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(20));
             controller.Attach();
@@ -709,19 +709,10 @@ internal static partial class Program
             var wide = new XsrUiSize(1100, 700);
             var narrow = new XsrUiSize(810, 500);
             intents.Emit(XsrSemanticId.Parse("ui.navigation.download"), default, XsrCorrelationId.Create());
-            var rootScene = shell.Render(wide);
+            _ = shell.Render(wide);
             var installRoot = shell.Stage.Navigation.Current;
-            if (mainlandGuide)
-            {
-                var navigationId = XsrSemanticId.Parse("navigation.download");
-                var navigation = shell.NavigationEntities[navigationId];
-                if (installRoot != home || rootScene.Nodes.Any(node => node.Entity == navigation)
-                    || shell.Select(navigationId) || shell.Renderer.Activate(navigation))
-                    throw new InvalidOperationException("Mainland installation navigation must stay hidden and reject activation.");
-                if (!shell.Renderer.Activate(FindLaunchInstallValidationNode(shell, home, "LaunchButton")))
-                    throw new InvalidOperationException("The mainland home acquisition action did not activate.");
-            }
-            else if (!FindLaunchInstallValidationNode(shell, installRoot, "JavaInstallVersionInput", required: false).IsAssigned)
+            // Installation is available in every region; the country only selects download sources.
+            if (!FindLaunchInstallValidationNode(shell, installRoot, "JavaInstallVersionInput", required: false).IsAssigned)
                 throw new InvalidOperationException("Install navigation did not open Java installation directly.");
             await controller.WaitUntilIdle().WaitAsync(timeout.Token).ConfigureAwait(false);
             var page = shell.Stage.Navigation.Current;
@@ -744,31 +735,6 @@ internal static partial class Program
                 {
                     throw new InvalidOperationException("Timed out waiting for launch/install validation element: " + key);
                 }
-            }
-            if (mainlandGuide)
-            {
-                int opened = 0;
-                controller.OpenJavaLauncherStore = uri =>
-                {
-                    if (uri.AbsoluteUri != "https://apps.microsoft.com/detail/9PGW18NPBZV5")
-                        throw new InvalidOperationException("The guide did not use the pinned official launcher product.");
-                    opened++;
-                };
-                foreach (bool dark in new[] { false, true })
-                {
-                    shell.Renderer.ColorScheme = new(dark);
-                    var guideScene = shell.Render(narrow);
-                    var button = guideScene.Nodes.Single(node => node.Entity == Find("JavaLauncherStore"));
-                    if (shell.Tree.Name(page) != "JavaLauncherGuidePage" || !button.IsEnabled
-                        || button.Rect.Height < 40 || button.Rect.Y < 0 || button.Rect.Y + button.Rect.Height > narrow.Height
-                        || guideScene.Nodes.Any(node => shell.Tree.Name(node.Entity) == "JavaInstallVersionInput"))
-                        throw new InvalidOperationException("The mainland guide lost its product handoff or constrained layout.");
-                    if (!shell.Renderer.Activate(button.Entity))
-                        throw new InvalidOperationException("The official launcher link did not activate.");
-                }
-                if (opened != 2) throw new InvalidOperationException("The guide did not dispatch the explicit browser requests.");
-                Console.WriteLine("Mainland Java launcher guide validation passed: pinned Store product, both themes, constrained geometry and no local install controls.");
-                return;
             }
             var workspace = Find("JavaInstallContent");
             var list = Find("JavaMinecraftVersions");
@@ -867,7 +833,7 @@ internal static partial class Program
             shell.Render(narrow);
             if (shell.Stage.Navigation.Current != installRoot) throw new InvalidOperationException("Installation back navigation failed.");
             Console.WriteLine("NXML primitive segment validation passed: external local thumb/reveal facts retain track, transition and reveal objects through selection/theme/locale.");
-            Console.WriteLine("Dynamic launch/install validation passed: actual controllers, controlled 512-game/loader fixtures, owned search/selection, changed placeholder, bounded scroll, retained draft/caret, both themes and 810x500 viewport; no provider/install/game effects.");
+            Console.WriteLine("Dynamic launch/install validation passed: actual controllers, controlled 512-game/loader fixtures, owned search/selection, changed placeholder, bounded scroll, retained draft/caret, both themes and 810x500 viewport; no provider/install/game effects; region=" + country + ".");
         }
         finally { Directory.Delete(directory, recursive: true); }
     }

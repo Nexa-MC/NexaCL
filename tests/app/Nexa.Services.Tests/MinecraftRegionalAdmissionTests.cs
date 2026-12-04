@@ -40,21 +40,26 @@ internal static partial class Program
         finally { Directory.Delete(temporary, true); }
     }
 
-    private static async ValueTask MainlandRejectsStandaloneGameBeforeNetwork()
+    private static async ValueTask MainlandInstallsStandaloneGameLikeEveryRegion()
     {
-        string root = CreateTempDirectory();
+        string temporary = CreateTempDirectory();
         try
         {
-            var metadata = new FakeMetadata();
-            using var fixture = new InstallFixture(metadata, countryPolicy: new("CN"));
-            var result = await fixture.Install.InstallAsync(new(root, "1.20.1"));
-            AssertFalse(result.IsSuccess);
-            AssertEqual(XsrErrorKind.Rejected, result.Error!.Kind);
-            AssertEqual("minecraft.download_region_unavailable", result.Error.Code.Value);
-            AssertEqual(0, metadata.VanillaReads);
-            AssertFalse(Directory.Exists(Path.Combine(root, "versions")));
+            foreach (string country in new[] { "CN", "US" })
+            {
+                string root = Path.Combine(temporary, country);
+                var metadata = new FakeMetadata { VanillaJson = VanillaJson(), AssetIndexJson = AssetIndexJson() };
+                int transfers = 0;
+                using var fixture = new InstallFixture(metadata, countryPolicy: new(country), connectionFactory: url =>
+                { Interlocked.Increment(ref transfers); return new ServingConnection(PayloadFor(url)); });
+                var result = await fixture.Install.InstallAsync(new(root, "1.20.1"));
+                AssertTrue(result.IsSuccess, result.Error?.Message ?? country + " standalone installation failed.");
+                AssertEqual(1, metadata.VanillaReads);
+                AssertTrue(transfers > 0);
+                AssertEqual("JARCONTENT", await File.ReadAllTextAsync(Path.Combine(root, "versions", "1.20.1", "1.20.1.jar")));
+            }
         }
-        finally { Directory.Delete(root, true); }
+        finally { Directory.Delete(temporary, true); }
     }
 
     private static async Task SeedLocalPackBaseAsync(string root)
@@ -75,26 +80,28 @@ internal static partial class Program
         }
     }
 
-    private static async ValueTask RegionalModpacksReuseMainlandBaseAndDownloadInternationally()
+    private static async ValueTask RegionalModpacksReuseLocalBaseAndDownloadMissingBaseEverywhere()
     {
         string temporary = CreateTempDirectory();
         try
         {
-            foreach (string country in new[] { "CN", "US" })
+            foreach (var (country, seeded) in new[] { ("CN", true), ("CN", false), ("US", false) })
                 foreach (string extension in new[] { "mrpack", "nexapack" })
                 {
-                    string archive = Path.Combine(temporary, "pack." + extension), root = Path.Combine(temporary, country + extension);
+                    string archive = Path.Combine(temporary, "pack." + extension), root = Path.Combine(temporary, country + seeded + extension);
                     Directory.CreateDirectory(root);
-                    if (country == "CN") await SeedLocalPackBaseAsync(root);
+                    if (seeded) await SeedLocalPackBaseAsync(root);
                     if (File.Exists(archive)) File.Delete(archive);
                     WriteLocalJar(archive, ("modrinth.index.json", MrpackIndex().ToJsonString()), ("overrides/config/test.txt", "pack configuration"));
                     var pack = await MinecraftModpackArchive.InspectAsync(archive);
                     var metadata = PackMetadata();
+                    // Production asset indexes keep their verified bytes, so a seeded base index matches exactly.
+                    metadata.HasVerifiedIndexBytes = seeded;
                     var transfers = new System.Collections.Concurrent.ConcurrentQueue<string>();
                     using var fixture = new InstallFixture(metadata, countryPolicy: new(country), connectionFactory: url =>
                     { transfers.Enqueue(url); return new ServingConnection(PayloadFor(url)); });
                     var result = await fixture.Install.InstallModpackAsync(new(pack, root, IncludeOptional: true));
-                    AssertTrue(result.IsSuccess, result.Error?.Message ?? "Mainland pack installation failed.");
+                    AssertTrue(result.IsSuccess, result.Error?.Message ?? country + " pack installation failed.");
                     string instance = result.Value!.InstanceDirectory;
                     AssertEqual("JARCONTENT", await File.ReadAllTextAsync(Path.Combine(root, "versions", pack.Game, pack.Game + ".jar")));
                     AssertEqual("JARCONTENT", await File.ReadAllTextAsync(Path.Combine(root, "libraries/com/example/library/1.0.0/library-1.0.0.jar")));
@@ -106,88 +113,18 @@ internal static partial class Program
                     AssertEqual(1, fixture.InstalledRoots.Count);
                     AssertEqual(1, metadata.VanillaReads);
                     AssertFalse(transfers.IsEmpty);
-                    AssertEqual(country == "CN", transfers.All(url => url.StartsWith("https://cdn.modrinth.com/", StringComparison.Ordinal)));
+                    // A verified local base is reused; a missing base is downloaded in every region.
+                    AssertEqual(seeded, transfers.All(url => url.StartsWith("https://cdn.modrinth.com/", StringComparison.Ordinal)));
                     AssertEqual(Nexa.Services.Tasks.TaskCenterEntryState.Finished, fixture.Entry().State);
-                    if (country == "CN")
-                    {
-                        int reads = metadata.VanillaReads;
-                        var standalone = await fixture.Install.InstallAsync(new(root, "1.20.1"));
-                        AssertFalse(standalone.IsSuccess);
-                        AssertEqual("minecraft.download_region_unavailable", standalone.Error!.Code.Value);
-                        AssertEqual(reads, metadata.VanillaReads);
-                        AssertEqual(1, fixture.Tasks.ReadEntries().Count);
-                    }
                 }
         }
         finally { Directory.Delete(temporary, true); }
     }
 
-    private static async ValueTask MainlandModpacksPromptForMissingOrCorruptBaseBeforeTransfers()
+    private static async ValueTask MainlandCompletionRepairsEveryMissingBaseKind()
     {
-        string temporary = CreateTempDirectory();
-        try
-        {
-            foreach (string scenario in new[] { "missing", "wrong-version", "client-missing", "client-corrupt", "library-missing", "library-corrupt", "index-missing", "index-corrupt", "asset-missing", "asset-corrupt" })
-            {
-                string root = Path.Combine(temporary, scenario), archive = Path.Combine(root, "pack.mrpack");
-                Directory.CreateDirectory(root);
-                WriteLocalJar(archive, ("modrinth.index.json", MrpackIndex().ToJsonString()));
-                if (scenario != "missing") await SeedLocalPackBaseAsync(root);
-                if (scenario == "wrong-version") Directory.Move(Path.Combine(root, "versions/1.20.1"), Path.Combine(root, "versions/1.20.2"));
-                string hash = Sha1Hex("ASSET!");
-                string? damaged = scenario.Split('-')[0] switch
-                {
-                    "client" => "versions/1.20.1/1.20.1.jar",
-                    "library" => "libraries/com/example/library/1.0.0/library-1.0.0.jar",
-                    "index" => "assets/indexes/5.json",
-                    "asset" => $"assets/objects/{hash[..2]}/{hash}",
-                    _ => null
-                };
-                if (damaged is not null)
-                {
-                    string path = Path.Combine(root, damaged);
-                    if (scenario.EndsWith("-missing", StringComparison.Ordinal)) File.Delete(path);
-                    else await File.WriteAllTextAsync(path, scenario == "asset-corrupt" ? "WRONG!" : scenario == "index-corrupt"
-                        ? AssetIndexJson().ToJsonString().Replace("click.ogg", "clack.ogg", StringComparison.Ordinal) : "BADCONTENT");
-                }
-                var metadata = PackMetadata();
-                var transfers = new System.Collections.Concurrent.ConcurrentQueue<string>();
-                using var fixture = new InstallFixture(metadata, countryPolicy: new("CN"), connectionFactory: url =>
-                { transfers.Enqueue(url); return new ServingConnection(PayloadFor(url)); });
-                var pack = await MinecraftModpackArchive.InspectAsync(archive);
-                var result = await fixture.Install.InstallModpackAsync(new(pack, root));
-                AssertFalse(result.IsSuccess);
-                AssertEqual(XsrErrorKind.Rejected, result.Error!.Kind);
-                AssertEqual("minecraft.modpack_base_required", result.Error.Code.Value);
-                AssertTrue(result.Error.Message.Contains(pack.Game, StringComparison.Ordinal));
-                AssertTrue(result.Error.Message.Contains("Minecraft Launcher", StringComparison.Ordinal));
-                AssertEqual(0, transfers.Count);
-                AssertEqual(0, metadata.LoaderReads);
-                AssertFalse(Directory.Exists(Path.Combine(root, "versions", pack.InstanceId)));
-                AssertEqual(0, fixture.InstalledRoots.Count);
-                AssertTrue(fixture.Entry().CanRetry);
-                if (scenario is "missing" or "wrong-version" or "client-missing") AssertEqual(0, metadata.VanillaReads);
-                if (scenario == "missing")
-                {
-                    await SeedLocalPackBaseAsync(root);
-                    File.Delete(archive);
-                    string id = fixture.Entry().TaskId;
-                    AssertTrue(fixture.Tasks.RequestRetry(id));
-                    await WaitForRetryEntryAsync(fixture.Tasks, id, entry => entry.State == Nexa.Services.Tasks.TaskCenterEntryState.Finished);
-                    AssertTrue(transfers.All(url => url.StartsWith("https://cdn.modrinth.com/", StringComparison.Ordinal)));
-                    AssertTrue(File.Exists(Path.Combine(root, "versions", pack.InstanceId, "mods/required.jar")));
-                }
-            }
-        }
-        finally { Directory.Delete(temporary, true); }
-    }
-
-    private static async ValueTask MainlandCompletionUsesLocalGameAndRejectsEveryMissingBaseKind()
-    {
-        using var fixture = new CompletionFixture(countryPolicy: new("CN"));
         const string payload = "REPAIRED";
         string hash = Sha1Hex(payload);
-        string game = Path.Combine(fixture.Root, "versions", "1.20.1");
         var index = new JsonObject
         {
             ["objects"] = new JsonObject
@@ -195,6 +132,8 @@ internal static partial class Program
                 ["minecraft/sounds/test.ogg"] = new JsonObject { ["hash"] = hash, ["size"] = payload.Length },
             }
         }.ToJsonString();
+        using var fixture = new CompletionFixture(Encoding.UTF8.GetBytes(index), countryPolicy: new("CN"));
+        string game = Path.Combine(fixture.Root, "versions", "1.20.1");
         string indexPath = Path.Combine(fixture.Root, "assets", "indexes", "5.json");
         string clientPath = Path.Combine(game, "1.20.1.jar");
         string libraryPath = Path.Combine(fixture.Root, "libraries", "example", "base", "1", "base-1.jar");
@@ -220,26 +159,17 @@ internal static partial class Program
         foreach (string missing in new[] { clientPath, indexPath, libraryPath, objectPath })
         {
             File.Delete(missing);
-            bool rejected = false;
-            try { await Complete(); }
-            catch (InvalidDataException error)
-            {
-                rejected = error.Message.Contains(RegionalPolicy.MinecraftDownloadUnavailable, StringComparison.Ordinal);
-                if (missing == indexPath)
-                {
-                    AssertTrue(error.Message.Contains("assets/indexes/5.json", StringComparison.Ordinal));
-                    AssertTrue(error.Message.Contains("Microsoft Launcher", StringComparison.Ordinal));
-                }
-            }
-            AssertTrue(rejected);
-            AssertEqual(0, fixture.RequestedUrls.Count);
-            AssertFalse(File.Exists(missing));
-            await File.WriteAllTextAsync(missing, missing == indexPath ? index : payload);
             await Complete();
-            AssertEqual(0, fixture.RequestedUrls.Count);
+            // Identical payload hashes may be satisfied from the verified download cache, so the
+            // restored file itself is the evidence; no region refuses the repair.
+            AssertTrue(File.Exists(missing), "Not repaired: " + Path.GetFileName(missing));
+            AssertEqual(missing == indexPath ? index : payload, await File.ReadAllTextAsync(missing));
+            int repaired = fixture.RequestedUrls.Count;
+            await Complete();
+            AssertEqual(repaired, fixture.RequestedUrls.Count);
         }
 
-        // Loader-only repair remains available once every base-game file is present.
+        // Loader libraries are repaired the same way.
         string loaderPath = Path.Combine(fixture.Root, "libraries", "loader", "extra", "1", "extra-1.jar");
         var loader = JsonNode.Parse("""
             {"id":"fabric","inheritsFrom":"1.20.1","libraries":[{"name":"loader:extra:1",
@@ -250,7 +180,6 @@ internal static partial class Program
         manifests = new(loader, [version]);
         await Complete();
         AssertEqual(payload, await File.ReadAllTextAsync(loaderPath));
-        AssertEqual(1, fixture.RequestedUrls.Count);
 
         Task Complete() => fixture.Completion.CompleteAsync(fixture.Root, instance, manifests,
             new MinecraftLaunchPlatform(MinecraftLibraryOperatingSystem.Win32, "10.0", true, false), "offline", fixture.Progress, default).AsTask();
