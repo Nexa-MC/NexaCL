@@ -18,7 +18,6 @@
   <Text Key="widget.trivia.open" Content="查看你知道吗" />
   <Text Key="widget.echo.current" Content="回声洞，当前卡片" />
   <Text Key="widget.echo.open" Content="查看回声洞" />
-  <Text Key="navigate.download" Content="请在安装页选择或下载游戏版本。" />
   <Text Key="launch.scanning" Content="正在扫描本地版本…" />
   <Text Key="launch.no-instances" Content="未找到可启动的游戏版本" />
   <Text Key="launch.no-profile" Content="未选择档案" />

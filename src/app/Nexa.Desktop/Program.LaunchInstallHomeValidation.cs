@@ -9,7 +9,7 @@ namespace Nexa.Desktop;
 
 internal static partial class Program
 {
-    private static void ValidateLaunchInstallHomeAndBedrock(XsrUiShell shell, XsrStateStore store,
+    private static void ValidateLaunchInstallHome(XsrUiShell shell, XsrStateStore store,
         DesktopUiIntentSink intents, DesktopFeedbackService feedback, XsrUiEntityId homePage)
     {
         var previousPage = shell.Stage.Navigation.Current;
@@ -147,92 +147,6 @@ internal static partial class Program
                 else lightCard = cardColor;
             }
             Console.WriteLine("Dynamic launch home validation passed: owned account roster, literal controlled fixtures, retained focus/scroll/progress/transitions, fractional widget dots, and light/dark 810x500 scenes; no game launch or account authentication.");
-
-            int stores = 0, browsers = 0;
-            foreach (bool? supportsStore in new bool?[] { true, false, null })
-            {
-                bool expectedStore = supportsStore ?? OperatingSystem.IsWindows();
-                using var bedrock = new BedrockInstallPageController(shell, intents, store, feedback, () => stores++, uri =>
-                {
-                    Require(uri.IsAbsoluteUri && uri.Scheme == Uri.UriSchemeHttps
-                        && uri.AbsoluteUri == "https://www.xbox.com/en-US/games/store/minecraft-for-windows/9NBLGGH2JHXJ",
-                        "The Bedrock fixture received an unexpected product URI.");
-                    browsers++;
-                }, supportsStore);
-                try
-                {
-                    shell.Stage.Navigation.Replace(bedrock.Page);
-                    shell.Renderer.ReducedMotion = true;
-                    language.SetLanguage("zh-Hans");
-                    scene = shell.Render(size);
-                    var bedrockWorkspace = Find(bedrock.Page, "BedrockInstallHost");
-                    var bedrockOwner = shell.Tree.Parent(bedrockWorkspace);
-                    var status = Find(bedrock.Page, "BedrockInstallStatus");
-                    var native = Find(bedrock.Page, "BedrockInstallStore");
-                    var website = Find(bedrock.Page, "BedrockInstallWebsite");
-                    var nativeInput = shell.Tree.GetComponent<XsrUiInput>(native)!;
-                    var websiteInput = shell.Tree.GetComponent<XsrUiInput>(website)!;
-                    var statusText = shell.Tree.GetComponent<XsrUiText>(status)!;
-                    var statusSemantic = shell.Tree.GetComponent<XsrUiSemantic>(status)!;
-                    Require(shell.Tree.GetComponent<NxmlDynamicSlot>(bedrockOwner) is not null
-                        && shell.Tree.Name(bedrockOwner) == "BedrockInstallWorkspaceSlot"
-                        && nativeInput.Enabled == expectedStore && nativeInput.Clickable == expectedStore
-                        && nativeInput.Focusable == expectedStore
-                        && SceneNode(scene, bedrock.Page, "BedrockInstallStore").IsClickable == expectedStore,
-                        "The Bedrock owned workspace or Windows platform gate changed.");
-                    var description = SceneNode(scene, bedrock.Page, "BedrockInstallDescription");
-                    Require(description.Text?.Contains("Microsoft Store", StringComparison.Ordinal) == true && description.Rect.Height > 0,
-                        "The Bedrock fixture description lost its declarative viewport extent.");
-                    int storesBefore = stores;
-                    if (expectedStore)
-                    {
-                        Require(shell.Renderer.Focus(native, showIndicator: false) && shell.Renderer.Activate(native),
-                            "The enabled Bedrock store action did not accept its renderer invocation.");
-                        shell.Render(size);
-                        Require(stores == storesBefore + 1, "The Bedrock fixture native effect was not invoked exactly once.");
-                    }
-                    else
-                    {
-                        Require(!shell.Renderer.Focus(native) && !shell.Renderer.Activate(native) && stores == storesBefore,
-                            "An unsupported Bedrock store action bypassed its platform gate.");
-                    }
-                    int browsersBefore = browsers;
-                    Require(shell.Renderer.Focus(website, showIndicator: false) && shell.Renderer.Activate(website),
-                        "The Bedrock official website action did not accept its renderer invocation.");
-                    scene = shell.Render(size);
-                    Require(browsers == browsersBefore + 1 && Find(bedrock.Page, "BedrockInstallStatus") == status
-                        && ReferenceEquals(statusText, shell.Tree.GetComponent<XsrUiText>(status))
-                        && ReferenceEquals(statusSemantic, shell.Tree.GetComponent<XsrUiSemantic>(status))
-                        && ReferenceEquals(nativeInput, shell.Tree.GetComponent<XsrUiInput>(native))
-                        && ReferenceEquals(websiteInput, shell.Tree.GetComponent<XsrUiInput>(website)),
-                        "The Bedrock handoff did not retain its status and command controls.");
-                    var notifications = feedback.Snapshot().Notifications;
-                    string feedbackCopy = notifications[notifications.Count - 1].Message;
-                    Require(SceneNode(scene, bedrock.Page, "BedrockInstallStatus").Text == feedbackCopy,
-                        "The controlled Bedrock handoff status did not reconcile its external copy.");
-                    language.SetLanguage("en");
-                    scene = shell.Render(size);
-                    Require(Find(bedrock.Page, "BedrockInstallHost") == bedrockWorkspace
-                        && shell.Tree.Parent(bedrockWorkspace) == bedrockOwner && shell.Renderer.Focused == website
-                        && SceneNode(scene, bedrock.Page, "BedrockInstallStatus").Text == language.Translate(feedbackCopy)
-                        && SceneNode(scene, bedrock.Page, "BedrockInstallStatus").Label == language.Translate(feedbackCopy)
-                        && !statusText.Localize && !statusSemantic.Localize,
-                        "Bedrock locale reload replaced focus/ownership or translated its status twice.");
-                    foreach (bool dark in new[] { false, true })
-                    {
-                        shell.Renderer.ColorScheme = new(dark);
-                        scene = shell.Render(size);
-                        var action = SceneNode(scene, bedrock.Page, "BedrockInstallWebsite");
-                        Require(action.IsClickable && action.Rect.Width > 0 && action.Rect.Height > 0
-                            && action.Rect.X >= 0 && action.Rect.X + action.Rect.Width <= size.Width + .01,
-                            "The Bedrock handoff action did not fit the constrained scene in both themes.");
-                    }
-                }
-                finally { shell.Stage.Navigation.Replace(homePage); }
-            }
-            Require(stores == (OperatingSystem.IsWindows() ? 2 : 1) && browsers == 3,
-                "Controlled Bedrock native/browser effect counts changed.");
-            Console.WriteLine("Dynamic Bedrock validation passed: actual owned controllers, Windows gating, retained status/control/focus across locale and light/dark 810x500 scenes, with fixture native/browser effects only; no store/browser launch or installation.");
         }
         finally
         {
@@ -253,14 +167,14 @@ internal static partial class Program
         {
             XsrUiEntityId found = default;
             shell.Tree.Walk(root, entity => { if (shell.Tree.Name(entity) == key) found = entity; return true; });
-            if (!found.IsAssigned) throw new InvalidOperationException("Missing launch-home/Bedrock validation node: " + key);
+            if (!found.IsAssigned) throw new InvalidOperationException("Missing launch-home validation node: " + key);
             return found;
         }
         XsrUiSceneNode SceneNode(XsrUiScene scene, XsrUiEntityId root, string key)
         {
             var entity = Find(root, key);
             var nodes = scene.Nodes.Where(node => node.Entity == entity).ToArray();
-            if (nodes.Length != 1) throw new InvalidOperationException("Missing or ambiguous launch-home/Bedrock scene node: " + key);
+            if (nodes.Length != 1) throw new InvalidOperationException("Missing or ambiguous launch-home scene node: " + key);
             return nodes[0];
         }
         static void Require(bool condition, string message)

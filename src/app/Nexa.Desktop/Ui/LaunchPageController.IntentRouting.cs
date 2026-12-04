@@ -46,13 +46,8 @@ internal sealed partial class LaunchPageController
                 OpenSubpage(_javaLauncherGuidePage, e.Intent.Source);
                 return;
             }
-            OpenSubpage(_javaInstallPage, e.Intent.Source);
-            RequestInstallCatalog();
-            RefreshJavaInstallPresentation();
-        }
-        else if (command == InstallBedrockCommand)
-        {
-            OpenSubpage(_bedrockInstallPage, e.Intent.Source);
+            // Java installation is the Install root outside mainland China; never stack it on itself.
+            ShowInstallRoot();
         }
         else if (TryGetJavaInstallSubpage(command, out JavaInstallSubpage subpage))
         {

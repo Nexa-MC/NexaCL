@@ -801,8 +801,6 @@ internal static partial class Program
         wardrobeLibrary.ConfigureBack(() => uiIntents.Emit(XsrSemanticId.Parse("ui.page.back"), wardrobeLibrary.Page, XsrCorrelationId.Create()));
         wardrobePage.ConfigureLibrary(() => launchPage.OpenWardrobeLibraryPage(wardrobeLibrary.Page, wardrobePage.LibraryButton));
         launchPage.WardrobePage = wardrobePage.Page;
-        using BedrockInstallPageController bedrockPage = new(shell, uiIntents, host.StateStore, feedback, platformActions.OpenMinecraftStore, platformActions.OpenHttpsUri);
-        launchPage.BedrockInstallPage = bedrockPage.Page;
         using AccountFormController accountForm = new(shell, uiIntents, accounts.Commands,
             runtime.Host.StateStore, launchPage.AccountBody, feedback,
             new NativeAccountUiEffects(platformActions), runtime.Host.Logging);
@@ -973,7 +971,6 @@ internal static partial class Program
             launchPage.Dispose();
             accountForm.Dispose();
             wardrobePage.Dispose();
-            bedrockPage.Dispose();
             settingsPage.Dispose();
             versionSettings.Dispose();
             resourcesPage.Dispose();
@@ -1065,7 +1062,6 @@ internal static partial class Program
             launchPage.Dispose();
             accountForm.Dispose();
             wardrobePage.Dispose();
-            bedrockPage.Dispose();
             settingsPage.Dispose();
             versionSettings.Dispose();
             resourcesPage.Dispose();

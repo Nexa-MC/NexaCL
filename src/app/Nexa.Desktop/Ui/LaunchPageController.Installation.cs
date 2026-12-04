@@ -220,8 +220,6 @@ internal sealed partial class LaunchPageController
     }
 
 
-    private (XsrUiEntityId Page, Dictionary<string, XsrUiEntityId> Entities) LoadInstallPage() => LoadStandalonePage("InstallPage.nxml");
-
     private (XsrUiEntityId Page, Dictionary<string, XsrUiEntityId> Entities) LoadJavaInstallPage()
     {
         var page = NxmlUiLoader.LoadDetached(DesktopMarkup.Load("JavaInstallPage.nxml"), _shell.Tree, _store);
@@ -232,8 +230,6 @@ internal sealed partial class LaunchPageController
         _ = _shell.Renderer.SetTextInputValue(entities["JavaInstallVersionInput"], _selectedInstallVersion);
         return (page, entities);
     }
-
-    private XsrUiEntityId LoadBedrockInstallPage() => BedrockInstallPageController.LoadPlaceholder(_shell, _store);
 
     private Dictionary<string, XsrUiEntityId> InstallNodes(XsrUiEntityId page)
     {

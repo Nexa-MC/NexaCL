@@ -130,12 +130,12 @@ internal static partial class Program
         Emit(fixture.Intents, "ui.launch.primary");
         AssertEqual(XsrSemanticId.Parse("navigation.download"), fixture.Shell.SelectedNavigationId);
         XsrUiScene install = fixture.Shell.Render(new XsrUiSize(1280, 800));
-        AssertTrue(HasKey(fixture.Shell, install, "InstallPage"));
-        AssertTrue(HasKey(fixture.Shell, install, "InstallJavaChoice"));
+        AssertTrue(HasKey(fixture.Shell, install, "JavaInstallPage"));
+        AssertTrue(HasKey(fixture.Shell, install, "JavaInstallVersionInput"));
+        AssertEqual(1, fixture.Shell.Stage.Navigation.Depth);
         AssertFalse(HasKey(fixture.Shell, install, "MigrationCard"));
-        AssertTrue(fixture.Feedback.Snapshot().Notifications.Any(notification =>
-            notification.Level == DesktopNotificationLevel.Info
-            && notification.Message == "请在安装页选择或下载游戏版本。"));
+        // The destination is self-explanatory; no redundant toast accompanies the navigation.
+        AssertFalse(fixture.Feedback.Snapshot().Notifications.Any(notification => notification.Level == DesktopNotificationLevel.Info));
 
         Emit(fixture.Intents, "ui.navigation.launch");
         fixture.Controller.WaitUntilIdle().GetAwaiter().GetResult();
@@ -146,35 +146,21 @@ internal static partial class Program
         AssertFalse(HasKey(fixture.Shell, scene, "LaunchButton"));
     }
 
-    private static void InstallationEntryPresentsJavaAndBedrockSubpages()
+    private static void InstallNavigationOpensJavaInstallationDirectly()
     {
         using LaunchPageFixture fixture = new(new ImmediateInstanceSource([]), regionalPolicy: new("US"));
         fixture.Controller.WaitUntilIdle().GetAwaiter().GetResult();
 
         Emit(fixture.Intents, "ui.navigation.download");
-        XsrUiScene root = fixture.Shell.Render(new XsrUiSize(1280, 800));
-        AssertTrue(HasKey(fixture.Shell, root, "InstallPage"));
-        XsrUiSceneNode javaChoice = FindByKey(fixture.Shell, root, "InstallJavaChoice");
-        XsrUiSceneNode bedrockChoice = FindByKey(fixture.Shell, root, "InstallBedrockChoice");
-        AssertEqual("安装 Java 版 Minecraft", javaChoice.Label);
-        AssertEqual("安装 Bedrock 版 Minecraft", bedrockChoice.Label);
-        AssertEqual("Java", FindByKey(fixture.Shell, root, "InstallJavaTitle").Text);
-        AssertEqual("Bedrock", FindByKey(fixture.Shell, root, "InstallBedrockTitle").Text);
-        AssertClose(javaChoice.Rect.Width, bedrockChoice.Rect.Width);
-        AssertClose(javaChoice.Rect.Height, bedrockChoice.Rect.Height);
-        AssertClose(javaChoice.Rect.Y, bedrockChoice.Rect.Y);
-        AssertClose(20, bedrockChoice.Rect.X - javaChoice.Rect.X - javaChoice.Rect.Width);
-        AssertTrue(javaChoice.Rect.Width > 450 && javaChoice.Rect.Height > 500);
-        AssertFalse(HasKey(fixture.Shell, root, "InstallTitle"));
-        AssertFalse(HasKey(fixture.Shell, root, "InstallDescription"));
-        AssertFalse(root.Nodes.Any(node => node.Label is "InstallJavaChoice" or "InstallBedrockChoice"));
-        AssertFalse(root.Nodes.Any(node => node.Label is "Java 版渐变背景图区域" or "Bedrock 版渐变背景图区域"));
-
-        Emit(fixture.Intents, "ui.install.java");
         fixture.Controller.WaitUntilIdle().GetAwaiter().GetResult();
         XsrUiScene java = fixture.Shell.Render(new XsrUiSize(1280, 800));
+        // Install is a primary destination: Java installation is the root page, not a pushed
+        // subpage behind an edition choice, so there is no back affordance to leave it.
         AssertTrue(HasKey(fixture.Shell, java, "JavaInstallPage"));
-        AssertEqual("安装 Java 版", FindByKey(fixture.Shell, java, "TitleSubpage").Text);
+        AssertEqual(1, fixture.Shell.Stage.Navigation.Depth);
+        AssertEqual(XsrSemanticId.Parse("navigation.download"), fixture.Shell.SelectedNavigationId);
+        AssertFalse(HasKey(fixture.Shell, java, "InstallJavaChoice"));
+        AssertFalse(HasKey(fixture.Shell, java, "InstallBedrockChoice"));
         AssertFalse(HasKey(fixture.Shell, java, "JavaInstallTitle"));
         AssertFalse(HasKey(fixture.Shell, java, "JavaInstallDescription"));
         XsrUiSceneNode input = FindByKey(fixture.Shell, java, "JavaInstallVersionInput");
@@ -247,16 +233,13 @@ internal static partial class Program
         AssertFalse(IsVisible(fixture.Shell, "JavaQslTab"));
         AssertFalse(IsVisible(fixture.Shell, "JavaFabricApiTab"));
 
-        Emit(fixture.Intents, "ui.page.back");
-        XsrUiScene backAtRoot = fixture.Shell.Render(new XsrUiSize(1280, 800));
-        AssertTrue(HasKey(fixture.Shell, backAtRoot, "InstallPage"));
-        Emit(fixture.Intents, "ui.install.bedrock");
-        XsrUiScene bedrock = fixture.Shell.Render(new XsrUiSize(1280, 800));
-        AssertTrue(HasKey(fixture.Shell, bedrock, "BedrockInstallPage"));
-        AssertEqual("安装 Bedrock 版", FindByKey(fixture.Shell, bedrock, "TitleSubpage").Text);
-        AssertTrue(FindByKey(fixture.Shell, bedrock, "BedrockInstallDescription").Text!
-            .Contains("Microsoft Store", StringComparison.Ordinal));
-        AssertFalse(HasKey(fixture.Shell, bedrock, "JavaInstallStart"));
+        Emit(fixture.Intents, "ui.navigation.launch");
+        fixture.Controller.WaitUntilIdle().GetAwaiter().GetResult();
+        Emit(fixture.Intents, "ui.navigation.download");
+        fixture.Controller.WaitUntilIdle().GetAwaiter().GetResult();
+        XsrUiScene reopened = fixture.Shell.Render(new XsrUiSize(1280, 800));
+        AssertTrue(HasKey(fixture.Shell, reopened, "JavaInstallPage"));
+        AssertEqual(1, fixture.Shell.Stage.Navigation.Depth);
     }
 
     private static void LaunchPageSemanticsNeverExposeInternalKeys()

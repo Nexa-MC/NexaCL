@@ -26,10 +26,6 @@ internal static partial class Program
             using var fixture = new LaunchPageFixture(new ImmediateInstanceSource([]), regionalPolicy: new("CN"));
             fixture.Shell.Renderer.ReducedMotion = true;
             fixture.Controller.OpenJavaLauncherStore = _ => throw new InvalidOperationException("Preview must not launch a browser.");
-            using var bedrock = new BedrockInstallPageController(fixture.Shell, fixture.Intents, fixture.Store, fixture.Feedback,
-                () => throw new InvalidOperationException("Preview must not launch the Store."),
-                _ => throw new InvalidOperationException("Preview must not launch a browser."), supportsStore: true);
-            fixture.Controller.BedrockInstallPage = bedrock.Page;
             var window = new Window { Width = 1280, Height = 800, ShowInTaskbar = false };
             window.Show();
             try
@@ -40,7 +36,6 @@ internal static partial class Program
                     foreach (var size in InstallGuidePreviewSizes)
                     {
                         Capture("java", "ui.install.java", "JavaLauncherStore", size, dark);
-                        Capture("bedrock", "ui.install.bedrock", "BedrockInstallStore", size, dark);
                     }
                 }
             }
@@ -62,12 +57,12 @@ internal static partial class Program
                 AssertTrue(button.IsEnabled && button.Rect.Height >= 40);
                 AssertTrue(button.Rect.X >= 0 && button.Rect.X + button.Rect.Width <= size.Width);
                 AssertTrue(button.Rect.Y >= 0 && button.Rect.Y + button.Rect.Height <= size.Height);
-                var card = FindByKey(fixture.Shell, scene, page == "java" ? "JavaLauncherGuideCard" : "BedrockInstallCard");
+                var card = FindByKey(fixture.Shell, scene, "JavaLauncherGuideCard");
                 AssertTrue(button.Rect.X >= card.Rect.X + 20);
                 AssertTrue(button.Rect.Y + button.Rect.Height <= card.Rect.Y + card.Rect.Height - 20);
             }
         }, timeout.Token);
-        Console.WriteLine("PASS: actual Java and Bedrock NXML pages, light/dark and 1280x800/810x500 native previews; no external effects.");
+        Console.WriteLine("PASS: actual Java launcher guide NXML page, light/dark and 1280x800/810x500 native previews; no external effects.");
         return 0;
     }
 

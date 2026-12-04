@@ -1,5 +1,0 @@
-<nxml-page>
-  <Page Key="BedrockInstallPage" Label="安装 Bedrock 版" Class="launch-install-bedrock-base">
-    <Dynamic Key="BedrockInstallWorkspaceSlot" Class="launch-install-bedrock-base launch-install-bedrock-workspace-slot" />
-  </Page>
-</nxml-page>

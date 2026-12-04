@@ -202,8 +202,7 @@ internal static partial class Program
             await Eventually(() => Has("AccountName") && Find("AccountName").Text == "Player");
             await CapturePair("launch-home");
 
-            await NavigateLaunch("ui.navigation.download", "InstallPage");
-            await Activate("InstallJavaChoice");
+            await NavigateLaunch("ui.navigation.download", "JavaInstallPage");
             await WaitForLaunchIdle();
             await Eventually(() => Has("CatalogRow:game:1.21.1"));
             await Activate("CatalogRow:game:1.21.1");
@@ -217,10 +216,6 @@ internal static partial class Program
             var installName = await Draft("JavaInstallVersionInput", "Preview <install> {state private}");
             await CapturePair("java-install", installName);
 
-            await NavigateLaunch("ui.navigation.download", "InstallPage");
-            await Activate("InstallBedrockChoice");
-            await Eventually(() => Has("BedrockInstallPage") && Has("BedrockInstallDescription"));
-            await CapturePair("bedrock-install");
             outcome = 0;
 
             bool Has(string key) => surface?.Scene?.Nodes.Any(node => f.Shell.Tree.Name(node.Entity) == key) == true;
@@ -356,14 +351,14 @@ internal static partial class Program
                             ["viewportWidth"] = f.Shell.Renderer.Viewport.Width,
                             ["viewportHeight"] = f.Shell.Renderer.Viewport.Height,
                             ["minimumWindowWidth"] = window.MinWidth,
-                            ["renderer"] = stage is "launch-home" or "java-install" or "bedrock-install"
-                                ? "actual Avalonia native window RenderTargetBitmap; product LaunchPageController, InstallCatalogRuntime, bound BedrockInstallPageController and shipped NXML/NSS"
+                            ["renderer"] = stage is "launch-home" or "java-install"
+                                ? "actual Avalonia native window RenderTargetBitmap; product LaunchPageController, InstallCatalogRuntime and shipped NXML/NSS"
                                 : "actual Avalonia native window RenderTargetBitmap; product SettingsPageController and shipped NXML/NSS",
-                            ["data"] = stage is "launch-home" or "java-install" or "bedrock-install"
-                                ? "controlled immediate typed game and Fabric metadata, offline profile in isolated fixture ports, empty installed-instance scan, actual platform Store support gate; no network, authentication, game or Store/browser operations"
+                            ["data"] = stage is "launch-home" or "java-install"
+                                ? "controlled immediate typed game and Fabric metadata, offline profile in isolated fixture ports, empty installed-instance scan; no network, authentication, game or browser operations"
                                 : "controlled typed management, identity, server, world, recovery, export and encoded PNG fixtures; temporary real settings store; actual local read-only advanced runtime capture; no network, account or game operations",
-                            ["interactions"] = stage is "launch-home" or "java-install" or "bedrock-install"
-                                ? "actual launch navigation intents and installation choice/game/Fabric control activation; install draft/caret/focus retained across widths; owned workspace and visible geometry checks; no install/start/Store/browser actions"
+                            ["interactions"] = stage is "launch-home" or "java-install"
+                                ? "actual launch navigation intents and direct Java installation game/Fabric control activation; install draft/caret/focus retained across widths; owned workspace and visible geometry checks; no install/start/Store/browser actions"
                                 : "actual renderer command activation, draft editing, caret/focus checks, pointer scrolling, screenshot modal/crop toggle and close; no export/server/crop writes",
                             ["focused"] = f.Shell.Renderer.Focused.IsAssigned ? f.Shell.Tree.Name(f.Shell.Renderer.Focused) : null,
                             ["sceneNodes"] = surface.Scene!.Count,
@@ -391,16 +386,6 @@ internal static partial class Program
                     AssertEqual(Find("JavaFabricTab").Entity, track.Selected);
                     AssertTrue(f.Shell.Tree.IsAlive(track.Thumb));
                     AssertEqual("JavaInstallThumb", f.Shell.Tree.Name(track.Thumb));
-                }
-                else if (stage == "bedrock-install")
-                {
-                    AssertOwned("BedrockInstallHost");
-                    foreach (string key in new[] { "BedrockInstallCard", "BedrockInstallDescription", "BedrockInstallStore", "BedrockInstallWebsite" }) AssertInViewport(key);
-                    AssertTrue(Find("BedrockInstallDescription").Text!.Contains("Microsoft Store", StringComparison.Ordinal));
-                    var store = f.Shell.Tree.GetComponent<XsrUiInput>(Find("BedrockInstallStore").Entity)!;
-                    AssertEqual(OperatingSystem.IsWindows(), store.Enabled);
-                    AssertEqual(OperatingSystem.IsWindows(), store.Clickable);
-                    AssertTrue(f.Shell.Tree.GetComponent<XsrUiInput>(Find("BedrockInstallWebsite").Entity)!.Clickable);
                 }
             }
             void AssertInViewport(string key)

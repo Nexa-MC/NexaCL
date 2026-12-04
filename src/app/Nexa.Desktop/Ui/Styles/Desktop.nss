@@ -37,7 +37,4 @@
 .launch-install-java-tint { Foreground: #e5efff; }
 .launch-install-java-accent { Foreground: #1c61d2; }
 .launch-install-java-hover { Foreground: #d6e7ff; }
-.launch-install-bedrock-tint { Foreground: #ebf4e9; }
-.launch-install-bedrock-accent { Foreground: #396945; }
-.launch-install-bedrock-hover { Foreground: #deeedb; }
 .launch-install-selected-border { Foreground: #80acef; }

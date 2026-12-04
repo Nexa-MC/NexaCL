@@ -82,9 +82,9 @@ internal static partial class Program
         using var fixture = new LaunchPageFixture(new ImmediateInstanceSource([]),
             installCommands: commands.Build(new NoopDispatchObserver()));
         Emit(fixture.Intents, "ui.navigation.download");
-        Emit(fixture.Intents, "ui.install.java");
         fixture.Shell.Render(new(900, 600));
-        Emit(fixture.Intents, "ui.page.back");
+        // Leaving the Java installation root retires its draft; shutdown must cancel that queued write.
+        Emit(fixture.Intents, "ui.navigation.launch");
         fixture.Shell.Render(new(900, 600));
         submitted.Task.WaitAsync(TimeSpan.FromSeconds(5)).GetAwaiter().GetResult();
         Task shutdown = fixture.Controller.DisposeAsync().AsTask();

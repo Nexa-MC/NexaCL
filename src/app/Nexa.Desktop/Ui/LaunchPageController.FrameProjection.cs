@@ -115,10 +115,6 @@ internal sealed partial class LaunchPageController
     {
         set => BindBorrowedSubpage(ref _wardrobePage, value);
     }
-    internal XsrUiEntityId BedrockInstallPage
-    {
-        set { _shell.Tree.Destroy(_bedrockInstallPage); _bedrockInstallPage = value; }
-    }
     internal XsrUiEntityId SettingsPage { get; set; }
     internal XsrUiEntityId ResourcesPage { get; set; }
 

@@ -1,9 +1,4 @@
 /* Launch/install product surfaces and virtual catalogue metrics. */
-.launch-install-InstallJavaChoice { Background: #e5efff; Foreground: #343d4a; Border: #e0eafd; BorderWidth: 1; CornerRadius: 16; Hover: #d6e7ff; Surface: Solid; }
-.launch-install-InstallBedrockChoice { Background: #ebf4e9; Foreground: #343d4a; Border: #e0eafd; BorderWidth: 1; CornerRadius: 16; Hover: #deeedb; Surface: Solid; }
-.launch-install-InstallJavaArtwork { Background: transparent; Foreground: #1c61d2; CornerRadius: 12; Surface: Solid; }
-.launch-install-InstallBedrockArtwork { Background: transparent; Foreground: #396945; CornerRadius: 12; Surface: Solid; }
-.launch-install-InstallJavaTitle, .launch-install-InstallBedrockTitle { Foreground: #343d4a; FontSize: 28; FontWeight: 650; TextAlignment: Center; }
 .launch-install-input { Background: #ffffff; Foreground: #343d4a; Border: #e0eafd; BorderWidth: 1; CornerRadius: 12; FontSize: 14; Surface: Solid; }
 .launch-install-start { Background: #1c61d2; Foreground: #ffffff; Hover: #1370f3; CornerRadius: 20; FontSize: 13; FontWeight: 650; TextAlignment: Center; Surface: Solid; }
 .launch-install-tabs { Background: transparent; Foreground: #343d4a; CornerRadius: 10; Surface: Solid; }

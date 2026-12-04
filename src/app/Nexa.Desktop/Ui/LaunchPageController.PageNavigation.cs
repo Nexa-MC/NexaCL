@@ -30,19 +30,23 @@ internal sealed partial class LaunchPageController
     }
 
     /// <summary>
-    /// Shows the first installation decision as a primary destination. Java and Bedrock are
-    /// peer product choices here; their detail pages are pushed only after an explicit choice,
-    /// so the title-bar back affordance never doubles as primary navigation.
+    /// Shows Java installation as the primary Install destination. It replaces the root page
+    /// instead of being pushed, so the title-bar back affordance never doubles as primary
+    /// navigation. An in-progress instance edit is retired: Install always starts a new install.
     /// </summary>
     private void ShowInstallRoot()
     {
         if (_region.IsMainlandChina) return;
         _boundDestination = DownloadNavigationId; _ = _shell.Select(_boundDestination);
         ClearSubpageHistory();
-        if (!_shell.Stage.Navigation.Current.Equals(_installPage))
+        if (_editingInstall) ResetInstallSelection();
+        if (!_shell.Stage.Navigation.Current.Equals(_javaInstallPage))
         {
-            _shell.Stage.Navigation.Replace(_installPage);
+            _shell.Stage.Navigation.Replace(_javaInstallPage);
         }
+        UpdateTitleBar();
+        RequestInstallCatalog();
+        RefreshJavaInstallPresentation();
     }
 
     private static bool TryGetJavaInstallSubpage(XsrSemanticId command, out JavaInstallSubpage subpage)

@@ -23,7 +23,6 @@ internal static partial class Program
         private readonly string _temporaryDirectory;
         private IDisposable? _launchObserverSubscription;
         private readonly bool _ownsMinecraftRuntime;
-        private readonly BedrockInstallPageController _bedrockInstall;
         private readonly MemoryOptimizationRuntime? _memoryRuntime;
 
         public LaunchPageFixture(
@@ -90,8 +89,6 @@ internal static partial class Program
                 Feedback, accountCommands: enableSkins ? Onboarding.Commands : null,
                 timeProvider: timeProvider, directoryEffects: directoryEffects, installCatalogCommands: installCommands ?? InstallCatalog.Commands, installCatalogQueries: InstallCatalog.Queries, recoveryQueries: Foundation.Queries,
                 regionalPolicy: regionalPolicy ?? new("US"));
-            _bedrockInstall = new(Shell, Intents, Store, Feedback, () => { }, _ => { });
-            Controller.BedrockInstallPage = _bedrockInstall.Page;
             AccountForm = new AccountFormController(Shell, Intents, Onboarding.Commands, Store,
                 Controller.AccountBody, Feedback, accountEffects, host.Logging);
             _launchObserverSubscription = storeObservation.Subscribe(Controller.StateObserver);
@@ -116,7 +113,6 @@ internal static partial class Program
         public void Dispose()
         {
             AccountForm.Dispose();
-            _bedrockInstall.Dispose();
             Onboarding.Dispose();
             _launchObserverSubscription?.Dispose();
             Controller.DisposeAsync().AsTask().GetAwaiter().GetResult();

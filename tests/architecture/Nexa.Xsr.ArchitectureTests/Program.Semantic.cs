@@ -461,7 +461,7 @@ internal static partial class Program
                 "Program.NxmlValidation.cs" => method is "ValidateDynamicNetworkPageAsync" or "ValidateDynamicTaskPage" or "ValidateDynamicDock"
                     or "ValidateDynamicGlobalOverlays" or "ValidateDynamicInstanceTools" or "ValidateDynamicVersionSelection"
                     or "ValidateDynamicBootstrap" or "ValidateDynamicWardrobe" or "ValidateDynamicResources" or "ValidateDynamicLaunchInstallAsync",
-                "Program.LaunchInstallHomeValidation.cs" => method == "ValidateLaunchInstallHomeAndBedrock",
+                "Program.LaunchInstallHomeValidation.cs" => method == "ValidateLaunchInstallHome",
                 "Program.SettingsGlobalNxmlValidation.cs" => method == "ValidateDynamicSettingsGlobalAsync",
                 "Program.SettingsContentNxmlValidation.cs" => method == "ValidateDynamicSettingsContentAsync",
                 "Program.SettingsNxmlValidation.cs" => method is "ValidateDynamicSettingsMigrationAsync" or "ValidateDynamicSettingsWorldsAsync",

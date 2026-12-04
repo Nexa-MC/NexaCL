@@ -705,7 +705,7 @@ internal static partial class Program
             controller.Attach();
             await controller.WaitUntilIdle().WaitAsync(timeout.Token).ConfigureAwait(false);
             var home = shell.Stage.Navigation.Current;
-            ValidateLaunchInstallHomeAndBedrock(shell, host.StateStore, intents, feedback, home);
+            ValidateLaunchInstallHome(shell, host.StateStore, intents, feedback, home);
             var wide = new XsrUiSize(1100, 700);
             var narrow = new XsrUiSize(810, 500);
             intents.Emit(XsrSemanticId.Parse("ui.navigation.download"), default, XsrCorrelationId.Create());
@@ -721,8 +721,8 @@ internal static partial class Program
                 if (!shell.Renderer.Activate(FindLaunchInstallValidationNode(shell, home, "LaunchButton")))
                     throw new InvalidOperationException("The mainland home acquisition action did not activate.");
             }
-            else if (!shell.Renderer.Activate(FindLaunchInstallValidationNode(shell, installRoot, "InstallJavaChoice")))
-                throw new InvalidOperationException("Java installation choice did not activate.");
+            else if (!FindLaunchInstallValidationNode(shell, installRoot, "JavaInstallVersionInput", required: false).IsAssigned)
+                throw new InvalidOperationException("Install navigation did not open Java installation directly.");
             await controller.WaitUntilIdle().WaitAsync(timeout.Token).ConfigureAwait(false);
             var page = shell.Stage.Navigation.Current;
             shell.Render(wide);

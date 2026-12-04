@@ -46,7 +46,6 @@ internal sealed partial class LaunchPageController : IDisposable, IAsyncDisposab
     private static readonly XsrSemanticId LaunchCancelCommand = XsrSemanticId.Parse("ui.launch.cancel");
 
     private static readonly XsrSemanticId InstallJavaCommand = XsrSemanticId.Parse("ui.install.java");
-    private static readonly XsrSemanticId InstallBedrockCommand = XsrSemanticId.Parse("ui.install.bedrock");
     private static readonly XsrSemanticId InstallMinecraftPageCommand = XsrSemanticId.Parse("ui.install.page.minecraft");
     private static readonly XsrSemanticId InstallForgePageCommand = XsrSemanticId.Parse("ui.install.page.forge");
     private static readonly XsrSemanticId InstallCleanroomPageCommand = XsrSemanticId.Parse("ui.install.page.cleanroom");
@@ -147,9 +146,7 @@ internal sealed partial class LaunchPageController : IDisposable, IAsyncDisposab
     private readonly XsrUiEntityId _versionListPage;
     private XsrUiEntityId _versionSettingsPage;
     private XsrUiEntityId _wardrobePage;
-    private readonly XsrUiEntityId _installPage;
     private readonly XsrUiEntityId _javaInstallPage;
-    private XsrUiEntityId _bedrockInstallPage;
     private readonly Dictionary<string, XsrUiEntityId> _javaInstallEntities;
     private int _presentedJavaInstallPage = -1;
     private string _activeJavaInstallPage = "JavaMinecraftPage";
@@ -226,11 +223,9 @@ internal sealed partial class LaunchPageController : IDisposable, IAsyncDisposab
         (_launchPage, _pageEntities) = LoadLaunchPage();
         Versions = new VersionSelectionController(shell, intents, library.Commands, store, feedback, directoryEffects);
         _versionListPage = Versions.Page;
-        (_installPage, _) = LoadInstallPage();
         (_javaInstallPage, _javaInstallEntities) = LoadJavaInstallPage();
         InitializeInstallCatalog();
         UpdateJavaInstallSubpageVisibility();
-        _bedrockInstallPage = LoadBedrockInstallPage();
         InitializeJavaLauncherGuide();
         (_launchingPage, _launchingEntities) = LoadLaunchingPage();
         _shell.Tree.Walk(_shell.TitleBar, entity =>

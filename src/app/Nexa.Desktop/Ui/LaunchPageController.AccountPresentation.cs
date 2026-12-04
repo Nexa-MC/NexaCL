@@ -136,7 +136,6 @@ internal sealed partial class LaunchPageController
         }
         _ = _shell.Select(DownloadNavigationId);
         ShowInstallRoot();
-        _feedback.Info(HomeCopy("navigate.download"));
     }
 
     private void PublishProfileFacts()
