@@ -53,6 +53,15 @@ internal static partial class Program
                 var next = FindByKey(shell, scene, "SetupNext");
                 AssertEqual(XsrUiTextAlignment.Center, shell.Tree.GetComponent<XsrUiVisualStyle>(next.Entity)!.TextAlignment);
                 AssertTrue(next.Rect.Y + next.Rect.Height <= 500);
+                // Hovering the primary action keeps white text on an accent fill instead of the
+                // pale secondary tint, which made the enabled button read as disabled.
+                foreach (var accent in Enum.GetValues<XsrUiAccent>())
+                {
+                    shell.Renderer.ColorScheme = new(false, accent);
+                    var themed = FindByKey(shell, shell.Render(new(760, 500)), "SetupNext").VisualStyle;
+                    AssertTrue(themed.Hover.Alpha == 255 && AppearanceContrast(themed.Foreground, themed.Hover) >= 3);
+                }
+                shell.Renderer.ColorScheme = default;
                 AssertFalse(File.Exists(locator));
                 if (finish)
                 {
