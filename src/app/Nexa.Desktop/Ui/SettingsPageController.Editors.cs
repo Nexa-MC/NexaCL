@@ -63,7 +63,7 @@ internal sealed partial class SettingsPageController
             if (entry.SettingKey == "appearance.theme-mode") label = value switch
             { "2" => CatalogCopy("catalog.copy.217cfe7db1e3d10a"), "0" => CatalogCopy("catalog.copy.aa0819dfc4d8d782"), "1" => CatalogCopy("catalog.copy.a6b75d0680322a61"), _ => value };
             if (entry.SettingKey == "appearance.accent") label = value switch
-            { "blue" => CatalogCopy("catalog.copy.67035e6b7f82acdb"), "purple" => CatalogCopy("catalog.copy.2ed9c6fabac2013a"), "green" => CatalogCopy("catalog.copy.30c83dc25b12c32c"), "orange" => CatalogCopy("catalog.copy.aa1e899dd35771b0"), _ => value };
+            { "teal" => CatalogCopy("catalog.copy.150964d743b01021"), "blue" => CatalogCopy("catalog.copy.67035e6b7f82acdb"), "purple" => CatalogCopy("catalog.copy.2ed9c6fabac2013a"), "green" => CatalogCopy("catalog.copy.30c83dc25b12c32c"), "orange" => CatalogCopy("catalog.copy.aa1e899dd35771b0"), _ => value };
             if (entry.SettingKey == "java.vendor") label = value switch
             { "" => CatalogCopy("catalog.copy.7eb336e42cb5076b"), "EclipseTemurin" => CatalogCopy("catalog.vendor.temurin"), "IbmSemeru" => CatalogCopy("catalog.vendor.semeru"), "GraalVmCommunity" => CatalogCopy("catalog.vendor.graalvm"), "OpenJdk" => CatalogCopy("catalog.vendor.openjdk"), "TencentKona" => CatalogCopy("catalog.copy.57ec7620cca45f66"), "Dragonwell" => CatalogCopy("catalog.copy.99b1486ff2b222d3"), "Unknown" => CatalogCopy("catalog.copy.d2909f1647e7c891"), _ => value };
             bool nativeName = entry.SettingKey == "general.language" && value != "auto";

@@ -256,6 +256,12 @@ public sealed partial class ThemePackageService : IThemePackageService
         }
     }
 
+    // Options schema 1 of the built-in theme stored every value, so its former default accent
+    // (blue) cannot be told apart from a choice. Schema 2 makes Liuli teal the default; values
+    // written by schema 2 or later are kept as chosen.
+    private static bool SupersededBuiltInDefault(Installation installation, ThemeOptionState stored, string option, ThemeOptionValue value) =>
+        installation.Kind == ThemeSourceKind.BuiltIn && stored.SchemaVersion < 2 && option == "appearance.accent" && value.Value == "blue";
+
     private Dictionary<string, ThemeOptionValue> ValuesFor(Installation installation)
     {
         var values = installation.Manifest.Options.ToDictionary(o => o.Id, o => o.Default, StringComparer.Ordinal);
@@ -263,7 +269,7 @@ public sealed partial class ThemePackageService : IThemePackageService
         {
             foreach (var option in installation.Manifest.Options)
             {
-                if (stored.Values.TryGetValue(option.Id, out var value))
+                if (stored.Values.TryGetValue(option.Id, out var value) && !SupersededBuiltInDefault(installation, stored, option.Id, value))
                 { try { ThemeManifestReader.ValidateValue(option, value); values[option.Id] = value; } catch (InvalidDataException) { } }
             }
         }

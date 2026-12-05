@@ -57,7 +57,7 @@ internal sealed class DesktopAppearanceSession : IDisposable
         string? effectiveAccent = _effectiveAppearance?.Current?.Settings.Values
             .FirstOrDefault(item => item.Key == "appearance.accent")?.Value.Value;
         XsrUiAccent accent = (effectiveAccent ?? (_accent.IsAssigned ? _state.Read<string>(_accent).Value : null)) switch
-        { "purple" => XsrUiAccent.Purple, "green" => XsrUiAccent.Green, "orange" => XsrUiAccent.Orange, _ => XsrUiAccent.Blue };
+        { "blue" => XsrUiAccent.Blue, "purple" => XsrUiAccent.Purple, "green" => XsrUiAccent.Green, "orange" => XsrUiAccent.Orange, _ => XsrUiAccent.Teal };
         bool dark = mode == XsrUiThemeMode.Dark || mode == XsrUiThemeMode.System && _system?.IsSystemDark == true;
         _shell.Renderer.ColorScheme = _shell.Renderer.ColorScheme with { IsDark = dark, Accent = accent };
         if (_previousMode == mode) return;

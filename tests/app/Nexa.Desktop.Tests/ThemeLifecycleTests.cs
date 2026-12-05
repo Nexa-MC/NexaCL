@@ -188,7 +188,8 @@ internal static partial class Program
         AssertEqual(120d, source.Width!.Value);
         fixture.Pump(() => fixture.Current().Selection!.SourceIdentity == "builtin" && !fixture.Session.Snapshot.Busy);
         AssertEqual("builtin", fixture.Current().LastKnownGood!.SourceIdentity);
-        AssertEqual(0, fixture.LeaseCount);
+        // The failed candidate's leases are released; only the active built-in wallpaper remains.
+        AssertEqual(1, fixture.LeaseCount);
         AssertTrue(fixture.Log.Any(value => value.Contains("product appearance restored", StringComparison.Ordinal)));
     }
 

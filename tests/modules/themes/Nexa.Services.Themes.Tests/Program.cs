@@ -43,6 +43,7 @@ internal static partial class Program
         ("Rejected replacement preserves prior resource authority", ReplacementAuthority),
         ("Imported theme cannot replace host built-in", BuiltinReplacement),
         ("Legacy ID collision cannot retire host built-in", LegacyBuiltinCollision),
+        ("Built-in schema 2 replaces only the implicit former default accent", BuiltinAccentDefaultMigration),
     ];
 
     private static async Task<int> Main()

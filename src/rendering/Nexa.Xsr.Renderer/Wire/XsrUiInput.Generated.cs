@@ -797,5 +797,5 @@ public sealed class XsrUiRendererEndpoint(IXsrUiBackendRenderer renderer) : IXsr
 
 internal static partial class XsrUiInputChannel
 {
-    internal const string Fingerprint = "82B6EF86B8398FF0A2EC5C2448A92DD4018B2060D298937BA9018B6D6B4AF877";
+    internal const string Fingerprint = "382F83B204F825B3AEEBFAA72194470BB83522EC6DF76C0D0870CBD79B7AE177";
 }
