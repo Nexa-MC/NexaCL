@@ -11067,5 +11067,7 @@
   {"source": "加载开发包", "en": "Load developer package", "zh-Hant": "載入開發套件"},
   {"source": "选择插件开发包", "en": "Choose a developer plugin package", "zh-Hant": "選擇開發外掛套件"},
   {"source": "推理强度", "en": "Reasoning depth", "zh-Hant": "推理強度"},
-  {"source": "诊断包隐私", "en": "Diagnostic bundle privacy", "zh-Hant": "診斷包隱私"}
+  {"source": "诊断包隐私", "en": "Diagnostic bundle privacy", "zh-Hant": "診斷包隱私"},
+  {"source": "跟随服务商", "en": "Provider default", "zh-Hant": "跟隨服務商"},
+  {"source": "下载限速 KiB/s（0 不限）", "en": "Download limit KiB/s (0: none)", "zh-Hant": "下載限速 KiB/s（0 不限）"}
 ]

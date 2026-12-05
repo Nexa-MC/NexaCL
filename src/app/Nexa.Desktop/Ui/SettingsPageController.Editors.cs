@@ -48,6 +48,7 @@ internal sealed partial class SettingsPageController
             if (entry.SettingKey == "game.renderer") label = value switch
             { "auto" => CatalogCopy("catalog.copy.217cfe7db1e3d10a"), "mesa-software" => CatalogCopy("catalog.copy.d52065e3b606194f"), _ => value };
             if (entry.SettingKey == "network.metered-download") label = CatalogCopy("catalog.metered." + value);
+            if (entry.SettingKey == "diagnostics.ai.reasoning") label = CatalogCopy("catalog.reasoning." + value);
             if (entry.SettingKey == "game.cpu-policy") label = CatalogCopy("catalog.topology." + value);
             if (entry.SettingKey == "game.process-quality") label = CatalogCopy("catalog.scheduling." + value);
             if (entry.SettingKey == "game.process-priority") label = value switch
