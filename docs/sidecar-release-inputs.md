@@ -59,6 +59,31 @@ catalog. Catalogs require the same component set on all RIDs and reject duplicat
 identities. Re-exporting one component preserves the others. macOS outer-bundle
 sealing temporarily holds all `.nsc` files so their signed bytes cannot change.
 
+## Market refresh without a launcher release
+
+The launcher updater offers Sidecar updates only from the signed catalogs of the
+newest launcher release in its channel, and a release without launcher packages
+breaks launcher update discovery. A Market-only update therefore rewrites the
+Market part of that existing release instead of creating a new tag.
+
+1. Merge the Market change and update `market-sidecar-source.lock.json` (commit,
+   `runtimeVersion`) through a reviewed pull request.
+2. Run **Refresh Market Sidecar in a published release** from `main` with the
+   release `tag` and the exact `expected_sha` of that reviewed commit.
+
+`refresh_sidecars.py` builds Market from the lock on all six RIDs, verifies the
+published `SHA256SUMS` and catalogs with the pinned key, refuses anything but a
+higher Market runtime version, then rewrites only the six Market images, the six
+catalogs and `SHA256SUMS` (signed again). Installers, portable packages,
+`Nexa-Release.json` and differential packages keep every published byte, so the
+launcher's own update verification is unaffected; portable packages keep the
+Market they bundled and the updater replaces it after install. Images upload
+before checksums and catalogs, so a catalog never names unpublished bytes.
+
+The update repository mirrors the result on its next scheduled run: it verifies
+the complete source distribution and replaces only that Market update set
+(`publish_updates.refresh_sidecars`). Any other differing byte is still refused.
+
 ## Verification boundary
 
 The local release tests exercise real GPG signatures, archive export, altered

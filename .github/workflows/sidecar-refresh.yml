@@ -1,0 +1,133 @@
+name: Refresh Market Sidecar in a published release
+# Ships a reviewed Market build to launcher users without a new launcher release.
+# The updater reads Sidecar offers from the signed catalogs of the newest launcher
+# release; this replaces only the Market images, catalogs and SHA256SUMS there.
+# NexaCL-Update mirrors the verified result on its next scheduled publication.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing public launcher release tag, normally the newest of its channel
+        required: true
+        type: string
+      expected_sha:
+        description: Exact reviewed main commit whose Market source lock is shipped
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: sidecar-refresh
+  cancel-in-progress: false
+jobs:
+  market:
+    if: github.repository == 'Nexa-MC/NexaCL' && github.ref == 'refs/heads/main'
+    name: Market ${{ matrix.rid }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: ${{ startsWith(matrix.rid, 'osx-') && 75 || 45 }}
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - {rid: win-x64, os: windows-2025}
+          - {rid: win-arm64, os: windows-11-arm}
+          - {rid: linux-x64, os: ubuntu-24.04}
+          - {rid: linux-arm64, os: ubuntu-24.04-arm}
+          - {rid: osx-x64, os: macos-15-intel}
+          - {rid: osx-arm64, os: macos-15}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Verify reviewed publisher commit
+        shell: bash
+        env:
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
+        run: test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+      - name: Resolve the reviewed Market source
+        id: market-source
+        shell: bash
+        env:
+          MARKET_SIDECAR_READ_TOKEN: ${{ secrets.MARKET_SIDECAR_READ_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$MARKET_SIDECAR_READ_TOKEN" ]]; then
+            echo '::error::Configure MARKET_SIDECAR_READ_TOKEN with read-only access to Nexa-Cloud-Market-Sidecar.'
+            exit 1
+          fi
+          python eng/release/market_ci.py source >> "$GITHUB_OUTPUT"
+      - name: Check out Market Sidecar source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: ${{ steps.market-source.outputs.repository }}
+          ref: ${{ steps.market-source.outputs.commit }}
+          path: .market-ci-source
+          token: ${{ secrets.MARKET_SIDECAR_READ_TOKEN }}
+          persist-credentials: false
+      - name: Build and validate Market Sidecar from source
+        shell: pwsh
+        run: |
+          $checkout = Join-Path $env:RUNNER_TEMP 'nexa-market-source'
+          Move-Item -LiteralPath '.market-ci-source' -Destination $checkout
+          try {
+            python eng/release/market_ci.py build --checkout $checkout `
+              --output (Join-Path $env:RUNNER_TEMP 'market-images') `
+              --provenance (Join-Path $env:RUNNER_TEMP 'market-provenance') --rid '${{ matrix.rid }}'
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          } finally {
+            Remove-Item -LiteralPath $checkout -Recurse -Force
+          }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: Market-image-${{ matrix.rid }}
+          path: ${{ runner.temp }}/market-images/Nexa.Cloud.Market.Sidecar-${{ matrix.rid }}.nsc
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: Market-provenance-${{ matrix.rid }}
+          path: ${{ runner.temp }}/market-provenance/market-build-${{ matrix.rid }}.json
+          if-no-files-found: error
+  refresh:
+    needs: market
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Verify reviewed publisher commit
+        env:
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
+        run: test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+      - name: Test release contracts before signing
+        run: python -m unittest discover -s eng/release -p 'test_*.py'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: Market-image-*
+          path: market-images
+          merge-multiple: true
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: Market-provenance-*
+          path: market-provenance
+          merge-multiple: true
+      - name: Sign and publish the refreshed Market update set
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+        run: |
+          python eng/release/refresh_sidecars.py --tag "$RELEASE_TAG" --images market-images \
+            --provenance market-provenance --work "$RUNNER_TEMP/refresh"
