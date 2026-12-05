@@ -1385,7 +1385,7 @@
     "scope": "global",
     "page": "network",
     "section": "下载与重试",
-    "label": "下载速度限制",
+    "label": "下载限速 KiB/s（0 不限）",
     "kind": "Setting",
     "key": "network.bandwidth-kib",
     "developer": false,
