@@ -19,7 +19,7 @@
 .layout-WardrobePage-WardrobeRailSurface { Background: #F4F7FB; }
 .layout-WardrobePage-WardrobeCurrentCard { Background: #FFFFFF; CornerRadius: 12; }
 .layout-WardrobePage-WardrobeIdentity { TextAlignment: Center; FontSize: 16; FontWeight: 600; }
-.layout-WardrobePage-WardrobeBrowse { Background: #1370F3; Foreground: #FFFFFF; FontWeight: 600; CornerRadius: 8; }
+.layout-WardrobePage-WardrobeBrowse { Background: #1370F3; Foreground: #FFFFFF; Hover: #0B5BCB; FontWeight: 600; CornerRadius: 8; }
 .layout-WardrobePage-WardrobeLibrary { Background: #F1F5FA; Border: #909FB5; BorderWidth: 1; CornerRadius: 8; FontWeight: 600; }
 .layout-WardrobePage-WardrobeCurrentView { Background: #00000000; }
 .wardrobe-choice-active { Background: #E0EAFD; }

@@ -11068,5 +11068,7 @@
   {"source": "选择插件开发包", "en": "Choose a developer plugin package", "zh-Hant": "選擇開發外掛套件"},
   {"source": "推理强度", "en": "Reasoning depth", "zh-Hant": "推理強度"},
   {"source": "诊断包隐私", "en": "Diagnostic bundle privacy", "zh-Hant": "診斷包隱私"},
-  {"source": "暂无已安装版本。可在“安装”页安装新版本，或点击“导入整合包”，也可以直接把整合包文件拖进窗口。", "en": "No installed versions. Install one from the Install page, click Import modpack, or drag a modpack file into the window.", "zh-Hant": "暫無已安裝版本。可在「安裝」頁安裝新版本，或點選「匯入整合包」，也可以直接把整合包檔案拖進視窗。"}
+  {"source": "暂无已安装版本。可在“安装”页安装新版本，或点击“导入整合包”，也可以直接把整合包文件拖进窗口。", "en": "No installed versions. Install one from the Install page, click Import modpack, or drag a modpack file into the window.", "zh-Hant": "暫無已安裝版本。可在「安裝」頁安裝新版本，或點選「匯入整合包」，也可以直接把整合包檔案拖進視窗。"},
+  {"source": "跟随服务商", "en": "Provider default", "zh-Hant": "跟隨服務商"},
+  {"source": "下载限速 KiB/s（0 不限）", "en": "Download limit KiB/s (0: none)", "zh-Hant": "下載限速 KiB/s（0 不限）"}
 ]
