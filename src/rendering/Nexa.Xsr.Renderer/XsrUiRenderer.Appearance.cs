@@ -18,8 +18,13 @@ public sealed partial class XsrUiRenderer
         }
     }
 
-    private XsrUiVisualStyleSnapshot ProjectStyle(XsrUiVisualStyle? source) =>
-        _colorScheme.Project(source?.Snapshot() ?? default);
+    private XsrUiVisualStyleSnapshot ProjectStyle(XsrUiEntityId entity, XsrUiVisualStyleSnapshot source)
+    {
+        XsrUiVisualStyleSnapshot projected = _colorScheme.Project(source);
+        return _tree.GetComponent<XsrUiSemantic>(entity)?.Role == XsrUiSemanticRole.TitleBar
+            ? projected with { Background = _colorScheme.TitleBar(projected.Background) }
+            : projected;
+    }
 
     private IReadOnlyList<XsrUiTextRun>? ProjectTextRuns(IReadOnlyList<XsrUiTextRun>? source)
     {

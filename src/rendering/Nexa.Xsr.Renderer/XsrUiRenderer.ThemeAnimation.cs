@@ -59,11 +59,11 @@ public sealed partial class XsrUiRenderer
 
     private XsrUiVisualStyleSnapshot ProjectThemeStyle(XsrUiEntityId entity, ThemeStyleEntry? themed)
     {
-        if (themed is null) return ProjectStyle(_tree.GetComponent<XsrUiVisualStyle>(entity));
+        if (themed is null) return ProjectStyle(entity, _tree.GetComponent<XsrUiVisualStyle>(entity)?.Snapshot() ?? default);
         // Host compatibility colors may inherit the built-in palette. Explicit third-party colors are literal.
         XsrUiComputedStyle style = themed.Style;
-        if (!HasThemeVisualOverrides(style)) return ProjectStyle(_tree.GetComponent<XsrUiVisualStyle>(entity));
-        XsrUiVisualStyleSnapshot source = _colorScheme.Project(_tree.GetComponent<XsrUiVisualStyle>(entity)?.Snapshot()
+        if (!HasThemeVisualOverrides(style)) return ProjectStyle(entity, _tree.GetComponent<XsrUiVisualStyle>(entity)?.Snapshot() ?? default);
+        XsrUiVisualStyleSnapshot source = ProjectStyle(entity, _tree.GetComponent<XsrUiVisualStyle>(entity)?.Snapshot()
             ?? DefaultVisual);
         XsrUiVisualStyleSnapshot visual = themed.Visual.Snapshot() with
         {

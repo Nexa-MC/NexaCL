@@ -47,12 +47,18 @@ public readonly record struct XsrUiColorScheme(bool IsDark, XsrUiAccent Accent =
     public XsrUiVisualStyleSnapshot Project(XsrUiVisualStyleSnapshot source)
     {
         if (this == default || !source.IsDefined) return source;
+        XsrUiColor background = Background(source.Background), hover = Background(source.Hover);
+        // Accent buttons pair two accent shades (fill and hover); both project onto AccentFill, so
+        // lift the hover or hovering would look identical to a disabled, unresponsive button.
+        if (hover.Alpha > 0 && (hover.Red, hover.Green, hover.Blue) == (background.Red, background.Green, background.Blue)
+            && (source.Hover.Red, source.Hover.Green, source.Hover.Blue) != (source.Background.Red, source.Background.Green, source.Background.Blue))
+            hover = Alpha(Mix(hover, new(255, 255, 255), .16), hover);
         return source with
         {
-            Background = Background(source.Background),
+            Background = background,
             Foreground = Foreground(source.Foreground),
             Border = Border(source.Border),
-            Hover = Background(source.Hover),
+            Hover = hover,
         };
     }
 
@@ -127,6 +133,13 @@ public readonly record struct XsrUiColorScheme(bool IsDark, XsrUiAccent Accent =
         if (rgb is (244, 184, 188)) return Alpha(new(118, 64, 73), color);
         return Background(color);
     }
+
+    /// <summary>The shell title bar keeps the accent fill in light mode; in dark mode a deep accent
+    /// keeps the bar from glaring over the dark window while white title text stays legible.</summary>
+    public XsrUiColor TitleBar(XsrUiColor projected) =>
+        IsDark && CustomPalette is null && (projected.Red, projected.Green, projected.Blue) == (AccentFill.Red, AccentFill.Green, AccentFill.Blue)
+            ? Alpha(Mix(AccentFill, new(24, 29, 37), .55), projected)
+            : projected;
 
     private XsrUiColor AccentTint() => IsDark
         ? Mix(AccentFill, new(24, 29, 37), .76)

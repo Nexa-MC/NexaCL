@@ -53,7 +53,7 @@ internal static partial class Program
         AssertTrue(shell.Renderer.Activate(FindByKey(shell, scene, "WidgetEchoIndicator").Entity));
         scene = shell.Render(size);
         AssertEqual("回声洞", FindByKey(shell, scene, "EchoTitle").Text);
-        AssertEqual("请等待本功能上线，到时你可以前往官网上投稿~", FindByKey(shell, scene, "EchoMessage").Text);
+        AssertEqual("玩家投稿的趣闻会在这里展示。投稿功能即将在官网开放。", FindByKey(shell, scene, "EchoMessage").Text);
         AssertTrue(FindByKey(shell, scene, "WidgetEchoIndicator").Label!.Contains("当前卡片", StringComparison.Ordinal));
         AssertClose(16, FindByKey(shell, scene, "WidgetEchoDot").Rect.Height);
         AssertClose(58, FindByKey(shell, scene, "WidgetIndicators").Rect.Height);

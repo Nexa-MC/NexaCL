@@ -69,7 +69,7 @@
               </Button>
               <StackPanel Key="EchoPage" Class="layout-LaunchPage-EchoPage">
                 <Text Key="EchoTitle" Content="回声洞" Class="layout-LaunchPage-EchoTitle" />
-                <Text Key="EchoMessage" Content="请等待本功能上线，到时你可以前往官网上投稿~" Class="layout-LaunchPage-EchoMessage" />
+                <Text Key="EchoMessage" Content="玩家投稿的趣闻会在这里展示。投稿功能即将在官网开放。" Class="layout-LaunchPage-EchoMessage" />
               </StackPanel>
               <StackPanel Key="MemoryPage" Scroll="true" Class="launch-memory-page">
                 <StackPanel Class="launch-memory-row">

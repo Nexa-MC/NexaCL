@@ -132,6 +132,36 @@ internal static partial class Program
         }
 
         AppearanceOwnedPagesKeepReadablePairedTokens();
+        AppearanceAccentHoverAndDarkTitleBarStayDistinct(shell);
+    }
+
+    private static void AppearanceAccentHoverAndDarkTitleBarStayDistinct(XsrUiShell shell)
+    {
+        // The primary launch button pairs two accent shades that both project onto AccentFill;
+        // its hover must still differ or the enabled button reads as disabled.
+        var launch = new XsrUiVisualStyle { Background = new(11, 91, 203), Hover = new(19, 112, 243) }.Snapshot();
+        foreach (var accent in Enum.GetValues<XsrUiAccent>())
+            foreach (bool dark in new[] { false, true })
+            {
+                var projected = new XsrUiColorScheme(dark, accent).Project(launch);
+                AssertTrue(projected.Hover.Alpha > 0);
+                AssertTrue((projected.Hover.Red, projected.Hover.Green, projected.Hover.Blue)
+                    != (projected.Background.Red, projected.Background.Green, projected.Background.Blue));
+            }
+
+        // Dark mode deepens the accent title bar so it does not glare over the dark window.
+        foreach (var accent in Enum.GetValues<XsrUiAccent>())
+        {
+            var scheme = new XsrUiColorScheme(true, accent);
+            shell.Renderer.ColorScheme = scheme;
+            var title = shell.Render(new(1000, 650)).Nodes.First(node => node.Role == XsrUiSemanticRole.TitleBar).VisualStyle.Background;
+            AssertTrue(title != scheme.AccentFill);
+            AssertTrue(AppearanceContrast(new(255, 255, 255), title) >= 7);
+            shell.Renderer.ColorScheme = new(false, accent);
+            AssertEqual(new XsrUiColorScheme(false, accent).AccentFill,
+                shell.Render(new(1000, 650)).Nodes.First(node => node.Role == XsrUiSemanticRole.TitleBar).VisualStyle.Background);
+        }
+        shell.Renderer.ColorScheme = default;
     }
 
     private static void AppearanceOwnedPagesKeepReadablePairedTokens()
