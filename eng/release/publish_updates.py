@@ -11,6 +11,7 @@ from release_notes import get_release, require_notes
 from sign import verify_signatures
 from delta import INDEX_NAME, digest, validate_index
 from verify import expected_names
+from refresh_sidecars import refreshable, upload_order
 
 SOURCE = "Nexa-MC/NexaCL"
 DESTINATION = "Nexa-MC/NexaCL-Update"
@@ -102,6 +103,32 @@ def append_deltas(repository, tag, directory, version):
     return True
 
 
+def refresh_sidecars(repository, tag, directory, version):
+    """Mirror a verified Market refresh; every other published byte stays immutable."""
+    if repository != DESTINATION:
+        raise ValueError("Unexpected Sidecar refresh destination")
+    release = api(f"repos/{repository}/releases/tags/{tag}")
+    if release.get("tag_name") != tag or release.get("draft") is not False:
+        raise ValueError("Sidecar refresh requires the existing public release")
+    assets_for(release, tag, repository)
+    actual = {a["name"]: (a["size"], a.get("digest")) for a in release["assets"]}
+    expected = {p.name: (p.stat().st_size, "sha256:" + digest(p)) for p in directory.iterdir()}
+    changed = {name for name, value in actual.items() if name in expected and value != expected[name]}
+    if not changed:
+        return False
+    # Only a Market refresh may replace bytes: its images change, with their catalogs and checksums.
+    if (not changed <= refreshable() or not any(name.endswith(".nsc") for name in changed)
+            or any(actual[name][1] is None for name in changed)):
+        raise ValueError("Existing published assets differ; refusing overwrite")
+    for name in upload_order(changed):
+        gh("release", "upload", tag, "--repo", repository, "--clobber", directory / name)
+    release = api(f"repos/{repository}/releases/tags/{tag}")
+    if any((a["size"], a.get("digest")) != expected[a["name"]] for a in release["assets"] if a["name"] in changed):
+        raise ValueError("Mirrored Sidecar refresh is incomplete")
+    print(f"Mirrored verified Sidecar refresh: {repository} {tag} ({len(changed)} assets)")
+    return True
+
+
 def publish(tag, public_key, destination=DESTINATION):
     if destination != DESTINATION:
         raise ValueError("Only the pinned independent update repository may receive releases")
@@ -116,14 +143,15 @@ def publish(tag, public_key, destination=DESTINATION):
     sizes = assets_for(release, tag)
     existing = get_release(destination, tag)
     if existing is not None and not existing["draft"]:
-        if INDEX_NAME not in sizes:
+        digests = all(a.get("digest") for a in release["assets"])
+        if INDEX_NAME not in sizes and not digests:
             print(f"Already published: {destination} {tag}")
             return False
         remote = api(f"repos/{destination}/releases/tags/{tag}")
         assets_for(remote, tag, destination)
         identities = lambda row: {a["name"]: (a["size"], a.get("digest")) for a in row["assets"]}
-        if identities(remote) == identities(release) and all(a.get("digest") for a in release["assets"]):
-            print(f"Already published with differential updates: {destination} {tag}")
+        if identities(remote) == identities(release) and digests:
+            print(f"Already published: {destination} {tag}")
             return False
     if existing is not None:
         require_notes(existing.get("body"))
@@ -139,7 +167,8 @@ def publish(tag, public_key, destination=DESTINATION):
         # original complete eighteen-package distribution with the pinned publisher key.
         verify_signatures(packages, version, public_key)
         if existing is not None and not existing["draft"]:
-            return append_deltas(destination, tag, packages, version)
+            refreshed = refresh_sidecars(destination, tag, packages, version)
+            return append_deltas(destination, tag, packages, version) or refreshed
         if existing is None:
             notes_file = root / "RELEASE.md"
             notes_file.write_text(notes + f"\n\n源码与构建记录：https://github.com/{SOURCE}/releases/tag/{tag}\n", encoding="utf-8")
