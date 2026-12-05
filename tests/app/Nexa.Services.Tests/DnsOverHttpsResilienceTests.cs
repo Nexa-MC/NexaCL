@@ -41,6 +41,7 @@ internal static partial class Program
         AssertEqual(before + 2, queries);
     }
 
+#if NEXA_IN_PROCESS_NETWORK
     private static async ValueTask DnsOverHttpsUnreachableAnswerFallsBackToSystemDns()
     {
         using var listener = new TcpListener(IPAddress.Loopback, 0);
@@ -70,6 +71,7 @@ internal static partial class Program
         (await accepted).Dispose();
         AssertEqual(2, queries);
     }
+#endif
 
     private sealed class ManualDnsClock : TimeProvider
     {

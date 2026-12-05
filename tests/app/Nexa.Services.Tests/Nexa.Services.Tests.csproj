@@ -16,6 +16,10 @@
     <IsAotCompatible>true</IsAotCompatible>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
+  <!-- Release verification links the published native engines instead of their in-process projects. -->
+  <PropertyGroup Condition="'$(NexaExternalModules)' != 'true'">
+    <DefineConstants>$(DefineConstants);NEXA_IN_PROCESS_NETWORK</DefineConstants>
+  </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="BouncyCastle.Cryptography" Version="2.6.2" />
