@@ -40,7 +40,7 @@ internal static unsafe class NativeJvmHost
                 DirectoryNotFoundException => "Game working directory is missing.",
                 InvalidDataException or EndOfStreamException or DecoderFallbackException => "Invalid or incomplete JVM host bootstrap request.",
                 OperationCanceledException => "JVM host bootstrap timed out.",
-                EncoderFallbackException => "JVM options cannot be represented in the selected Java runtime's native encoding.",
+                EncoderFallbackException => "JVM options cannot be represented in the selected Java runtime's native encoding, and no 8.3 short path alias is available. Use ASCII characters in the instance and game folder names.",
                 _ => "JVM host initialization failed.",
             };
             Console.Error.WriteLine($"Nexa JVM Host Error: {reason} ({exception.GetType().Name})");
@@ -100,9 +100,18 @@ internal static unsafe class NativeJvmHost
         nint vm = 0, env = 0;
         try
         {
-            uint optionCodePage = OperatingSystem.IsWindows() && options.Any(static option => option.Any(static character => character > 127))
-                ? JvmOptionEncoding.GetWindowsCodePage(home) : 0;
-            for (int i = 0; i < options.Count; i++) nativeOptions[i].Value = JvmOptionEncoding.Allocate(options[i], optionCodePage);
+            uint optionCodePage = 0;
+            IReadOnlyList<string> encoded = options;
+            if (OperatingSystem.IsWindows() && options.Any(static option => option.Any(static character => character > 127)))
+            {
+                // Zero means the runtime's native encoding is unknown: only ASCII is then safe.
+                try { optionCodePage = JvmOptionEncoding.GetWindowsCodePage(home); }
+                catch (EncoderFallbackException) { optionCodePage = 0; }
+                encoded = JvmOptionPaths.Represent(options, optionCodePage);
+                int aliased = encoded.Where((option, index) => !ReferenceEquals(option, options[index])).Count();
+                if (aliased != 0) Console.Error.WriteLine($"Nexa JVM Host: {aliased} JVM option(s) use short path aliases");
+            }
+            for (int i = 0; i < encoded.Count; i++) nativeOptions[i].Value = JvmOptionEncoding.Allocate(encoded[i], optionCodePage);
             fixed (VmOption* pointer = nativeOptions)
             {
                 VmArguments arguments = new() { Version = 0x00010008, Count = nativeOptions.Length, Options = pointer };

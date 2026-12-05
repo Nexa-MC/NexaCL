@@ -9,6 +9,7 @@
     <Compile Include="../../../src/app/Nexa.Jvm.Host/JvmChildWindowsJob.cs" Link="Fixtures/JvmChildWindowsJob.cs" />
     <Compile Include="../../../src/app/Nexa.Jvm.Host/JvmChildRuntimeLease.cs" Link="Fixtures/JvmChildRuntimeLease.cs" />
     <Compile Include="../../../src/app/Nexa.Jvm.Host/JvmOptionEncoding.cs" Link="Fixtures/JvmOptionEncoding.cs" />
+    <Compile Include="../../../src/app/Nexa.Jvm.Host/JvmOptionPaths.cs" Link="Fixtures/JvmOptionPaths.cs" />
   </ItemGroup>
   <PropertyGroup>
     <OutputType>Exe</OutputType>

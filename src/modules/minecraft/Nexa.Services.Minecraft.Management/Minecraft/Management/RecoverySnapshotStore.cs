@@ -175,6 +175,7 @@ internal sealed partial class RecoverySnapshotStore
         while (total < bytes.Length && (read = await input.ReadAsync(bytes.AsMemory(total), token).ConfigureAwait(false)) != 0) total += read;
         if (total != length) throw new InvalidDataException("快照清单读取期间发生变化。");
         var document = JsonNode.Parse(bytes.AsSpan(0, total)) as JsonObject ?? throw new InvalidDataException("快照清单无效。");
+        RebaseRelocatedInstance(document);
         if (allowPreviousGame && document["game"]?.GetValue<string>() is { } previousGame && previousGame != _game)
         {
             string? root = Directory.GetParent(_instance)?.Parent?.FullName;
@@ -184,6 +185,50 @@ internal sealed partial class RecoverySnapshotStore
         }
         return DecodeManifest(document);
     }
+
+    /// <summary>
+    /// A manifest read from this instance's own recovery directory belongs to it even after the
+    /// version was renamed or its game directory moved. Entries are area-relative, so only the
+    /// recorded roots and the version's own name-bearing manifest and core jar need rebasing.
+    /// Anything that is not a recognizable instance relocation is left for strict validation.
+    /// </summary>
+    internal void RebaseRelocatedInstance(JsonObject document)
+    {
+        if (document["instance"] is not JsonValue instanceValue || !instanceValue.TryGetValue<string>(out var recorded)
+            || !Path.IsPathFullyQualified(recorded) || Nexa.Core.PathIdentity.Comparer.Equals(recorded, _instance)) return;
+        if (Directory.GetParent(_instance) is not { Name: "versions", Parent: { } currentRoot }) return;
+        string previous = Path.TrimEndingDirectorySeparator(Path.GetFullPath(recorded));
+        if (Directory.GetParent(previous) is not { Name: "versions", Parent: { } previousRoot }) return;
+        if (document["game"] is not JsonValue gameValue || !gameValue.TryGetValue<string>(out var game)) return;
+        string rebasedGame;
+        if (Nexa.Core.PathIdentity.Comparer.Equals(game, previous)) rebasedGame = _instance;
+        else if (Nexa.Core.PathIdentity.Comparer.Equals(game, previousRoot.FullName)) rebasedGame = Path.TrimEndingDirectorySeparator(currentRoot.FullName);
+        else return;
+        string oldName = Path.GetFileName(previous), newName = Path.GetFileName(_instance);
+        if (document["files"] is JsonArray entries && !string.Equals(oldName, newName, StringComparison.Ordinal))
+            foreach (var entry in entries.OfType<JsonObject>())
+            {
+                if (entry["path"] is not JsonValue pathValue || !pathValue.TryGetValue<string>(out var path)) continue;
+                string? area = entry["area"] is JsonValue areaValue && areaValue.TryGetValue<string>(out var text) ? text : null;
+                char separator = path.Contains('\\') ? '\\' : '/';
+                string[] parts = path.Split('/', '\\');
+                if (area == "instance" && parts.Length == 1) parts[0] = RenameOwnFile(parts[0], oldName, newName);
+                else if (area == "root" && parts is ["versions", var directory, var file]
+                    && string.Equals(directory, oldName, StringComparison.OrdinalIgnoreCase))
+                { parts[1] = newName; parts[2] = RenameOwnFile(file, oldName, newName); }
+                else continue;
+                entry["path"] = string.Join(separator, parts);
+            }
+        document["instance"] = _instance;
+        document["game"] = rebasedGame;
+    }
+
+    // Renaming a version renames exactly its manifest and core jar (see MinecraftInstanceRenamer).
+    private static string RenameOwnFile(string file, string oldName, string newName) =>
+        Path.GetExtension(file) is { } extension
+        && (extension.Equals(".json", StringComparison.OrdinalIgnoreCase) || extension.Equals(".jar", StringComparison.OrdinalIgnoreCase))
+        && string.Equals(Path.GetFileNameWithoutExtension(file), oldName, StringComparison.OrdinalIgnoreCase)
+            ? newName + extension : file;
 
     internal RecoverySnapshot DecodeManifest(JsonObject document)
     {

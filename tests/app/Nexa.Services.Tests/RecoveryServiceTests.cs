@@ -132,3 +132,64 @@ internal static partial class Program
         finally { Directory.Delete(root, true); }
     }
 }
+
+internal static partial class Program
+{
+    private static async ValueTask RecoveryComparisonFollowsRenamedInstance()
+    {
+        foreach (bool isolated in new[] { true, false })
+        {
+            string root = CreateTempDirectory();
+            try
+            {
+                string instance = Path.Combine(root, "versions", "old");
+                Directory.CreateDirectory(Path.Combine(instance, "mods"));
+                string game = isolated ? instance : root;
+                string manifest = Path.Combine(instance, "old.json");
+                File.WriteAllText(manifest, """{"id":"old","_minecraftVersion":"1.20.1"}""");
+                string jar = Path.Combine(instance, "old.jar"); File.WriteAllText(jar, "client");
+                Directory.CreateDirectory(Path.Combine(game, "mods"));
+                File.WriteAllText(Path.Combine(game, "mods", "a.jar"), "mod");
+                File.WriteAllText(Path.Combine(game, "options.txt"), "fov:1");
+                var (_, settings) = PolicyFixture();
+                var builder = new XsrStateStoreBuilder(); MinecraftProcessStateComposition.DeclareState(builder);
+                var state = builder.Build();
+                var service = new InstanceRecoveryService(settings, state);
+                MinecraftLaunchPlan plan = new("java", game, [], [], [], new MinecraftModLoaderDescriptor(MinecraftModLoaderKind.Vanilla, null, "example.Main", []))
+                { MinecraftRootDirectory = root, InstanceDirectory = instance, GameDirectory = game, ClientJarPath = jar };
+                var session = new MinecraftProcessSnapshot(Guid.NewGuid(), "old", 1, MinecraftProcessState.Exited, 0, DateTimeOffset.UtcNow.AddMinutes(-1), DateTimeOffset.UtcNow)
+                { InstanceDirectory = instance, GameDirectory = game, GameWindowConfirmed = true };
+                await new Nexa.Services.Minecraft.MinecraftInstanceMetadataStore().SaveAsync(instance,
+                    new Nexa.Services.Minecraft.MinecraftInstanceMetadata { InstanceIsolation = isolated });
+                AssertTrue(await service.RecordSuccessfulExitAsync(plan, session, false));
+                var baseline = (await new RecoverySnapshotStore(instance, game).ReadAsync())!;
+
+                string fingerprint = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(manifest)));
+                await MinecraftInstanceRenamer.RenameAsync(root, "old", "惊变养老-服务器", "1.20.1", fingerprint, settings, state, default);
+                string renamed = Path.Combine(root, "versions", "惊变养老-服务器");
+                AssertTrue(File.Exists(Path.Combine(renamed, "Nexa", "Recovery", "baseline.json")));
+
+                // The baseline moved with the instance: it still compares instead of failing as foreign.
+                var report = await service.ReadAsync(new(renamed));
+                AssertTrue(report.IsSuccess);
+                AssertEqual(baseline.Revision, report.Value!.BaselineRevision);
+                AssertFalse(report.Value.Changes.Any(change => change.Kind is InstanceRecoveryChangeKind.Removed or InstanceRecoveryChangeKind.Added));
+                // Only the manifest's rewritten id is a real content change.
+                var change = report.Value.Changes.Single();
+                AssertEqual(InstanceRecoveryChangeKind.Modified, change.Kind);
+                AssertEqual("惊变养老-服务器.json", change.Path);
+                var moved = (await new RecoverySnapshotStore(renamed, isolated ? renamed : root).ReadAsync())!;
+                AssertEqual(renamed, moved.InstanceDirectory);
+                AssertTrue(moved.Files.Any(file => file.Source == new RecoverySource("instance", "惊变养老-服务器.jar")));
+
+                // A manifest that does not describe a version directory is still rejected.
+                string foreign = Path.Combine(renamed, "Nexa", "Recovery", "baseline.json");
+                var document = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(foreign))!.AsObject();
+                document["instance"] = Path.Combine(root, "elsewhere", "old");
+                File.WriteAllText(foreign, document.ToJsonString());
+                AssertFalse((await service.ReadAsync(new(renamed))).IsSuccess);
+            }
+            finally { Directory.Delete(root, true); }
+        }
+    }
+}

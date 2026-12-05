@@ -386,6 +386,7 @@ internal static partial class Program
         ("recovery file transaction rejects stale and out of scope edits", RecoveryFileTransactionRejectsStaleAndOutOfScopeEdits),
         ("recovery history retains references and defaults to latest only", RecoveryHistoryRetainsReferencesAndDefaultsToLatestOnly),
         ("recovery history preserves previous isolation scope", RecoveryHistoryPreservesPreviousIsolationScope),
+        ("recovery comparison follows renamed instance", RecoveryComparisonFollowsRenamedInstance),
         ("recovery preparation verifies complete deduplicated staging", RecoveryPreparationVerifiesAllObjectsWithoutChangingLiveFiles),
         ("recovery preparation rejects corrupt stale and cancelled inputs", RecoveryPreparationRejectsCorruptAndStaleSnapshots),
         ("recovery diff reports files and settings without changing baseline", RecoveryDiffReportsFilesAndPrivateSettingsWithoutChangingBaseline),

@@ -33,6 +33,17 @@ internal static unsafe class JvmOptionEncoding
         throw Unsupported();
     }
 
+    internal static bool CanEncode(string value, uint codePage)
+    {
+        if (value.All(char.IsAscii)) return true;
+        if (!OperatingSystem.IsWindows()) return codePage is 0 or 65001;
+        bool unicodeCodePage = codePage is 65001 or 54936;
+        int substituted = 0;
+        fixed (char* chars = value)
+            return WideCharToMultiByte(codePage, unicodeCodePage ? 0x80u : 0x400u, chars, value.Length, null, 0, 0,
+                unicodeCodePage ? null : &substituted) != 0 && substituted == 0;
+    }
+
     internal static nint Allocate(string value, uint windowsCodePage = 0)
     {
         if (value.Contains('\0')) throw new InvalidDataException("Invalid JVM option.");
