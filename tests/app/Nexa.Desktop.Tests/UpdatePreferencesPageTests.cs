@@ -8,28 +8,81 @@ namespace Nexa.Desktop.Tests;
 
 internal static partial class Program
 {
-    private static void SettingsReusesStartupUpdateDiscoveryAndAllowsRefresh()
+    private static void BackgroundUpdateInstallsSilentlyAndOffersRestart()
     {
         using var fixture = new LaunchPageFixture(new ImmediateInstanceSource([]));
         using var settings = new SettingsPageController(fixture.Shell, fixture.Intents, fixture.Foundation.Queries,
             fixture.Foundation.Commands, fixture.Store, fixture.Feedback);
+        var update = new BackgroundUpdateControl();
+        bool restart = false, trayRestart = false;
+        settings.ConfigureUpdates(OfferingUpdateRouter(), new("2.0.0.alpha.6", "win-x64", "alpha"), _ => { }, update, () => restart = true);
+        settings.ConfigureBackgroundUpdates(needsAuthorization: false, () => trayRestart = true);
+        // Nothing waits at startup: the check, download and installation all happen in the background.
+        var dialog = RenderUntilUpdatePrompt(fixture);
+        AssertEqual(1, update.Installs);
+        AssertEqual("新版本已准备好", dialog.Title);
+        AssertTrue(dialog.Message.Contains("2.0.0.alpha.7", StringComparison.Ordinal));
+        AssertFalse(restart);
+        AssertTrue(fixture.Feedback.ResolveDialog(dialog.Id, true));
+        AssertTrue(restart); AssertFalse(trayRestart);
+    }
+
+    private static void AuthorizedUpdateWaitsForChosenMomentIncludingTray()
+    {
+        using var fixture = new LaunchPageFixture(new ImmediateInstanceSource([]));
+        using var settings = new SettingsPageController(fixture.Shell, fixture.Intents, fixture.Foundation.Queries,
+            fixture.Foundation.Commands, fixture.Store, fixture.Feedback);
+        var update = new BackgroundUpdateControl();
+        bool restart = false, trayRestart = false;
+        settings.ConfigureUpdates(OfferingUpdateRouter(), new("2.0.0.alpha.6", "win-x64", "alpha"), _ => { }, update, () => restart = true);
+        settings.ConfigureBackgroundUpdates(needsAuthorization: true, () => trayRestart = true);
+        var dialog = RenderUntilUpdatePrompt(fixture);
+        // A system installation asks for authorization only at the moment the user chose.
+        AssertEqual(0, update.Installs);
+        AssertEqual("发现新版本", dialog.Title);
+        AssertTrue(fixture.Feedback.ResolveDialog(dialog.Id, false));
+        AssertEqual(("2.0.0.alpha.7", "alpha"), settings.PendingCloseUpdate);
+        AssertEqual(0, update.Installs);
+        settings.NotifyHiddenToTray();
+        for (int frame = 0; frame < 20 && !trayRestart; frame++) { fixture.Shell.Render(new(1000, 900)); Thread.Sleep(10); }
+        AssertEqual(1, update.Installs);
+        AssertTrue(trayRestart); AssertFalse(restart);
+        AssertTrue(settings.PendingCloseUpdate is null);
+        AssertTrue(fixture.Feedback.Snapshot().Dialog is null);
+    }
+
+    private static XsrQueryRouter OfferingUpdateRouter()
+    {
         var builder = new XsrQueryRouterBuilder();
-        int requests = 0;
-        var result = XsrResult.Success(new NexaUpdateStatus(null));
-        builder.Register<NexaUpdateQuery, NexaUpdateStatus>(NexaUpdateContract.Check, (_, _) =>
-        { requests++; return new(result); });
-        var query = new NexaUpdateQuery("2.0.0.alpha.29", "win-x64", "alpha");
-        settings.ConfigureUpdates(builder.Build(new NoopDispatchObserver()), query, _ => { },
-            initialUpdate: new(query, result, false, false));
-        fixture.Shell.Renderer.ReducedMotion = true;
-        fixture.Shell.Stage.Navigation.Replace(settings.Page);
-        var scene = fixture.Shell.Render(new(1000, 900));
-        Emit(fixture.Intents, "ui.settings.section", FindByKey(fixture.Shell, scene, "SettingsNav.advanced").Entity);
-        scene = fixture.Shell.Render(new(1000, 900));
-        AssertEqual(0, requests);
-        Emit(fixture.Intents, "ui.settings.update.check", FindByKey(fixture.Shell, scene, "SettingsCheckUpdate").Entity);
-        fixture.Shell.Render(new(1000, 900));
-        AssertEqual(1, requests);
+        builder.Register<NexaUpdateQuery, NexaUpdateStatus>(NexaUpdateContract.Check, (_, _) => new(XsrResult.Success(new NexaUpdateStatus(
+            new NexaUpdateOffer("2.0.0.alpha.7", "https://example.invalid/setup", "https://example.invalid/portable", "https://example.invalid/release")))));
+        return builder.Build(new NoopDispatchObserver());
+    }
+
+    private static DesktopDialog RenderUntilUpdatePrompt(LaunchPageFixture fixture)
+    {
+        for (int frame = 0; frame < 50; frame++)
+        {
+            fixture.Shell.Render(new(1000, 900));
+            if (fixture.Feedback.Snapshot().Dialog is { Key: "launcher.update.prompt" } dialog) return dialog;
+            Thread.Sleep(10);
+        }
+        throw new InvalidOperationException("The background update prompt did not appear.");
+    }
+
+    private sealed class BackgroundUpdateControl : IAutomaticUpdateControl
+    {
+        private AutomaticUpdateStatus _status = new(null, null, "idle", true, false);
+        internal int Installs { get; private set; }
+        public Task<AutomaticUpdateStatus> ReadAsync(CancellationToken token) => Task.FromResult(_status);
+        public Task<AutomaticUpdateStatus> InstallAsync(string version, string channel, CancellationToken token)
+        {
+            Installs++;
+            _status = new(version, channel, "complete", true, true);
+            return Task.FromResult(_status);
+        }
+        public Task<AutomaticUpdateStatus> RollbackAsync(CancellationToken token) => throw new InvalidOperationException();
+        public void Restart() => throw new InvalidOperationException();
     }
 
     private static void UpdatePreferencesCheckOutsideSettingsAndRetireOldChannels()

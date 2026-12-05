@@ -36,6 +36,9 @@ internal sealed class AvaloniaUiDesktopIntegration : IDisposable
     }
 
     internal bool TrayAvailable => _tray is not null && _hostAvailable;
+    /// <summary>Raised when the user's close or minimize sends the window to the tray; not for
+    /// application-requested hides.</summary>
+    internal event Action? HiddenToTray;
 
     internal void Apply(AvaloniaUiDesktopPolicy policy)
     {
@@ -80,7 +83,7 @@ internal sealed class AvaloniaUiDesktopIntegration : IDisposable
     private bool TryHide()
     {
         if (!_policy.CloseToTray || !_policy.TrayEnabled) return false;
-        if (TrayAvailable) _window.HideToTray();
+        if (TrayAvailable) { _window.HideToTray(); HiddenToTray?.Invoke(); }
         else _window.WindowState = WindowState.Minimized;
         return true;
     }
@@ -88,6 +91,7 @@ internal sealed class AvaloniaUiDesktopIntegration : IDisposable
     {
         if (!_policy.MinimizeToTray || !TrayAvailable) return false;
         _window.HideToTray();
+        HiddenToTray?.Invoke();
         return true;
     }
     private void OnThemeTrayIconChanged(object? sender, EventArgs args) { if (_tray is not null) _tray.Icon = _window.ThemeTrayIcon; }
@@ -96,7 +100,7 @@ internal sealed class AvaloniaUiDesktopIntegration : IDisposable
     {
         if (args.Property == Window.IconProperty && _tray is not null) _tray.Icon = _window.ThemeTrayIcon;
         if (args.Property == Window.WindowStateProperty && _window.WindowState == WindowState.Minimized
-            && _policy.MinimizeToTray && TrayAvailable) _window.HideToTray();
+            && _policy.MinimizeToTray && TrayAvailable) { _window.HideToTray(); HiddenToTray?.Invoke(); }
     }
     private void OnClosed(object? sender, EventArgs args) => Dispose();
     private async Task MonitorHostAsync(CancellationToken token)
@@ -121,6 +125,7 @@ internal sealed class AvaloniaUiDesktopIntegration : IDisposable
     {
         if (_disposed) return;
         _disposed = true;
+        HiddenToTray = null;
         _window.HideToTrayRequested = null;
         _window.MinimizeToTrayRequested = null;
         _window.PropertyChanged -= OnChanged;
@@ -141,6 +146,8 @@ public sealed partial class AvaloniaUiPlatformActions
     public Action? OpenSettingsRequested { get; set; }
     public event Action<string>? ProtocolActivated;
     public event Action? WindowClosed;
+    /// <summary>The user closed or minimized the window to the tray.</summary>
+    public event Action? WindowHiddenToTray;
     private bool _windowClosed;
     private void OnDesktopWindowClosed(object? sender, EventArgs args)
     {
@@ -176,6 +183,13 @@ public sealed partial class AvaloniaUiPlatformActions
         }
         Dispatcher.UIThread.Post(action);
     }
+    /// <summary>Starts in the tray (e.g. after an update restart from the tray); minimizes
+    /// instead when no tray is available, so the window can never become unreachable.</summary>
+    public void StartInTray() => PostToWindow(() =>
+    {
+        if (_owner is AvaloniaUiShellWindow shell && _desktopIntegration?.TrayAvailable == true) shell.HideToTray();
+        else if (_owner is Window window) window.WindowState = WindowState.Minimized;
+    });
     public void SetDesktopPolicy(AvaloniaUiDesktopPolicy policy)
     {
         ArgumentNullException.ThrowIfNull(policy);
@@ -189,6 +203,7 @@ public sealed partial class AvaloniaUiPlatformActions
         {
             _desktopIntegration = new(window, RestoreWindow, () => OpenSettingsRequested?.Invoke(),
                 text => LocalizeDesktopText?.Invoke(text) ?? text);
+            _desktopIntegration.HiddenToTray += () => WindowHiddenToTray?.Invoke();
             _desktopIntegration.Apply(_desktopPolicy);
         }
         lock (_postedGate)

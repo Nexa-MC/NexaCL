@@ -32,7 +32,6 @@ internal sealed partial class SettingsPageController
     private Task<XsrResult<SettingsEffectiveSnapshot>>? _updatePolicyReading;
     private long _updatePolicyRevision = -1;
     private bool _startupUpdateChecked;
-    private DesktopStartupUpdate? _initialLauncherUpdate;
     private CancellationTokenSource? _updateCheckStop;
     private string? _updateOfferChannel;
     private Action<Uri>? _openUpdateLink;
@@ -48,13 +47,10 @@ internal sealed partial class SettingsPageController
     private Action<Exception>? _updateFailure;
 
     internal void ConfigureUpdates(XsrQueryRouter queries, NexaUpdateQuery query, Action<Uri> open,
-        IAutomaticUpdateControl? automatic = null, Action? restart = null, Action<Exception>? failure = null,
-        DesktopStartupUpdate? initialUpdate = null)
+        IAutomaticUpdateControl? automatic = null, Action? restart = null, Action<Exception>? failure = null)
     {
         _updateQueries = queries; _updateQuery = _buildUpdateQuery = query; _openUpdateLink = open;
         _automaticUpdates = automatic; _restartForUpdate = restart; _updateFailure = failure;
-        _initialLauncherUpdate = initialUpdate;
-        _automaticRecoveryAttempted = initialUpdate?.InstallAttempted == true;
         if (automatic is not null) { _automaticReading = automatic.ReadAsync(_updateStop.Token); WakeOnPlatformCompletion(_automaticReading); }
     }
 
@@ -106,6 +102,7 @@ internal sealed partial class SettingsPageController
         UpdateDiscoveryPreferences();
         UpdateAutomaticState();
         AdvanceUpdateQueue();
+        AdvanceBackgroundUpdate();
         if (_updateReading is not { IsCompleted: true } task) return;
         _updateReading = null;
         _updateCheckStop?.Dispose(); _updateCheckStop = null;
@@ -115,6 +112,12 @@ internal sealed partial class SettingsPageController
         _updateOfferChannel = _updateOffer is null ? null : _updateReadingQuery?.Channel;
         _updateStatus = !PendingQuery.Succeeded(task) ? CustomCopy("update.checkFailed")
             : _updateOffer is null ? CustomCopy("update.noOffer") : CustomFormat("UpdateOffer", new() { ["version"] = _updateOffer.Version });
+        if (_backgroundUpdateCheck)
+        {
+            _backgroundUpdateCheck = false;
+            _backgroundOfferPending = _backgroundUpdates && _updateOffer is not null;
+            AdvanceBackgroundUpdate();
+        }
         if (_selected == "advanced") RefreshUpdateCard();
     }
 
@@ -122,6 +125,7 @@ internal sealed partial class SettingsPageController
     {
         if (_updateQuery is null || _updateQueries?.TryResolve(NexaUpdateContract.Check, out var route) != true) return false;
         _updateCheckStop = CancellationTokenSource.CreateLinkedTokenSource(_updateStop.Token);
+        _backgroundUpdateCheck = false;
         _updateReadingQuery = _updateQuery;
         _updateStatus = CustomCopy("update.checking");
         _updateReading = _updateQueries.QueryAsync<NexaUpdateQuery, NexaUpdateStatus>(route, _updateReadingQuery, cancellationToken: _updateCheckStop.Token).AsTask();
@@ -163,15 +167,10 @@ internal sealed partial class SettingsPageController
             _startupUpdateChecked = true;
             if (policy.AutomaticCheck)
             {
-                if (_initialLauncherUpdate is { Discovery: { } result } initial && initial.Query == query)
-                {
-                    _updateReadingQuery = query;
-                    _updateReading = Task.FromResult(result);
-                }
-                else StartUpdateCheck();
+                // The automatic check runs in the background; a ready update is offered in a dialog.
+                if (StartUpdateCheck()) _backgroundUpdateCheck = true;
                 CheckSidecarUpdates();
             }
-            _initialLauncherUpdate = null;
         }
         if (changed && _visible && _selected == "advanced" && _catalog is not null) RefreshUpdateCard();
     }
@@ -198,6 +197,7 @@ internal sealed partial class SettingsPageController
                 _updateStatus = CustomCopy("update.incomplete");
             }
             changed = true;
+            OnLauncherInstallFinished(operation.IsCompletedSuccessfully);
         }
         if (_automaticReading is { IsCompleted: true } reading)
         {
@@ -216,6 +216,7 @@ internal sealed partial class SettingsPageController
                     && _automaticStatus.Channel is { } channel && _automaticStatus.Phase is "verifying" or "downloading" or "preparing" or "activating" or "paused")
                 {
                     _automaticRecoveryAttempted = true;
+                    _backgroundInstall = true;
                     _automaticInstalling = _automaticUpdates!.InstallAsync(version, channel, _updateStop.Token);
                     WakeOnPlatformCompletion(_automaticInstalling);
                 }

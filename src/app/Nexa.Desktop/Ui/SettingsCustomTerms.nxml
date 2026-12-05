@@ -69,6 +69,11 @@
 <Text Key="update.phase.activating" Content="正在应用更新…" />
 <Text Key="update.phase.verifying" Content="正在验证更新签名…" />
 <Text Key="update.queued" Content="等待安装…" />
+<Text Key="update.prompt.ready-title" Content="新版本已准备好" />
+<Text Key="update.prompt.found-title" Content="发现新版本" />
+<Text Key="update.prompt.now" Content="立即更新" />
+<Text Key="update.prompt.on-close" Content="下次关闭时更新" />
+<Text Key="update.prompt.deferred" Content="将在下次关闭启动器（包括隐藏到托盘）时更新。" />
 <Text Key="sidecarUpdate.initial" Content="检查更新以获取 Sidecar 新版本。" />
 <Text Key="sidecarUpdate.none" Content="当前没有已安装的 Sidecar。" />
 <Text Key="sidecarUpdate.checking" Content="正在检查 Sidecar 更新…" />

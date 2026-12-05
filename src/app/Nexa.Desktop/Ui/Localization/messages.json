@@ -11,6 +11,12 @@
   {"source": "下载并安装全部", "en": "Download and install all", "zh-Hant": "下載並安裝全部"},
   {"source": "重新启动以完成更新", "en": "Restart to finish updating", "zh-Hant": "重新啟動以完成更新"},
   {"source": "等待安装…", "en": "Waiting to install…", "zh-Hant": "等待安裝…"},
+  {"source": "新版本已准备好", "en": "Update ready", "zh-Hant": "新版本已準備好"},
+  {"source": "发现新版本", "en": "Update available", "zh-Hant": "發現新版本"},
+  {"source": "下次关闭时更新", "en": "Update when closing", "zh-Hant": "下次關閉時更新"},
+  {"source": "将在下次关闭启动器（包括隐藏到托盘）时更新。", "en": "The update will be applied the next time the launcher closes, including when it is hidden to the tray.", "zh-Hant": "將在下次關閉啟動器（包括隱藏到系統匣）時更新。"},
+  {"source": "NexaCL {data version} 已下载完成。立即更新将重启启动器；也可以在下次关闭启动器（包括隐藏到托盘）时自动完成更新。", "en": "NexaCL {data version} has been downloaded. Updating now restarts the launcher, or the update can be applied automatically the next time the launcher closes, including when it is hidden to the tray.", "zh-Hant": "NexaCL {data version} 已下載完成。立即更新將重新啟動啟動器；也可以在下次關閉啟動器（包括隱藏到系統匣）時自動完成更新。"},
+  {"source": "NexaCL {data version} 可以更新。安装需要系统授权，授权提示只会在你选择的时机出现：立即更新，或在下次关闭启动器（包括隐藏到托盘）时更新。", "en": "NexaCL {data version} is available. Installing needs system authorization, which is only requested when you choose: update now, or the next time the launcher closes, including when it is hidden to the tray.", "zh-Hant": "NexaCL {data version} 可以更新。安裝需要系統授權，授權提示只會在你選擇的時機出現：立即更新，或在下次關閉啟動器（包括隱藏到系統匣）時更新。"},
 
   {"source":"来自局域网的服务器 {data address}","en":"LAN server {data address}","zh-Hant":"來自區域網路的伺服器 {data address}"},
   {"source": "确定", "en": "OK", "zh-Hant": "確定"},

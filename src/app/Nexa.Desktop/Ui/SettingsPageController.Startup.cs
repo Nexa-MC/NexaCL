@@ -80,12 +80,11 @@ internal sealed partial class SettingsPageController
         token.ThrowIfCancellationRequested();
         if (_updateReading is { IsCompleted: false } initial)
         {
+            // Startup only waits when the update card itself is the first page. Otherwise the
+            // check keeps running in the background without a deadline; the controller observes
+            // it and offers a ready update in a dialog.
             if (_shell.Stage.Navigation.Current == Page && _selected == "advanced")
                 await initial.WaitAsync(token).ConfigureAwait(true);
-            else
-                // The controller already observes this request and wakes the shell on completion.
-                // Other startup destinations can be presented while the bounded check continues.
-                _updateCheckStop?.CancelAfter(DesktopStartupReadiness.OnlineBudget);
         }
         UpdateReleaseCheck();
     }

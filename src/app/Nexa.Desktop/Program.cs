@@ -240,7 +240,6 @@ internal static partial class Program
                                 "startup_resource_catalog" => ProductPresentationText.Raw("program.copy.ca69b5ddc439a203"),
                                 "startup_update_preferences" => ProductPresentationText.Raw("program.copy.e4219ee996f8b46a"),
                                 "startup_update_discovery" => ProductPresentationText.Raw("program.copy.9e3c76d5453e563b"),
-                                "startup_install_update" => ProductPresentationText.Raw("program.update.install"),
                                 "startup_native_fonts_media_icons" or "startup_first_run_scene" => ProductPresentationText.Raw("program.copy.f73e91c015c68a99"),
                                 "startup_ready" or "startup_first_run_ready" => ProductPresentationText.Raw("program.copy.63c66119bd081130"),
                                 "gui_lifetime" => ProductPresentationText.Raw("program.copy.997cb4f867a376f8"),
@@ -323,18 +322,7 @@ internal static partial class Program
             && !args.Contains("--validate-shell", StringComparer.OrdinalIgnoreCase)
             && !args.Contains("--validate-themes", StringComparer.OrdinalIgnoreCase) && setup.Read().Required))
         {
-            if (!validateSetup && startup is not null && !args.Contains("--safe-mode", StringComparer.OrdinalIgnoreCase)
-                && SupportsPackagedUpdate())
-            {
-                try
-                {
-                    if (await UpdateBeforeSetupAsync(args, folders.Root, setStage,
-                        failure => WriteBootstrapLog(sink, LogLevel.Warn, "Startup update: " + failure.Message),
-                        startup.CancellationToken).ConfigureAwait(false)) return 0;
-                }
-                catch (Exception failure) when (failure is not OperationCanceledException and not OutOfMemoryException and not AccessViolationException)
-                { WriteBootstrapLog(sink, LogLevel.Warn, "Startup update: " + failure.Message); }
-            }
+            // Updates never block startup; the main shell checks in the background after setup.
             setStage("first_run");
             return await RunFirstRunAsync(args, setup, validateSetup, instance, disableHardwareAcceleration, startup, setStage).ConfigureAwait(false);
         }
@@ -406,24 +394,8 @@ internal static partial class Program
 #else
         var automaticUpdate = CreateUpdateControl(updateHttp, buildInfo.ProductVersion, updateRid);
 #endif
-        DesktopStartupUpdate? initialUpdate = null;
-        if (startup is not null && !safeMode && SupportsPackagedUpdate())
-        {
-            var effective = host.SettingsPolicy.Read(new());
-            if (effective.IsSuccess)
-            {
-                var policy = SettingsUpdatePolicy.FromSnapshot(effective.Value!, updateChannel);
-                initialUpdate = await DesktopStartupUpdate.RunAsync(automaticUpdate,
-                    new(buildInfo.ProductVersion, updateRid, policy.Channel), policy.AutomaticCheck,
-                    updateService.CheckAsync, setStage, failure => host.Logging.Warn("Update", failure.Message),
-                    startup.CancellationToken).ConfigureAwait(false);
-                if (initialUpdate.RestartRequired)
-                {
-                    _restartAfterExit = StartupUpdateRestart(args);
-                    return 0;
-                }
-            }
-        }
+        // Launcher updates are checked in the background after the window is shown (see
+        // SettingsPageController.UpdatePrompt); startup never waits for the network.
         host.Accounts.ConfigureRegionalPolicy(Nexa.Services.RegionalPolicy.Current);
         DesktopFunctionPatches functionPatches = new();
         DesktopSidecarSignals sidecarSignals = new();
@@ -848,10 +820,13 @@ internal static partial class Program
             token.ThrowIfCancellationRequested(); return path;
         }, library.Commands);
         settingsPage.TelemetryRequired = buildInfo.DiagnosticsRequired;
-        bool restartAfterUpdate = false;
+        bool restartAfterUpdate = false, restartInTrayAfterUpdate = false;
         settingsPage.ConfigureUpdates(updateQueries, new(buildInfo.ProductVersion, updateRid, updateChannel), platformActions.OpenHttpsUri,
             automaticUpdate, () => { restartAfterUpdate = true; platformActions.RequestClose(); },
-            error => host.Logging.Error("Update", "自动更新失败。", ExceptionDiagnostics.Describe(error)), initialUpdate);
+            error => host.Logging.Error("Update", "自动更新失败。", ExceptionDiagnostics.Describe(error)));
+        settingsPage.ConfigureBackgroundUpdates(new Nexa.Platform.Updates.AutomaticUpdateHost().IsSystemInstallation,
+            () => { restartInTrayAfterUpdate = true; platformActions.RequestClose(); });
+        platformActions.WindowHiddenToTray += settingsPage.NotifyHiddenToTray;
         settingsPage.ConfigureSidecarUpdates(sidecarUpdates, () =>
         {
             var start = new System.Diagnostics.ProcessStartInfo(Environment.ProcessPath!) { UseShellExecute = false };
@@ -1042,6 +1017,8 @@ internal static partial class Program
             }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException)
             { host.Logging.Error("Community", "无法读取启动反馈状态。", ExceptionDiagnostics.Describe(error)); }
+            // An update restart from the tray returns to the tray.
+            if (args.Contains("--tray", StringComparer.Ordinal)) platformActions.StartInTray();
             setStage("gui_lifetime");
             host.Logging.Info("Launcher", "Entering Avalonia GUI lifetime.");
             exitCode = startup is not null
@@ -1079,7 +1056,18 @@ internal static partial class Program
         host.Logging.Info("Launcher", $"GUI lifetime completed exit_code={exitCode}; releasing session resources.");
         session.Enter(XsrLifecyclePhase.Stopping);
         session.Enter(XsrLifecyclePhase.Stopped);
-        if (restartAfterUpdate && exitCode == 0) _restartAfterExit = automaticUpdate.Restart;
+        platformActions.WindowHiddenToTray -= settingsPage.NotifyHiddenToTray;
+        if (exitCode == 0 && restartInTrayAfterUpdate) _restartAfterExit = StartupUpdateRestart(["--tray"]);
+        else if (exitCode == 0 && restartAfterUpdate) _restartAfterExit = automaticUpdate.Restart;
+        else if (exitCode == 0 && settingsPage.PendingCloseUpdate is { } closeUpdate)
+        {
+            // "Update when closing": the window is already gone, so any OS authorization prompt
+            // belongs to the user's own close. The next launch starts the new version.
+            setStage("close_update");
+            try { await automaticUpdate.InstallAsync(closeUpdate.Version, closeUpdate.Channel, CancellationToken.None).ConfigureAwait(false); }
+            catch (Exception error) when (error is not OutOfMemoryException and not AccessViolationException)
+            { host.Logging.Warn("Update", "关闭时更新未完成：" + error.Message); }
+        }
         return exitCode;
     }
 
