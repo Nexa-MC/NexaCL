@@ -2,7 +2,7 @@
 .setup-base { Surface: Solid; Background: #00000000; Foreground: #343D4A; CornerRadius: 8; FontSize: 15; FontWeight: 400; TextAlignment: Start; WrapText: true; Hover: #CFE1FE; }
 .setup-button { Background: #E0EAFD; Foreground: #0B5BCB; TextAlignment: Center; WrapText: false; }
 .setup-primary { Background: #0B5BCB; Foreground: #FFFFFF; CornerRadius: 8; FontWeight: 600; }
-.setup-title { FontSize: 32; FontWeight: 600; }
+.setup-title { Foreground: #343D4A; FontSize: 32; FontWeight: 600; }
 .setup-description { Foreground: #606C7C; FontSize: 16; }
 .setup-progress { Foreground: #7A8A99; FontSize: 13; }
 .setup-step-layer { VerticalAlignment: Start; }

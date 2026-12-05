@@ -10,5 +10,5 @@
 .layout-Shell-14 { Padding: 24,20,24,20; TransitionOffsetX: 16; }
 
 /* Product navigation captions share the title hierarchy. */
-.layout-Shell-TitleMain, .layout-Shell-TitleBack, .layout-Shell-TitleSubpage { Foreground: #ffffff; FontSize: 17; FontWeight: 600; }
+.layout-Shell-TitleMain, .layout-Shell-TitleBack, .layout-Shell-TitleSubpage { Foreground: #ffffff; FontSize: 16; FontWeight: 600; }
 .layout-Shell-TitleBack { Hover: #ffffff32; CornerRadius: 8; }

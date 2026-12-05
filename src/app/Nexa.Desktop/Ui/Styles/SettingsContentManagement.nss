@@ -14,7 +14,7 @@
 .settings-content-card-body { Orientation: Horizontal; Spacing: 14; Weight: 1; VerticalAlignment: Stretch; Padding: 16,10,16,10; }
 .settings-content-icon { Width: 48; Height: 48; Background: #f2f5f9; Foreground: #5e6e82; CornerRadius: 8; Surface: Solid; }
 .settings-content-copy { Orientation: Vertical; Spacing: 2; Weight: 1; }
-.settings-content-title { Height: 26; FontSize: 15; FontWeight: 550; Foreground: #2b3340; }
+.settings-content-title { Height: 26; FontSize: 15; FontWeight: 600; Foreground: #2b3340; }
 .settings-content-description { Height: 22; FontSize: 12; FontWeight: 400; Foreground: #5e6e82; WrapText: true; }
 .settings-content-version { Width: 116; Height: 24; FontSize: 12; Foreground: #5e6e82; TextAlignment: End; }
 .settings-content-pills { Orientation: Horizontal; Spacing: 6; }
@@ -29,7 +29,7 @@
 .settings-content-detail-body { Orientation: Vertical; Spacing: 16; Padding: 16; }
 .settings-content-identity { Orientation: Horizontal; Spacing: 18; }
 .settings-content-hero-icon { Width: 72; Height: 72; Background: #f2f5f9; Foreground: #5e6e82; CornerRadius: 8; Surface: Solid; }
-.settings-content-hero-title { Height: 34; FontSize: 21; FontWeight: 550; Foreground: #2b3340; }
+.settings-content-hero-title { Height: 34; FontSize: 22; FontWeight: 600; Foreground: #2b3340; }
 .settings-content-subtitle { Height: 26; FontSize: 13; Foreground: #5e6e82; }
 .settings-content-long { FontSize: 14; Foreground: #2b3340; WrapText: true; }
 .settings-content-toggle-label { Height: 32; FontSize: 13; Foreground: #2b3340; }
@@ -72,7 +72,7 @@
 .settings-content-screenshot-dialog { Orientation: Vertical; HorizontalAlignment: Center; VerticalAlignment: Center; Background: #ffffff; Foreground: #2b3340; CornerRadius: 12; Surface: Solid; }
 .settings-content-screenshot-body { Orientation: Vertical; Spacing: 10; Padding: 16; }
 .settings-content-screenshot-header { Orientation: Horizontal; Spacing: 12; }
-.settings-content-screenshot-title { Weight: 1; Height: 34; FontSize: 17; FontWeight: 600; Foreground: #2b3340; }
+.settings-content-screenshot-title { Weight: 1; Height: 34; FontSize: 18; FontWeight: 600; Foreground: #2b3340; }
 .settings-content-screenshot-image { Background: #f2f5f9; Foreground: #5e6e82; CornerRadius: 8; Surface: Solid; }
 .settings-content-screenshot-dimensions { Height: 20; FontSize: 11; Foreground: #5e6e82; }
 .settings-content-screenshot-status { Height: 24; FontSize: 12; Foreground: #5e6e82; }

@@ -43,7 +43,7 @@ Button:focus-visible, TextInput:focus-visible { Border: accent(fill); BorderWidt
   Border: accent(fill); BorderWidth: 2;
 }
 Button:disabled { Opacity: 0.5; }
-#LaunchButton, #LaunchButtonProgress, .feedback-dialog-primary,  .version-primary {
+#LaunchButton, #LaunchButtonProgress, #AccountEmptyAdd, .feedback-dialog-primary, .version-primary {
   Background: accent(fill); Foreground: #ffffff; BorderWidth: 0; CornerRadius: 22; Hover: accent(hover);
 }
 #LaunchButtonText { Foreground: #ffffff; }

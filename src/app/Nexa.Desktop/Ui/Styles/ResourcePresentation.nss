@@ -38,7 +38,7 @@
 .resource-message { Height: 54; FontSize: 14; Foreground: #5e6e82; }
 .resource-retry { Width: 80; }
 .resource-detail-icon { Width: 64; Height: 64; Background: #f1f5fa; Foreground: #5e6e82; CornerRadius: 8; }
-.resource-detail-title { Height: 36; FontSize: 25; FontWeight: 650; }
+.resource-detail-title { Height: 36; FontSize: 24; FontWeight: 600; }
 .resource-detail-author { Height: 24; FontSize: 12; Foreground: #5e6e82; }
 .resource-detail-description { Height: 68; FontSize: 14; Foreground: #5e6e82; }
 .resource-detail-notice { Height: 24; FontSize: 12; Foreground: #5e6e82; }
@@ -50,11 +50,11 @@
 .resource-version-release { Foreground: #28875a; }
 .resource-version-beta { Foreground: #0b5bcb; }
 .resource-version-alpha, .resource-favorite-active { Foreground: #bc7d2a; }
-.resource-version-title { Height: 28; FontSize: 15; FontWeight: 550; }
+.resource-version-title { Height: 28; FontSize: 15; FontWeight: 600; }
 .resource-version-metadata { Height: 34; FontSize: 12; Foreground: #5e6e82; }
 .resource-version-page { Width: 68; }
 .resource-version-page-text { Height: 34; FontSize: 12; Foreground: #5e6e82; }
-.resource-optional-title { Height: 38; FontSize: 24; FontWeight: 650; }
+.resource-optional-title { Height: 38; FontSize: 24; FontWeight: 600; }
 .resource-optional-summary { Height: 36; FontSize: 13; Foreground: #5e6e82; }
 .resource-optional-name { Height: 32; Weight: 1; FontSize: 14; }
 .resource-optional-toggle { Width: 86; }

@@ -69,12 +69,12 @@ Button:focus-visible, TextInput:focus-visible { BorderWidth: 2; }
 @when option(appearance.accent) = "green" { #AccountAdd:focus-visible, #AccountBack:focus-visible, #AccountImport:focus-visible, #AccountSwitch:focus-visible, #AccountWardrobe:focus-visible, #InstanceListButton:focus-visible, #InstanceSettings:focus-visible, #InstanceModify:focus-visible, #LaunchButton:focus-visible, #TitleBack:focus-visible { Border: #006b3d; } }
 @when option(appearance.accent) = "orange" { #AccountAdd:focus-visible, #AccountBack:focus-visible, #AccountImport:focus-visible, #AccountSwitch:focus-visible, #AccountWardrobe:focus-visible, #InstanceListButton:focus-visible, #InstanceSettings:focus-visible, #InstanceModify:focus-visible, #LaunchButton:focus-visible, #TitleBack:focus-visible { Border: #9b4000; } }
 Button:disabled { Opacity: 0.5; }
-#LaunchButton, #LaunchButtonProgress, .feedback-dialog-primary,  .version-primary { Foreground: #ffffff; BorderWidth: 0; CornerRadius: 22; }
-@when option(appearance.accent) = "teal" { #LaunchButton, #LaunchButtonProgress, .feedback-dialog-primary, .version-primary { Background: #216f82; Hover: #195d70; } }
-@when option(appearance.accent) = "blue" { #LaunchButton, #LaunchButtonProgress, .feedback-dialog-primary, .version-primary { Background: #0b5bcb; Hover: #094dad; } }
-@when option(appearance.accent) = "purple" { #LaunchButton, #LaunchButtonProgress, .feedback-dialog-primary, .version-primary { Background: #6331b3; Hover: #542a98; } }
-@when option(appearance.accent) = "green" { #LaunchButton, #LaunchButtonProgress, .feedback-dialog-primary, .version-primary { Background: #006b3d; Hover: #005b34; } }
-@when option(appearance.accent) = "orange" { #LaunchButton, #LaunchButtonProgress, .feedback-dialog-primary, .version-primary { Background: #9b4000; Hover: #843600; } }
+#LaunchButton, #LaunchButtonProgress, #AccountEmptyAdd, .feedback-dialog-primary, .version-primary { Foreground: #ffffff; BorderWidth: 0; CornerRadius: 22; }
+@when option(appearance.accent) = "teal" { #LaunchButton, #LaunchButtonProgress, #AccountEmptyAdd, .feedback-dialog-primary, .version-primary { Background: #216f82; Hover: #195d70; } }
+@when option(appearance.accent) = "blue" { #LaunchButton, #LaunchButtonProgress, #AccountEmptyAdd, .feedback-dialog-primary, .version-primary { Background: #0b5bcb; Hover: #094dad; } }
+@when option(appearance.accent) = "purple" { #LaunchButton, #LaunchButtonProgress, #AccountEmptyAdd, .feedback-dialog-primary, .version-primary { Background: #6331b3; Hover: #542a98; } }
+@when option(appearance.accent) = "green" { #LaunchButton, #LaunchButtonProgress, #AccountEmptyAdd, .feedback-dialog-primary, .version-primary { Background: #006b3d; Hover: #005b34; } }
+@when option(appearance.accent) = "orange" { #LaunchButton, #LaunchButtonProgress, #AccountEmptyAdd, .feedback-dialog-primary, .version-primary { Background: #9b4000; Hover: #843600; } }
 #LaunchButtonText { Foreground: #ffffff; }
 #AccountAvatarSurface, #InstanceRow { Background: #e4f1f580; Foreground: var(ink); Border: #ffffff70; BorderWidth: 1; }
 @when option(appearance.accent) = "teal" { #WidgetAboutDot, #WidgetTriviaDot, #WidgetEchoDot { Background: #216f82; } }
