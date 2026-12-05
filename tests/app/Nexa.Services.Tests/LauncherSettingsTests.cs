@@ -55,7 +55,7 @@ internal static partial class Program
         AssertTrue(schema.TryGetDefinition(XsrSemanticId.Parse("LaunchAdvanceRunWait")) is { } wait
             && wait.ValueType == SettingValueType.Bool && wait.DefaultValue == "true");
         AssertTrue(schema.TryGetDefinition(XsrSemanticId.Parse("UiAccentColor")) is { } accent
-            && accent.ValueType == SettingValueType.Text && accent.DefaultValue == "blue");
+            && accent.ValueType == SettingValueType.Text && accent.DefaultValue == "teal");
         AssertTrue(schema.TryGetDefinition(XsrSemanticId.Parse("UiLanguage")) is { } language
             && language.DefaultValue == "auto");
         AssertTrue(schema.TryGetDefinition(XsrSemanticId.Parse("LoginMsAuthType")) is { } auth

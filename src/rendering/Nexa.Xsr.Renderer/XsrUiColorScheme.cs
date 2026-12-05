@@ -3,7 +3,8 @@ namespace Nexa.Xsr.Renderer;
 /// <summary>Persisted theme-mode encodings, independent of shell layout and native toolkit.</summary>
 public enum XsrUiThemeMode { Light = 0, Dark = 1, System = 2 }
 
-public enum XsrUiAccent { Blue = 0, Purple = 1, Green = 2, Orange = 3 }
+/// <summary>Teal is the built-in Liuli accent; Blue keeps value 0 for existing palettes and tests.</summary>
+public enum XsrUiAccent { Blue = 0, Purple = 1, Green = 2, Orange = 3, Teal = 4 }
 
 public sealed record XsrUiCustomPalette(XsrUiColor Background, XsrUiColor Foreground, XsrUiColor Accent);
 
@@ -27,6 +28,7 @@ public readonly record struct XsrUiColorScheme(bool IsDark, XsrUiAccent Accent =
         XsrUiAccent.Purple => new(111, 66, 193),
         XsrUiAccent.Green => new(0, 119, 72),
         XsrUiAccent.Orange => new(173, 74, 0),
+        XsrUiAccent.Teal => new(33, 111, 130),
         _ => new(19, 112, 243),
     };
 
@@ -35,12 +37,14 @@ public readonly record struct XsrUiColorScheme(bool IsDark, XsrUiAccent Accent =
         XsrUiAccent.Purple => new(190, 159, 255),
         XsrUiAccent.Green => new(94, 210, 159),
         XsrUiAccent.Orange => new(255, 180, 107),
+        XsrUiAccent.Teal => new(168, 224, 231),
         _ => new(99, 164, 255),
     } : Accent switch
     {
         XsrUiAccent.Purple => new(99, 49, 179),
         XsrUiAccent.Green => new(0, 107, 61),
         XsrUiAccent.Orange => new(155, 64, 0),
+        XsrUiAccent.Teal => new(33, 111, 130),
         _ => new(11, 91, 203),
     });
 

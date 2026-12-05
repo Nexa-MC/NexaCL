@@ -9,7 +9,7 @@ internal static partial class Program
         var port = new PolicyFailingPort();
         var (settings, policy) = PolicyFixture(port);
         AssertEqual("2", Effective(policy, "appearance.theme-mode").Value.Value);
-        AssertEqual("blue", Effective(policy, "appearance.accent").Value.Value);
+        AssertEqual("teal", Effective(policy, "appearance.accent").Value.Value);
         foreach (string mode in new[] { "0", "1", "2" })
         {
             var legacy = new InMemorySettingsPort();
@@ -19,7 +19,7 @@ internal static partial class Program
             AssertEqual(int.Parse(mode, System.Globalization.CultureInfo.InvariantCulture), settings.GetValue<int>("UiDarkMode").Value);
             AssertEqual(mode, Effective(PolicyFixture(port).Policy, "appearance.theme-mode").Value.Value);
         }
-        foreach (string accent in new[] { "blue", "purple", "green", "orange" })
+        foreach (string accent in new[] { "teal", "blue", "purple", "green", "orange" })
         {
             AssertTrue(policy.Set(new("appearance.accent", SettingsLayer.Global, new(SettingsOverrideMode.Custom, accent))).IsSuccess);
             AssertEqual(accent, settings.GetValue<string>("UiAccentColor").Value);
@@ -39,10 +39,10 @@ internal static partial class Program
         AssertEqual("orange", Effective(PolicyFixture(port).Policy, "appearance.accent").Value.Value);
         port.Fail = false;
         AssertTrue(policy.Set(new("appearance.accent", SettingsLayer.Global, new(SettingsOverrideMode.Inherit))).IsSuccess);
-        AssertEqual("blue", Effective(policy, "appearance.accent").Value.Value);
+        AssertEqual("teal", Effective(policy, "appearance.accent").Value.Value);
         foreach (string key in new[] { "appearance.theme-mode", "appearance.theme-pack-id", "appearance.launcher-icon-mode" })
             AssertEqual(SettingsCapabilityAvailability.Available, SettingsCatalog.Entries.Single(item => item.SettingKey == key).Availability);
         AssertFalse(SettingsCatalog.Entries.Any(item => item.SettingKey == "appearance.accent"));
-        AssertEqual("blue|purple|green|orange", SettingsPolicySchema.ByKey["appearance.accent"].Choices);
+        AssertEqual("teal|blue|purple|green|orange", SettingsPolicySchema.ByKey["appearance.accent"].Choices);
     }
 }

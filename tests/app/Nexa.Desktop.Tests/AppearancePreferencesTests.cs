@@ -294,7 +294,7 @@ internal static partial class Program
         using var theme = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Themes", "BuiltIn", "theme.json")));
         var accent = theme.RootElement.GetProperty("options").EnumerateArray().Single(option => option.GetProperty("id").GetString() == "appearance.accent");
         AssertEqual("Select", accent.GetProperty("kind").GetString());
-        AssertEqual("blue|purple|green|orange", string.Join("|", accent.GetProperty("choices").EnumerateArray().Select(choice => choice.GetProperty("value").GetString())));
+        AssertEqual("teal|blue|purple|green|orange", string.Join("|", accent.GetProperty("choices").EnumerateArray().Select(choice => choice.GetProperty("value").GetString())));
         AssertFalse(Nexa.Services.Settings.SettingsCatalog.Read(new(true)).Entries.Any(entry => entry.Page == "appearance" && entry.SettingKey == "appearance.accent"));
         AssertTrue(fixture.Foundation.Host.SettingsPolicy.Set(new("appearance.accent", Nexa.Services.Settings.SettingsLayer.Global,
             new(Nexa.Services.Settings.SettingsOverrideMode.Custom, "purple"))).IsSuccess);
