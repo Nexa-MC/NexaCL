@@ -4,21 +4,33 @@ using System.Threading.Channels;
 
 namespace Nexa.Services.Logging;
 
-/// <summary>Persistent structured history. Logging never waits for disk IO or a consumer.</summary>
+/// <summary>
+/// Persistent structured history. Logging never waits for disk IO or a consumer. Entries are
+/// appended as JSON lines to one segment file that rotates into a single predecessor, so the
+/// history never spreads into thousands of loose files. Per-entry files written by earlier
+/// versions are folded into the segment and removed when the sink opens.
+/// </summary>
 public sealed class DurableDiagnosticHistorySink : ILogSink, IAsyncDisposable
 {
     public const int MaximumEntries = 1024;
+    internal const string CurrentSegment = "history.jsonl", PreviousSegment = "history.1.jsonl";
+    private const int MaximumLineBytes = 4096;
     private readonly string _directory;
     private readonly Channel<LogEntry> _queue = Channel.CreateBounded<LogEntry>(new BoundedChannelOptions(128)
     { SingleReader = true, FullMode = BoundedChannelFullMode.DropOldest });
+    private readonly SemaphoreSlim _segments = new(1, 1);
     private readonly Task _writer;
+    private int _currentLines = -1;
     private long _writeFailures;
     public long WriteFailures => Interlocked.Read(ref _writeFailures);
 
     public DurableDiagnosticHistorySink(string directory)
     {
         if (!Path.IsPathFullyQualified(directory)) throw new ArgumentException("请选择绝对诊断目录。", nameof(directory));
-        _directory = Path.GetFullPath(directory); _writer = Task.Run(WriteLoopAsync);
+        _directory = Path.GetFullPath(directory);
+        try { FoldLegacyEntries(); }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException) { Interlocked.Increment(ref _writeFailures); }
+        _writer = Task.Run(WriteLoopAsync);
     }
 
     public void Write(LogEntry entry, string formattedLine)
@@ -33,21 +45,27 @@ public sealed class DurableDiagnosticHistorySink : ILogSink, IAsyncDisposable
     {
         CheckLinks(_directory); if (!Directory.Exists(_directory)) return [];
         List<DurableDiagnosticEntry> entries = [];
-        int visited = 0;
-        foreach (string path in EnumerateOwnedPaths(_directory).OrderDescending(StringComparer.Ordinal))
+        await _segments.WaitAsync(token).ConfigureAwait(false);
+        try
         {
-            token.ThrowIfCancellationRequested(); if (++visited > MaximumEntries + 128) throw new IOException("诊断历史条目超过预算。");
-            CheckLinks(path); await using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, 4096, true);
-            if (file.Length > 4096) throw new IOException("诊断历史记录超过预算。");
-            byte[] bytes = new byte[(int)file.Length]; await file.ReadExactlyAsync(bytes, token).ConfigureAwait(false);
-            using var doc = JsonDocument.Parse(bytes); var root = doc.RootElement;
-            int schema = root.GetProperty("schema").GetInt32();
-            if (schema is not (1 or 2)) throw new IOException("诊断历史版本不支持。");
-            string module = root.GetProperty("module").GetString()!, operation = root.GetProperty("operation").GetString()!, stage = root.GetProperty("stage").GetString()!;
-            if (!Valid(module) || !Valid(operation) || !Valid(stage) || !Enum.TryParse<DiagnosticOperationOutcome>(root.GetProperty("outcome").GetString(), out var outcome) || !Enum.IsDefined(outcome)) throw new IOException("诊断历史内容无效。");
-            entries.Add(new(DateTimeOffset.ParseExact(root.GetProperty("timestamp").GetString()!, "O", CultureInfo.InvariantCulture), module, operation, stage, outcome)
-            { Instance = schema == 2 ? ReadInstance(root) : null });
+            foreach (string name in new[] { PreviousSegment, CurrentSegment })
+            {
+                string path = Path.Combine(_directory, name);
+                if (!File.Exists(path)) continue;
+                CheckLinks(path);
+                if (new FileInfo(path).Length > (long)MaximumEntries * MaximumLineBytes) throw new IOException("诊断历史记录超过预算。");
+                string[] lines = await File.ReadAllLinesAsync(path, token).ConfigureAwait(false);
+                for (int i = 0; i < lines.Length; i++)
+                {
+                    token.ThrowIfCancellationRequested();
+                    if (lines[i].Length == 0) continue;
+                    try { entries.Add(Parse(lines[i])); }
+                    // A process ending mid-write leaves at most one torn final line.
+                    catch (Exception error) when (i == lines.Length - 1 && error is JsonException or KeyNotFoundException or InvalidOperationException or FormatException) { }
+                }
+            }
         }
+        finally { _segments.Release(); }
         return Array.AsReadOnly(entries.OrderByDescending(x => x.Timestamp).Take(MaximumEntries).ToArray());
     }
 
@@ -65,32 +83,84 @@ public sealed class DurableDiagnosticHistorySink : ILogSink, IAsyncDisposable
     {
         await foreach (var entry in _queue.Reader.ReadAllAsync().ConfigureAwait(false))
         {
-            string? temporary = null;
-            try
-            {
-                CheckLinks(_directory); Directory.CreateDirectory(_directory); CheckLinks(_directory);
-                string basename = entry.Timestamp.UtcTicks.ToString("D19", CultureInfo.InvariantCulture) + "-" + Guid.NewGuid().ToString("N");
-                temporary = Path.Combine(_directory, basename + ".part"); string target = Path.Combine(_directory, basename + ".json");
-                using var buffer = new MemoryStream();
-                using (var json = new Utf8JsonWriter(buffer))
-                {
-                    json.WriteStartObject(); json.WriteNumber("schema", 2); json.WriteString("timestamp", entry.Timestamp.ToString("O", CultureInfo.InvariantCulture));
-                    json.WriteString("module", entry.Module); json.WriteString("operation", entry.Operation!.Name); json.WriteString("stage", entry.Operation.Stage);
-                    json.WriteString("outcome", entry.Operation.Outcome.ToString());
-                    if (entry.Operation.Instance is { } instance) WriteInstance(json, instance);
-                    json.WriteEndObject();
-                }
-                await using (var file = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None, 4096, true))
-                { await file.WriteAsync(buffer.ToArray()).ConfigureAwait(false); await file.FlushAsync().ConfigureAwait(false); file.Flush(true); }
-                CheckLinks(target); File.Move(temporary, target); temporary = null;
-                var paths = EnumerateOwnedPaths(_directory);
-                foreach (string path in paths.OrderDescending(StringComparer.Ordinal).Skip(MaximumEntries))
-                { CheckLinks(path); File.Delete(path); }
-            }
+            await _segments.WaitAsync().ConfigureAwait(false);
+            try { AppendLines([Serialize(entry)]); }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException)
             { Interlocked.Increment(ref _writeFailures); }
-            finally { if (temporary is not null) try { File.Delete(temporary); } catch (IOException) { } }
+            finally { _segments.Release(); }
         }
+    }
+
+    private void AppendLines(IReadOnlyList<string> lines)
+    {
+        CheckLinks(_directory); Directory.CreateDirectory(_directory); CheckLinks(_directory);
+        string current = Path.Combine(_directory, CurrentSegment);
+        if (_currentLines < 0) _currentLines = File.Exists(current) ? File.ReadLines(current).Count(line => line.Length > 0) : 0;
+        foreach (string line in lines)
+        {
+            if (_currentLines >= MaximumEntries)
+            {
+                // The predecessor keeps the older half of the budget readable after rotation.
+                string previous = Path.Combine(_directory, PreviousSegment);
+                CheckLinks(current); CheckLinks(previous);
+                File.Move(current, previous, overwrite: true);
+                _currentLines = 0;
+            }
+            CheckLinks(current);
+            using (var file = new FileStream(current, FileMode.Append, FileAccess.Write, FileShare.Read | FileShare.Delete, 4096))
+            {
+                byte[] bytes = System.Text.Encoding.UTF8.GetBytes(line + "\n");
+                file.Write(bytes);
+            }
+            _currentLines++;
+        }
+    }
+
+    /// <summary>Earlier versions wrote one file per entry; fold them into the segment, oldest first.</summary>
+    private void FoldLegacyEntries()
+    {
+        CheckLinks(_directory); if (!Directory.Exists(_directory)) return;
+        string[] legacy = Directory.EnumerateFiles(_directory, "*.json").Where(IsOwnedPath).Order(StringComparer.Ordinal).ToArray();
+        string[] stale = Directory.EnumerateFiles(_directory, "*.part").Where(path => IsOwnedPath(Path.ChangeExtension(path, ".json"))).ToArray();
+        foreach (string path in stale) File.Delete(path);
+        if (legacy.Length == 0) return;
+        List<string> lines = [];
+        foreach (string path in legacy.Skip(Math.Max(0, legacy.Length - MaximumEntries)))
+        {
+            CheckLinks(path);
+            if (new FileInfo(path).Length > MaximumLineBytes) continue;
+            string text = File.ReadAllText(path).ReplaceLineEndings("").Trim();
+            try { _ = Parse(text); lines.Add(text); }
+            catch (Exception error) when (error is JsonException or KeyNotFoundException or InvalidOperationException or FormatException or IOException) { }
+        }
+        AppendLines(lines);
+        foreach (string path in legacy) File.Delete(path);
+    }
+
+    private static string Serialize(LogEntry entry)
+    {
+        using var buffer = new MemoryStream();
+        using (var json = new Utf8JsonWriter(buffer))
+        {
+            json.WriteStartObject(); json.WriteNumber("schema", 2); json.WriteString("timestamp", entry.Timestamp.ToString("O", CultureInfo.InvariantCulture));
+            json.WriteString("module", entry.Module); json.WriteString("operation", entry.Operation!.Name); json.WriteString("stage", entry.Operation.Stage);
+            json.WriteString("outcome", entry.Operation.Outcome.ToString());
+            if (entry.Operation.Instance is { } instance) WriteInstance(json, instance);
+            json.WriteEndObject();
+        }
+        return System.Text.Encoding.UTF8.GetString(buffer.ToArray());
+    }
+
+    private static DurableDiagnosticEntry Parse(string line)
+    {
+        if (System.Text.Encoding.UTF8.GetByteCount(line) > MaximumLineBytes) throw new IOException("诊断历史记录超过预算。");
+        using var doc = JsonDocument.Parse(line); var root = doc.RootElement;
+        int schema = root.GetProperty("schema").GetInt32();
+        if (schema is not (1 or 2)) throw new IOException("诊断历史版本不支持。");
+        string module = root.GetProperty("module").GetString()!, operation = root.GetProperty("operation").GetString()!, stage = root.GetProperty("stage").GetString()!;
+        if (!Valid(module) || !Valid(operation) || !Valid(stage) || !Enum.TryParse<DiagnosticOperationOutcome>(root.GetProperty("outcome").GetString(), out var outcome) || !Enum.IsDefined(outcome)) throw new IOException("诊断历史内容无效。");
+        return new(DateTimeOffset.ParseExact(root.GetProperty("timestamp").GetString()!, "O", CultureInfo.InvariantCulture), module, operation, stage, outcome)
+        { Instance = schema == 2 ? ReadInstance(root) : null };
     }
 
     private static void WriteInstance(Utf8JsonWriter json, DiagnosticInstanceContext instance)
@@ -117,13 +187,6 @@ public sealed class DurableDiagnosticHistorySink : ILogSink, IAsyncDisposable
         };
         if (!DiagnosticInstanceIdentity.Valid(instance)) throw new IOException("实例诊断事实无效。");
         return instance;
-    }
-
-    private static string[] EnumerateOwnedPaths(string directory)
-    {
-        var paths = Directory.EnumerateFiles(directory, "*.json").Take(MaximumEntries + 129).ToArray();
-        if (paths.Length > MaximumEntries + 128) throw new IOException("诊断目录条目超过预算。");
-        return paths.Where(IsOwnedPath).ToArray();
     }
 
     private static bool IsOwnedPath(string path)

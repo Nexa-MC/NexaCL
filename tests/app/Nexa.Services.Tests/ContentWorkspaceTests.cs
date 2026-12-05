@@ -144,6 +144,17 @@ internal static partial class Program
             await retention.DisposeAsync(); AssertEqual(0L, retention.WriteFailures);
             AssertEqual(DurableDiagnosticHistorySink.MaximumEntries, (await retention.ReadAsync()).Count);
             AssertEqual("unrelated private file", await File.ReadAllTextAsync(foreign));
+            // Thousands of events stay in two rotating segments instead of one file per event.
+            var busy = new DurableDiagnosticHistorySink(historyDirectory);
+            for (int i = 0; i < 3 * DurableDiagnosticHistorySink.MaximumEntries; i++)
+            {
+                busy.Write(new(4 + i, DateTimeOffset.UtcNow, LogLevel.Info, "Http", "", null)
+                { Operation = new("SendRequest", "begin", DiagnosticOperationOutcome.Started) }, "");
+                if (i % 64 == 0) await Task.Yield();
+            }
+            await busy.DisposeAsync(); AssertEqual(0L, busy.WriteFailures);
+            AssertEqual(3, Directory.GetFiles(historyDirectory).Length);
+            AssertEqual(DurableDiagnosticHistorySink.MaximumEntries, (await busy.ReadAsync()).Count);
             var preview = DiagnosticRawWorkspace.Preview("password=secret Authorization: Bearer token-value\n/home/user/private.txt\n0123456789abcdef0123456789abcdef");
             AssertFalse(preview.RedactedText.Contains("secret")); AssertFalse(preview.RedactedText.Contains("token-value")); AssertFalse(preview.RedactedText.Contains("user")); AssertFalse(preview.RedactedText.Contains("012345"));
             string output = Path.Combine(directory, "raw.txt"); await WorkspaceFailureAsync(() => DiagnosticRawWorkspace.ExportAsync(output, preview, "stale")); AssertFalse(File.Exists(output));
@@ -197,8 +208,8 @@ internal static partial class Program
         sink.Write(new(99, DateTimeOffset.UtcNow, LogLevel.Info, "Process", "", null)
         { Operation = new("GameExit", "normal-exit", DiagnosticOperationOutcome.Completed) { Instance = context with { SessionId = Guid.Empty } } }, "");
         await sink.DisposeAsync(); AssertEqual(0L, sink.WriteFailures);
-        string owned = Directory.GetFiles(historyDirectory).First(path => JsonNode.Parse(File.ReadAllText(path))!["instance"] is not null);
-        var legacy = JsonNode.Parse(await File.ReadAllTextAsync(owned))!.AsObject(); legacy["schema"] = 1;
+        string owned = File.ReadLines(Path.Combine(historyDirectory, "history.jsonl")).First(line => JsonNode.Parse(line)!["instance"] is not null);
+        var legacy = JsonNode.Parse(owned)!.AsObject(); legacy["schema"] = 1;
         await File.WriteAllTextAsync(Path.Combine(historyDirectory, DateTimeOffset.UtcNow.UtcTicks.ToString("D19", CultureInfo.InvariantCulture) + "-" + Guid.NewGuid().ToString("N") + ".json"), legacy.ToJsonString());
         foreach (string path in Directory.GetFiles(historyDirectory))
         {
