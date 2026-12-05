@@ -177,6 +177,21 @@ internal static partial class Program
         AssertEqual(4, f.Reads.Count);
     }
 
+    private static void ResourceInitialFailureOffersOneRetry()
+    {
+        using var f = new ContinuousResourceHarness();
+        f.Reads[0].Reply.SetResult(XsrResult.Failure<ResourceSearchResult>(new(XsrErrorKind.Rejected,
+            XsrSemanticId.Parse("fixture.resource.offline"), "Provider unavailable")));
+        f.Pump(() => f.Scene.Nodes.Any(node => node.Text == "重试"));
+        // The result area explains the failure; the footer does not repeat it with a second retry.
+        AssertEqual("", FindByKey(f.Fixture.Shell, f.Scene, "ResourceStatus").Text ?? "");
+        AssertFalse(f.NextEnabled);
+        var retry = f.Scene.Nodes.Single(node => node.Text == "重试" && node.IsClickable);
+        AssertTrue(f.Fixture.Shell.Renderer.Activate(retry.Entity));
+        f.Pump(() => f.Reads.Count == 2);
+        AssertEqual(f.Reads[0].Query, f.Reads[1].Query);
+    }
+
     private static void ResourceContinuousListRetiresSearchAndSourceGenerations()
     {
         using var f = new ContinuousResourceHarness();
