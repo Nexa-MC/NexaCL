@@ -14,4 +14,4 @@
 .settings-workspace-ai-hint { Height: 42; FontSize: 11; Foreground: #5e6e82; WrapText: true; }
 .settings-workspace-field { Orientation: Horizontal; Spacing: 12; }
 .settings-workspace-field-label { Width: 100; Height: 36; FontSize: 13; Foreground: #5e6e82; }
-.settings-workspace-input { Weight: 1; Height: 36; Padding: 12,0,12,0; Background: #f1f5fa; Foreground: #2b3340; CornerRadius: 9; FontSize: 13; Surface: Solid; }
+.settings-workspace-input { Weight: 1; Height: 36; Padding: 12,0,12,0; Background: #f1f5fa; Foreground: #2b3340; CornerRadius: 8; FontSize: 13; Surface: Solid; }

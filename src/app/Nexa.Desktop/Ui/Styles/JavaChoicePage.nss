@@ -8,5 +8,5 @@
 .layout-JavaChoicePage-JavaChoice21 { Height: 48; }
 .layout-JavaChoicePage-JavaChoice25 { Height: 48; }
 
-.java-choice-text { Foreground: #343d4a; FontSize: 15; Hover: #cfe1fe; CornerRadius: 12; }
+.java-choice-text { Foreground: #343d4a; FontSize: 15; Hover: #cfe1fe; CornerRadius: 8; }
 .java-choice-button { Background: #e0eafd; }

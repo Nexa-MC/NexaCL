@@ -284,9 +284,19 @@ public sealed class XsrUiRemoteRenderer(IXsrUiWireTransport transport, Action<IX
         reader.End();
         return result;
     }
-    public global::System.Boolean PointerReleased(global::Nexa.Xsr.Renderer.XsrUiPoint point)
+    public global::System.Boolean PointerPressed(global::Nexa.Xsr.Renderer.XsrUiPoint point, global::System.Boolean dragGestures)
     {
         using var writer = XsrUiInputChannel.Request(32);
+        writer.XsrUiPoint(point);
+        writer.Boolean(dragGestures);
+        using var reader = XsrUiInputChannel.Response(transport.Exchange(writer.Finish()));
+        var result = reader.Boolean();
+        reader.End();
+        return result;
+    }
+    public global::System.Boolean PointerReleased(global::Nexa.Xsr.Renderer.XsrUiPoint point)
+    {
+        using var writer = XsrUiInputChannel.Request(33);
         writer.XsrUiPoint(point);
         using var reader = XsrUiInputChannel.Response(transport.Exchange(writer.Finish()));
         var result = reader.Boolean();
@@ -295,7 +305,7 @@ public sealed class XsrUiRemoteRenderer(IXsrUiWireTransport transport, Action<IX
     }
     public global::System.Boolean PointerReleased(global::Nexa.Xsr.Renderer.XsrUiPoint point, global::Nexa.Xsr.Renderer.XsrUiClickModifiers modifiers)
     {
-        using var writer = XsrUiInputChannel.Request(33);
+        using var writer = XsrUiInputChannel.Request(34);
         writer.XsrUiPoint(point);
         writer.XsrUiClickModifiers(modifiers);
         using var reader = XsrUiInputChannel.Response(transport.Exchange(writer.Finish()));
@@ -305,7 +315,7 @@ public sealed class XsrUiRemoteRenderer(IXsrUiWireTransport transport, Action<IX
     }
     public global::System.Boolean PointerScroll(global::Nexa.Xsr.Renderer.XsrUiPoint point, global::System.Double deltaY, global::System.Double deltaX)
     {
-        using var writer = XsrUiInputChannel.Request(34);
+        using var writer = XsrUiInputChannel.Request(35);
         writer.XsrUiPoint(point);
         writer.Double(deltaY);
         writer.Double(deltaX);
@@ -316,7 +326,7 @@ public sealed class XsrUiRemoteRenderer(IXsrUiWireTransport transport, Action<IX
     }
     public global::System.Boolean RequestRangeValue(global::Nexa.Xsr.Renderer.XsrUiEntityId entity, global::System.Double value)
     {
-        using var writer = XsrUiInputChannel.Request(35);
+        using var writer = XsrUiInputChannel.Request(36);
         writer.XsrUiEntityId(entity);
         writer.Double(value);
         using var reader = XsrUiInputChannel.Response(transport.Exchange(writer.Finish()));
@@ -326,7 +336,7 @@ public sealed class XsrUiRemoteRenderer(IXsrUiWireTransport transport, Action<IX
     }
     public void SetCapsulePresentationProgress(global::Nexa.Xsr.Renderer.XsrUiEntityId entity, global::System.Double progress)
     {
-        using var writer = XsrUiInputChannel.Request(36);
+        using var writer = XsrUiInputChannel.Request(37);
         writer.XsrUiEntityId(entity);
         writer.Double(progress);
         using var reader = XsrUiInputChannel.Response(transport.Exchange(writer.Finish()));
@@ -334,7 +344,7 @@ public sealed class XsrUiRemoteRenderer(IXsrUiWireTransport transport, Action<IX
     }
     public void SetPagerPresentationPosition(global::Nexa.Xsr.Renderer.XsrUiEntityId entity, global::System.Double position)
     {
-        using var writer = XsrUiInputChannel.Request(37);
+        using var writer = XsrUiInputChannel.Request(38);
         writer.XsrUiEntityId(entity);
         writer.Double(position);
         using var reader = XsrUiInputChannel.Response(transport.Exchange(writer.Finish()));
@@ -342,7 +352,7 @@ public sealed class XsrUiRemoteRenderer(IXsrUiWireTransport transport, Action<IX
     }
     public void SetProgressPresentation(global::Nexa.Xsr.Renderer.XsrUiEntityId entity, global::System.Double value)
     {
-        using var writer = XsrUiInputChannel.Request(38);
+        using var writer = XsrUiInputChannel.Request(39);
         writer.XsrUiEntityId(entity);
         writer.Double(value);
         using var reader = XsrUiInputChannel.Response(transport.Exchange(writer.Finish()));
@@ -350,7 +360,7 @@ public sealed class XsrUiRemoteRenderer(IXsrUiWireTransport transport, Action<IX
     }
     public void SetScrollPresentationOffset(global::Nexa.Xsr.Renderer.XsrUiEntityId entity, global::System.Double offset)
     {
-        using var writer = XsrUiInputChannel.Request(39);
+        using var writer = XsrUiInputChannel.Request(40);
         writer.XsrUiEntityId(entity);
         writer.Double(offset);
         using var reader = XsrUiInputChannel.Response(transport.Exchange(writer.Finish()));
@@ -358,7 +368,7 @@ public sealed class XsrUiRemoteRenderer(IXsrUiWireTransport transport, Action<IX
     }
     public void SetSegmentRevealProgress(global::Nexa.Xsr.Renderer.XsrUiEntityId entity, global::System.Double progress)
     {
-        using var writer = XsrUiInputChannel.Request(40);
+        using var writer = XsrUiInputChannel.Request(41);
         writer.XsrUiEntityId(entity);
         writer.Double(progress);
         using var reader = XsrUiInputChannel.Response(transport.Exchange(writer.Finish()));
@@ -366,7 +376,7 @@ public sealed class XsrUiRemoteRenderer(IXsrUiWireTransport transport, Action<IX
     }
     public void SetSegmentScrollPresentationOffset(global::Nexa.Xsr.Renderer.XsrUiEntityId entity, global::System.Double offset, global::System.Int64 revision)
     {
-        using var writer = XsrUiInputChannel.Request(41);
+        using var writer = XsrUiInputChannel.Request(42);
         writer.XsrUiEntityId(entity);
         writer.Double(offset);
         writer.Int64(revision);
@@ -374,16 +384,6 @@ public sealed class XsrUiRemoteRenderer(IXsrUiWireTransport transport, Action<IX
         reader.End();
     }
     public global::System.Boolean SetTextInputValue(global::Nexa.Xsr.Renderer.XsrUiEntityId entity, global::System.String value)
-    {
-        using var writer = XsrUiInputChannel.Request(42);
-        writer.XsrUiEntityId(entity);
-        writer.String(value);
-        using var reader = XsrUiInputChannel.Response(transport.Exchange(writer.Finish()));
-        var result = reader.Boolean();
-        reader.End();
-        return result;
-    }
-    public global::System.Boolean SetTextPreedit(global::Nexa.Xsr.Renderer.XsrUiEntityId entity, global::System.String? value)
     {
         using var writer = XsrUiInputChannel.Request(43);
         writer.XsrUiEntityId(entity);
@@ -393,9 +393,19 @@ public sealed class XsrUiRemoteRenderer(IXsrUiWireTransport transport, Action<IX
         reader.End();
         return result;
     }
-    public global::System.Boolean SetTextSelection(global::Nexa.Xsr.Renderer.XsrUiEntityId entity, global::System.Int32 start, global::System.Int32 selectionEnd)
+    public global::System.Boolean SetTextPreedit(global::Nexa.Xsr.Renderer.XsrUiEntityId entity, global::System.String? value)
     {
         using var writer = XsrUiInputChannel.Request(44);
+        writer.XsrUiEntityId(entity);
+        writer.String(value);
+        using var reader = XsrUiInputChannel.Response(transport.Exchange(writer.Finish()));
+        var result = reader.Boolean();
+        reader.End();
+        return result;
+    }
+    public global::System.Boolean SetTextSelection(global::Nexa.Xsr.Renderer.XsrUiEntityId entity, global::System.Int32 start, global::System.Int32 selectionEnd)
+    {
+        using var writer = XsrUiInputChannel.Request(45);
         writer.XsrUiEntityId(entity);
         writer.Int32(start);
         writer.Int32(selectionEnd);
@@ -406,7 +416,7 @@ public sealed class XsrUiRemoteRenderer(IXsrUiWireTransport transport, Action<IX
     }
     public void SetTransitionOffset(global::Nexa.Xsr.Renderer.XsrUiEntityId entity, global::System.Double offset)
     {
-        using var writer = XsrUiInputChannel.Request(45);
+        using var writer = XsrUiInputChannel.Request(46);
         writer.XsrUiEntityId(entity);
         writer.Double(offset);
         using var reader = XsrUiInputChannel.Response(transport.Exchange(writer.Finish()));
@@ -414,7 +424,7 @@ public sealed class XsrUiRemoteRenderer(IXsrUiWireTransport transport, Action<IX
     }
     public void SetTransitionOffsetY(global::Nexa.Xsr.Renderer.XsrUiEntityId entity, global::System.Double offset)
     {
-        using var writer = XsrUiInputChannel.Request(46);
+        using var writer = XsrUiInputChannel.Request(47);
         writer.XsrUiEntityId(entity);
         writer.Double(offset);
         using var reader = XsrUiInputChannel.Response(transport.Exchange(writer.Finish()));
@@ -652,11 +662,19 @@ public sealed class XsrUiRendererEndpoint(IXsrUiBackendRenderer renderer) : IXsr
             case 32:
             {
                 var p0 = reader.XsrUiPoint();
+                var p1 = reader.Boolean();
+                reader.End();
+                writer.Boolean(renderer.PointerPressed(p0, p1));
+                break;
+            }
+            case 33:
+            {
+                var p0 = reader.XsrUiPoint();
                 reader.End();
                 writer.Boolean(renderer.PointerReleased(p0));
                 break;
             }
-            case 33:
+            case 34:
             {
                 var p0 = reader.XsrUiPoint();
                 var p1 = reader.XsrUiClickModifiers();
@@ -664,7 +682,7 @@ public sealed class XsrUiRendererEndpoint(IXsrUiBackendRenderer renderer) : IXsr
                 writer.Boolean(renderer.PointerReleased(p0, p1));
                 break;
             }
-            case 34:
+            case 35:
             {
                 var p0 = reader.XsrUiPoint();
                 var p1 = reader.Double();
@@ -673,7 +691,7 @@ public sealed class XsrUiRendererEndpoint(IXsrUiBackendRenderer renderer) : IXsr
                 writer.Boolean(renderer.PointerScroll(p0, p1, p2));
                 break;
             }
-            case 35:
+            case 36:
             {
                 var p0 = reader.XsrUiEntityId();
                 var p1 = reader.Double();
@@ -681,7 +699,7 @@ public sealed class XsrUiRendererEndpoint(IXsrUiBackendRenderer renderer) : IXsr
                 writer.Boolean(renderer.RequestRangeValue(p0, p1));
                 break;
             }
-            case 36:
+            case 37:
             {
                 var p0 = reader.XsrUiEntityId();
                 var p1 = reader.Double();
@@ -689,7 +707,7 @@ public sealed class XsrUiRendererEndpoint(IXsrUiBackendRenderer renderer) : IXsr
                 renderer.SetCapsulePresentationProgress(p0, p1);
                 break;
             }
-            case 37:
+            case 38:
             {
                 var p0 = reader.XsrUiEntityId();
                 var p1 = reader.Double();
@@ -697,7 +715,7 @@ public sealed class XsrUiRendererEndpoint(IXsrUiBackendRenderer renderer) : IXsr
                 renderer.SetPagerPresentationPosition(p0, p1);
                 break;
             }
-            case 38:
+            case 39:
             {
                 var p0 = reader.XsrUiEntityId();
                 var p1 = reader.Double();
@@ -705,7 +723,7 @@ public sealed class XsrUiRendererEndpoint(IXsrUiBackendRenderer renderer) : IXsr
                 renderer.SetProgressPresentation(p0, p1);
                 break;
             }
-            case 39:
+            case 40:
             {
                 var p0 = reader.XsrUiEntityId();
                 var p1 = reader.Double();
@@ -713,7 +731,7 @@ public sealed class XsrUiRendererEndpoint(IXsrUiBackendRenderer renderer) : IXsr
                 renderer.SetScrollPresentationOffset(p0, p1);
                 break;
             }
-            case 40:
+            case 41:
             {
                 var p0 = reader.XsrUiEntityId();
                 var p1 = reader.Double();
@@ -721,7 +739,7 @@ public sealed class XsrUiRendererEndpoint(IXsrUiBackendRenderer renderer) : IXsr
                 renderer.SetSegmentRevealProgress(p0, p1);
                 break;
             }
-            case 41:
+            case 42:
             {
                 var p0 = reader.XsrUiEntityId();
                 var p1 = reader.Double();
@@ -730,7 +748,7 @@ public sealed class XsrUiRendererEndpoint(IXsrUiBackendRenderer renderer) : IXsr
                 renderer.SetSegmentScrollPresentationOffset(p0, p1, p2);
                 break;
             }
-            case 42:
+            case 43:
             {
                 var p0 = reader.XsrUiEntityId();
                 var p1 = reader.String() ?? throw new InvalidDataException("Missing UI input value.");
@@ -738,7 +756,7 @@ public sealed class XsrUiRendererEndpoint(IXsrUiBackendRenderer renderer) : IXsr
                 writer.Boolean(renderer.SetTextInputValue(p0, p1));
                 break;
             }
-            case 43:
+            case 44:
             {
                 var p0 = reader.XsrUiEntityId();
                 var p1 = reader.String();
@@ -746,7 +764,7 @@ public sealed class XsrUiRendererEndpoint(IXsrUiBackendRenderer renderer) : IXsr
                 writer.Boolean(renderer.SetTextPreedit(p0, p1));
                 break;
             }
-            case 44:
+            case 45:
             {
                 var p0 = reader.XsrUiEntityId();
                 var p1 = reader.Int32();
@@ -755,7 +773,7 @@ public sealed class XsrUiRendererEndpoint(IXsrUiBackendRenderer renderer) : IXsr
                 writer.Boolean(renderer.SetTextSelection(p0, p1, p2));
                 break;
             }
-            case 45:
+            case 46:
             {
                 var p0 = reader.XsrUiEntityId();
                 var p1 = reader.Double();
@@ -763,7 +781,7 @@ public sealed class XsrUiRendererEndpoint(IXsrUiBackendRenderer renderer) : IXsr
                 renderer.SetTransitionOffset(p0, p1);
                 break;
             }
-            case 46:
+            case 47:
             {
                 var p0 = reader.XsrUiEntityId();
                 var p1 = reader.Double();
@@ -779,5 +797,5 @@ public sealed class XsrUiRendererEndpoint(IXsrUiBackendRenderer renderer) : IXsr
 
 internal static partial class XsrUiInputChannel
 {
-    internal const string Fingerprint = "EECD7A8DA66B7A0BE1557BEF9B87520412A70E068B853825D8592E2DE0B42479";
+    internal const string Fingerprint = "82B6EF86B8398FF0A2EC5C2448A92DD4018B2060D298937BA9018B6D6B4AF877";
 }

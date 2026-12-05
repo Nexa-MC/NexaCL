@@ -12,10 +12,10 @@
 .settings-custom-fact-label { Width: 210; Height: 28; FontSize: 12; Foreground: #5e6e82; }
 .settings-custom-fact-value { Weight: 1; Height: 28; FontSize: 12; Foreground: #2b3340; TextAlignment: End; }
 .settings-custom-icon { Width: 64; Height: 64; }
-.settings-custom-update { Orientation: Vertical; Spacing: 0; Padding: 0; Background: #ffffff; Foreground: #2b3340; CornerRadius: 16; Surface: Solid; }
+.settings-custom-update { Orientation: Vertical; Spacing: 0; Padding: 0; Background: #ffffff; Foreground: #2b3340; CornerRadius: 12; Surface: Solid; }
 .settings-custom-update-header { Orientation: Horizontal; Spacing: 12; }
 .settings-custom-update-title { Weight: 1; FontSize: 26; FontWeight: 600; Foreground: #2b3340; }
-.settings-custom-update-check { Width: 144; Height: 44; TextAlignment: Center; Background: #f2f5f9; Foreground: #0b5bcb; CornerRadius: 9; Hover: #cfe1fe; Surface: Solid; }
+.settings-custom-update-check { Width: 144; Height: 44; TextAlignment: Center; Background: #f2f5f9; Foreground: #0b5bcb; CornerRadius: 8; Hover: #cfe1fe; Surface: Solid; }
 .settings-custom-update-note { WrapText: true; FontSize: 14; Foreground: #5e6e82; }
 .settings-custom-update-actions { Orientation: Horizontal; Spacing: 8; }
 .settings-custom-update-action { Weight: 1; }

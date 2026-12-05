@@ -17,7 +17,7 @@
 .settings-recovery-change-identity { Weight: 1; Orientation: Vertical; Spacing: 2; }
 .settings-recovery-change-kind { Height: 22; FontSize: 12; Foreground: #717C8C; }
 .settings-recovery-change-path { Height: 42; FontSize: 14; Foreground: #2B3340; WrapText: true; }
-.settings-recovery-button { Height: 34; Background: #F2F5F9; Foreground: #0B5BCB; CornerRadius: 9; FontSize: 12; FontWeight: 500; TextAlignment: Center; Surface: Solid; }
+.settings-recovery-button { Height: 34; Background: #F2F5F9; Foreground: #0B5BCB; CornerRadius: 8; FontSize: 12; FontWeight: 500; TextAlignment: Center; Surface: Solid; }
 .settings-recovery-next { Width: 180; }
 .settings-recovery-restore-all { Width: 140; }
 .settings-recovery-category-restore { Width: 84; }

@@ -34,7 +34,7 @@ public sealed partial class AvaloniaUiSceneSurface
         }
         if (!AvaloniaUiPointerPolicy.IsPrimaryPress(e, this)) return;
         _contextMenu?.Close();
-        bool handled = _shell.Renderer.PointerPressed(point);
+        bool handled = _shell.Renderer.PointerPressed(point, dragGestures: e.Pointer.Type != PointerType.Mouse);
         bool scrollbarGesture = _shell.Renderer.IsScrollbarGestureActive;
         if (scrollbarGesture) { _fileDragPress = null; _textSelecting = default; }
         else TrackFileDrag(e, position);

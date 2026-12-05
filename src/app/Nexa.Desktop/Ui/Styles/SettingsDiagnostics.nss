@@ -3,7 +3,7 @@
 .settings-diagnostics-body { Orientation: Vertical; Padding: 20,14,20,14; Spacing: 8; }
 .settings-diagnostics-toolbar { Orientation: Horizontal; Spacing: 12; }
 .settings-diagnostics-title { Weight: 1; Height: 36; FontSize: 14; FontWeight: 600; Foreground: #2b3340; }
-.settings-diagnostics-refresh { Width: 36; Height: 36; Background: #f2f5f9; Foreground: #0b5bcb; CornerRadius: 10; Surface: Solid; }
+.settings-diagnostics-refresh { Width: 36; Height: 36; Background: #f2f5f9; Foreground: #0b5bcb; CornerRadius: 8; Surface: Solid; }
 .settings-diagnostics-hint { Height: 24; FontSize: 11; Foreground: #5e6e82; }
 .settings-diagnostics-fields { Orientation: Vertical; Spacing: 4; }
 .settings-diagnostics-field { Orientation: Horizontal; Spacing: 12; }

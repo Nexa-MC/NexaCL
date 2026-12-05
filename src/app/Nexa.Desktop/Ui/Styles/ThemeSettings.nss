@@ -2,7 +2,7 @@
 .theme-surface { Orientation: Vertical; Spacing: 12; Padding: 16; }
 .theme-rows { Orientation: Vertical; Spacing: 0; }
 .theme-actions { Orientation: Horizontal; Spacing: 8; MinHeight: 34; VerticalAlignment: Center; }
-.theme-entry { Orientation: Vertical; Background: #f5f6f8; CornerRadius: 9; Surface: Solid; }
+.theme-entry { Orientation: Vertical; Background: #f5f6f8; CornerRadius: 8; Surface: Solid; }
 .theme-entry-body { Orientation: Vertical; Spacing: 8; Padding: 12; }
 .theme-entry-header { Orientation: Horizontal; Spacing: 12; VerticalAlignment: Center; }
 .theme-name { MinHeight: 22; FontSize: 15; FontWeight: 600; Foreground: #2b3340; Weight: 1; }
@@ -27,9 +27,9 @@
 .theme-color-swatch { Width: 34; Height: 34; CornerRadius: 8; Border: #cbd4e0; BorderWidth: 1; Surface: Solid; }
 .theme-selector-surface { Height: 40; }
 .theme-binary-selector { Width: 126; HorizontalAlignment: End; }
-.theme-choices { Orientation: Horizontal; HorizontalAlignment: End; Spacing: 0; Padding: 3; Height: 40; Background: #f1f5fa; Foreground: #2b3340; CornerRadius: 9; Surface: Solid; }
-.theme-selector-thumb { Background: #ffffff; Foreground: #2b3340; CornerRadius: 7; Surface: Solid; }
-.theme-choice { Height: 34; FontSize: 12; FontWeight: 500; Foreground: #0b5bcb; CornerRadius: 7; TextAlignment: Center; Hover: #cfe1fe; Surface: Solid; VerticalAlignment: Center; }
+.theme-choices { Orientation: Horizontal; HorizontalAlignment: End; Spacing: 0; Padding: 3; Height: 40; Background: #f1f5fa; Foreground: #2b3340; CornerRadius: 8; Surface: Solid; }
+.theme-selector-thumb { Background: #ffffff; Foreground: #2b3340; CornerRadius: 6; Surface: Solid; }
+.theme-choice { Height: 34; FontSize: 12; FontWeight: 500; Foreground: #0b5bcb; CornerRadius: 6; TextAlignment: Center; Hover: #cfe1fe; Surface: Solid; VerticalAlignment: Center; }
 .theme-binary-choice { Width: 60; }
 .theme-switch { Width: 56; Height: 34; HorizontalAlignment: End; Foreground: #0b5bcb; Surface: None; }
 .theme-checkbox { Width: 34; Height: 34; HorizontalAlignment: End; Foreground: #0b5bcb; Surface: None; }

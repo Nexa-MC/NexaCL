@@ -19,7 +19,7 @@
 .layout-TaskCard-TaskCardDetails { Width: 92; Height: 28; HorizontalAlignment: Start; }
 .layout-TaskCard-TaskCardSteps { Orientation: Vertical; Spacing: 2; }
 
-.layout-TaskCard-TaskCard { Background: #ffffff; Foreground: #28303c; Border: #e4e9f0; BorderWidth: 1; CornerRadius: 16; Surface: Solid; }
+.layout-TaskCard-TaskCard { Background: #ffffff; Foreground: #28303c; Border: #e4e9f0; BorderWidth: 1; CornerRadius: 12; Surface: Solid; }
 .layout-TaskCard-TaskCardIcon { Foreground: #1370f3; }
 .layout-TaskCard-TaskCardTitle { Foreground: #28303c; FontSize: 17; FontWeight: 600; }
 .layout-TaskCard-TaskCardStage { Foreground: #5e6e82; FontSize: 13; }
@@ -31,7 +31,7 @@
 .layout-TaskCard-TaskCardRetry { Background: #eff4fb; Foreground: #305791; Surface: Solid; CornerRadius: 8; Hover: #1370f316; FontSize: 13; FontWeight: 550; TextAlignment: Center; }
 .layout-TaskCard-TaskCardDetails { Foreground: #5e6e82; CornerRadius: 6; Hover: #1370f316; FontSize: 12; }
 .layout-TaskCard-TaskCardTrack { Background: #00000000; }
-.layout-TaskCard-TaskCardAction { Foreground: #5e6e82; CornerRadius: 15; Hover: #1370f316; }
+.layout-TaskCard-TaskCardAction { Foreground: #5e6e82; CornerRadius: 8; Hover: #1370f316; }
 .task-step { Height: 22; FontSize: 12; }
 .task-running { Foreground: #1370f3; }
 .task-finished { Foreground: #228054; }

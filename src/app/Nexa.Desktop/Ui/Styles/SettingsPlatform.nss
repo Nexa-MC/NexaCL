@@ -3,7 +3,7 @@
 .platform-toolbar { Orientation: Horizontal; Spacing: 12; }
 .platform-status-slot { Weight: 1; }
 .platform-status { Height: 32; FontSize: 12; Foreground: #5e6e82; }
-.platform-refresh { Width: 36; Height: 36; Background: #f2f5f9; Foreground: #0b5bcb; CornerRadius: 10; Surface: Solid; }
+.platform-refresh { Width: 36; Height: 36; Background: #f2f5f9; Foreground: #0b5bcb; CornerRadius: 8; Surface: Solid; }
 .platform-group { Orientation: Vertical; Spacing: 18; }
 .platform-group-title { Height: 24; FontSize: 14; FontWeight: 600; Foreground: #2b3340; }
 .platform-card { Orientation: Vertical; Spacing: 0; Background: #ffffff; Foreground: #2b3340; CornerRadius: 12; Surface: Solid; }

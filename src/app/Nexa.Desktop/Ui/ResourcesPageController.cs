@@ -267,9 +267,16 @@ internal sealed partial class ResourcesPageController : IDisposable
         if (_shell.Stage.Navigation.Current == Page && _reading is not null) { Cancel(); _detailId = null; }
         if (_shell.Stage.Navigation.Current == Page) UpdateContinuousList();
         else DeactivateListMedia();
+        if (_reading is { IsCompleted: false } && _detailDeadline is { } deadline && DateTimeOffset.UtcNow >= deadline)
+        {
+            // A stalled source must never leave the detail page spinning forever.
+            Cancel();
+            ShowFailure(_detailBody, DesktopResourcesText.Raw("copy.2fd0a4f8db55"), () => ReadDetail(_detailId!), _detailActions);
+        }
         if (_reading is { IsCompleted: true } reading)
         {
             _reading = null;
+            _detailDeadline = null;
             if (PendingQuery.Succeeded(reading)) { _detail = reading.Result.Value!; ShowDetail(); RenewCatalogDetailIfStale(); }
             else if (!_catalogDetailRenewed || _detail is null) ShowFailure(_detailBody, DesktopResourcesText.Raw("copy.2fd0a4f8db55"), () => ReadDetail(_detailId!), _detailActions);
         }
@@ -301,9 +308,15 @@ internal sealed partial class ResourcesPageController : IDisposable
         if (_queries.TryResolve(ResourceCatalogContract.Detail, out var route))
         {
             _reading = _queries.QueryAsync<ResourceDetailQuery, ResourceDetail>(route, new(id, _filter.GameVersion, loader) { Sources = _detailProject?.Sources ?? [], MirrorFirst = _filter.MirrorFirst }, cancellationToken: _stop.Token).AsTask();
+            _detailDeadline = DateTimeOffset.UtcNow + DetailBudget;
             Wake(_reading);
+            Wake(Task.Delay(DetailBudget, _stop.Token), _stop.Token);
         }
+        else ShowFailure(_detailBody, DesktopResourcesText.Raw("copy.2fd0a4f8db55"), () => ReadDetail(id), _detailActions);
     }
+
+    private static readonly TimeSpan DetailBudget = TimeSpan.FromSeconds(45);
+    private DateTimeOffset? _detailDeadline;
 
     private void ShowDetail()
     {
@@ -595,7 +608,7 @@ internal sealed partial class ResourcesPageController : IDisposable
         string suffix = divisor == 1_000_000_000 ? DesktopResourcesText.Raw("downloads-b") : divisor == 1_000_000 ? DesktopResourcesText.Raw("downloads-m") : divisor == 1_000 ? DesktopResourcesText.Raw("downloads-k") : "";
         return (value / divisor).ToString(DesktopResourcesText.Raw(divisor == 1 ? "downloads-single-format" : "downloads-scaled-format"), System.Globalization.CultureInfo.InvariantCulture) + suffix;
     }
-    private void Cancel() { ResetCatalogRenewal(); _stop.Cancel(); _stop.Dispose(); _stop = new(); _reading = null; _instanceReading = null; }
+    private void Cancel() { _detailDeadline = null; ResetCatalogRenewal(); _stop.Cancel(); _stop.Dispose(); _stop = new(); _reading = null; _instanceReading = null; }
     private void CancelIcons() { _iconStop.Cancel(); _iconStop.Dispose(); _iconStop = new(); _icons.Clear(); _iconPage = default; }
     private void CancelTranslations() { _translations.Clear(); _translationStop.Cancel(); _translationStop.Dispose(); _translationStop = new(); }
     private readonly record struct ResourcePageIcon(XsrUiEntityId Entity, string Url, XsrUiEntityId Page, CancellationToken Lease = default);

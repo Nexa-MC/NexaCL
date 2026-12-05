@@ -172,7 +172,7 @@ internal static partial class Program
         XsrUiSceneNode start = FindByKey(fixture.Shell, java, "JavaInstallStart");
         AssertEqual("", input.TextInput!.Value.DisplayText);
         AssertTrue(start.Rect.X >= input.Rect.X + input.Rect.Width);
-        AssertEqual(XsrUiCornerRadii.Pill(40), start.VisualStyle.CornerRadius);
+        AssertEqual(XsrUiCornerRadii.Inset, start.VisualStyle.CornerRadius);
         XsrUiSceneNode pager = FindByKey(fixture.Shell, java, "JavaInstallPager");
         AssertEqual(XsrUiOrientation.Horizontal, pager.Pager!.Value.Direction);
         AssertEqual(0, pager.Pager!.Value.PageIndex);

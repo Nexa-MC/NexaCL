@@ -34,6 +34,7 @@ public interface IXsrUiBackendRenderer
     XsrUiPointerCursor PointerCursorAt(XsrUiPoint point);
     bool PointerMoved(XsrUiPoint point);
     bool PointerPressed(XsrUiPoint point);
+    bool PointerPressed(XsrUiPoint point, bool dragGestures);
     bool PointerReleased(XsrUiPoint point);
     bool PointerReleased(XsrUiPoint point, XsrUiClickModifiers modifiers);
     bool PointerScroll(XsrUiPoint point, double deltaY, double deltaX = 0);

@@ -15,6 +15,7 @@ internal static partial class Program
         ("scene wire images reuse retire and resynchronize", Sync(SceneWireImagesReuseRetireAndResynchronize)),
         ("HorizontalContentDragKeepsClicksAndPublishesAxisInertia", Sync(HorizontalContentDragKeepsClicksAndPublishesAxisInertia)),
         ("DirectScrollLocksAxisUntilReleaseAndRetiresLostOverflow", Sync(DirectScrollLocksAxisUntilReleaseAndRetiresLostOverflow)),
+        ("MousePressNeverDragScrollsContent", Sync(MousePressNeverDragScrollsContent)),
         ("NestedDirectScrollingChoosesAncestorOnTheDominantAxis", Sync(NestedDirectScrollingChoosesAncestorOnTheDominantAxis)),
         ("HorizontalContentScrollAndContainingPagerHaveExclusiveOwnership", Sync(HorizontalContentScrollAndContainingPagerHaveExclusiveOwnership)),
         ("TransformedDirectScrollUsesLocalAxisThresholdAndInertia", Sync(TransformedDirectScrollUsesLocalAxisThresholdAndInertia)),

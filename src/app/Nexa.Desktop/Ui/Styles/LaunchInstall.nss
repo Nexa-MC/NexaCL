@@ -1,17 +1,17 @@
 /* Launch/install product surfaces and virtual catalogue metrics. */
-.launch-install-input { Background: #ffffff; Foreground: #343d4a; Border: #e0eafd; BorderWidth: 1; CornerRadius: 12; FontSize: 14; Surface: Solid; }
-.launch-install-start { Background: #1c61d2; Foreground: #ffffff; Hover: #1370f3; CornerRadius: 20; FontSize: 13; FontWeight: 650; TextAlignment: Center; Surface: Solid; }
-.launch-install-tabs { Background: transparent; Foreground: #343d4a; CornerRadius: 10; Surface: Solid; }
+.launch-install-input { Background: #ffffff; Foreground: #343d4a; Border: #e0eafd; BorderWidth: 1; CornerRadius: 8; FontSize: 14; Surface: Solid; }
+.launch-install-start { Background: #1c61d2; Foreground: #ffffff; Hover: #1370f3; CornerRadius: 8; FontSize: 13; FontWeight: 650; TextAlignment: Center; Surface: Solid; }
+.launch-install-tabs { Background: transparent; Foreground: #343d4a; CornerRadius: 8; Surface: Solid; }
 .launch-install-thumb { Background: #ffffff; Foreground: #343d4a; CornerRadius: 8; Surface: Solid; }
 .launch-install-tab { Background: transparent; Foreground: #0b5bcb; Hover: transparent; CornerRadius: 0; FontSize: 13; FontWeight: 500; TextAlignment: Center; Surface: Solid; }
 .launch-install-tab-active { Foreground: #0b5bcb; FontWeight: 650; }
 .launch-install-catalog-page { Background: transparent; Foreground: #343d4a; CornerRadius: 0; Surface: Solid; }
 .launch-install-catalog-title { Foreground: #343d4a; FontSize: 19; FontWeight: 650; }
-.launch-install-versions { Background: #ffffff; Foreground: #343d4a; Border: #e0eafd; BorderWidth: 1; CornerRadius: 16; Surface: Solid; }
-.launch-install-choice { Height: 40; Background: #ffffff; Foreground: #343d4a; Border: #e0eafd; BorderWidth: 1; CornerRadius: 12; Hover: #eef2f7; FontSize: 13; FontWeight: 550; TextAlignment: Center; Surface: Solid; }
+.launch-install-versions { Background: #ffffff; Foreground: #343d4a; Border: #e0eafd; BorderWidth: 1; CornerRadius: 12; Surface: Solid; }
+.launch-install-choice { Height: 40; Background: #ffffff; Foreground: #343d4a; Border: #e0eafd; BorderWidth: 1; CornerRadius: 8; Hover: #eef2f7; FontSize: 13; FontWeight: 550; TextAlignment: Center; Surface: Solid; }
 .launch-install-choice-active { Background: #e5efff; Foreground: #1c61d2; Border: #80acef; Hover: #e5efff; FontWeight: 650; }
-.launch-install-addon { CornerRadius: 18; }
-.launch-install-catalog-row { Height: 48; Margin: 0,0,0,2; Background: transparent; Foreground: #343d4a; CornerRadius: 12; Hover: #eef2f7; FontSize: 14; Surface: Solid; }
+.launch-install-addon { CornerRadius: 8; }
+.launch-install-catalog-row { Height: 48; Margin: 0,0,0,2; Background: transparent; Foreground: #343d4a; CornerRadius: 8; Hover: #eef2f7; FontSize: 14; Surface: Solid; }
 .launch-install-catalog-row-selected { Background: #f4f6fa; }
 .launch-install-catalog-check { Foreground: transparent; FontSize: 14; }
 .launch-install-catalog-check-selected { Foreground: #0b5bcb; }

@@ -86,8 +86,17 @@ public sealed partial class XsrUiRenderer
     /// <summary>
     /// Routes a pointer press. Returns true when a clickable entity absorbed it.
     /// </summary>
-    public bool PointerPressed(XsrUiPoint point)
+    public bool PointerPressed(XsrUiPoint point) => PointerPressed(point, dragGestures: true);
+
+    /// <summary>
+    /// Routes a pointer press. <paramref name="dragGestures"/> is false for a mouse: dragging
+    /// content to scroll (with its inertia) is a touch and pen gesture, while a mouse scrolls
+    /// with its wheel and the scrollbars. Dragging panels around with a mouse reads as moving
+    /// them. Snapping pagers keep their card drag for every pointer.
+    /// </summary>
+    public bool PointerPressed(XsrUiPoint point, bool dragGestures)
     {
+        _pressDragGestures = dragGestures;
         // Page replacement can destroy the focused entity between pointer events.
         // Clear the stale generation before either focusing or blurring a control.
         if (_focused.IsAssigned && !_tree.IsAlive(_focused))

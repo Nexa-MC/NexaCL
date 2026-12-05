@@ -8,6 +8,6 @@
 .settings-launcher-migration-action { Width: 112; }
 .settings-launcher-migration-wide { Width: 144; }
 .settings-launcher-migration-instances { Orientation: Vertical; Spacing: 10; }
-.settings-launcher-migration-instance { Orientation: Vertical; Spacing: 0; Padding: 0; Background: #f4f7fb; Foreground: #2b3340; CornerRadius: 9; Surface: Solid; }
+.settings-launcher-migration-instance { Orientation: Vertical; Spacing: 0; Padding: 0; Background: #f4f7fb; Foreground: #2b3340; CornerRadius: 8; Surface: Solid; }
 .settings-launcher-migration-instance-body { Orientation: Vertical; Spacing: 6; Padding: 12; }
 .settings-launcher-migration-choice { Height: 36; FontSize: 13; Foreground: #2b3340; }

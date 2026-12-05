@@ -56,5 +56,5 @@
 .layout-LaunchPage-WidgetEchoIndicator { Width: 6; Height: 6; }
 .layout-LaunchPage-WidgetEchoDot { Width: 6; Height: 6; HorizontalAlignment: Center; VerticalAlignment: Center; }
 
-#LaunchButtonProgress { Surface: Solid; Background: #0b5bcb; CornerRadius: 20; }
+#LaunchButtonProgress { Surface: Solid; Background: #0b5bcb; CornerRadius: 8; }
 .layout-LaunchPage-LaunchButtonText { Foreground: #ffffff; FontSize: 15; FontWeight: 600; }

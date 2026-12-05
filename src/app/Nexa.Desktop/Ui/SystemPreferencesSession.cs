@@ -97,10 +97,12 @@ internal sealed class SystemPreferencesSession : IAsyncDisposable
         {
             _notified.IntersectWith(notes.Select(note => note.Id));
             foreach (var note in notes)
-                if (_notified.Add(note.Id) && _nativeNotifications)
+                // The in-window notification already reaches a user who is looking at the
+                // launcher; a second system notification for the same message is noise.
+                if (_notified.Add(note.Id) && _nativeNotifications && !_platform.IsWindowActive)
                     _work.Writer.TryWrite(async token =>
                     {
-                        if (!_nativeNotifications) return;
+                        if (!_nativeNotifications || _platform.IsWindowActive) return;
                         bool delivered;
                         if (_notificationActions) delivered = await _platform.NotifyNativeWithActionAsync("NexaCL", note.Message,
                             () => { if (!_disposed && _nativeNotifications && _notificationActions) { _platform.RestoreWindow(); _activateProtocol("nexacl://launch"); } }, token).ConfigureAwait(false);

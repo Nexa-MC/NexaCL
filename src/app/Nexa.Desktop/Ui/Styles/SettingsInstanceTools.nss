@@ -22,8 +22,8 @@
 .instance-tools-counter { Height: 36; FontSize: 12; Foreground: #5e6e82; }
 .instance-tools-line { MinHeight: 24; FontSize: 12; Foreground: #2b3340; WrapText: true; }
 .instance-tools-input-label { Width: 100; Height: 36; FontSize: 13; Foreground: #5e6e82; }
-.instance-tools-editor { Weight: 1; Height: 36; Padding: 12,0,12,0; Background: #f1f5fa; Foreground: #2b3340; CornerRadius: 9; FontSize: 13; }
-.instance-tools-line-number { Width: 100; Height: 36; Padding: 12,0,12,0; Background: #f1f5fa; Foreground: #2b3340; CornerRadius: 9; FontSize: 13; }
+.instance-tools-editor { Weight: 1; Height: 36; Padding: 12,0,12,0; Background: #f1f5fa; Foreground: #2b3340; CornerRadius: 8; FontSize: 13; }
+.instance-tools-line-number { Width: 100; Height: 36; Padding: 12,0,12,0; Background: #f1f5fa; Foreground: #2b3340; CornerRadius: 8; FontSize: 13; }
 .instance-tools-timeline-row { Orientation: Vertical; Spacing: 3; }
 .instance-tools-timeline-caption { Height: 28; FontSize: 12; Foreground: #2b3340; }
 .instance-tools-timeline-delta { Height: 24; FontSize: 11; Foreground: #5e6e82; }

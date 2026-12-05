@@ -10,7 +10,7 @@
         <Button Key="SettingsInstallAllUpdates" Content="下载并安装全部" Command="ui.settings.update.all" Enabled="{data canInstallAll}" Width="160" Height="40" Class="settings-catalog-action" />
         <Button Key="SettingsRestartAllUpdates" Content="重新启动以完成更新" Command="ui.settings.update.restartAll" Enabled="{data canRestartAll}" Width="200" Height="40" Class="settings-catalog-action" />
       </StackPanel>
-      <StackPanel Key="SettingsLauncherUpdateRow" Background="#F4F6FA" Surface="Solid" CornerRadius="12">
+      <StackPanel Key="SettingsLauncherUpdateRow" Background="#F4F6FA" Surface="Solid" CornerRadius="8">
         <StackPanel Margin="16" Spacing="10">
           <StackPanel Orientation="Horizontal" Spacing="16">
             <StackPanel Weight="1" Spacing="6">

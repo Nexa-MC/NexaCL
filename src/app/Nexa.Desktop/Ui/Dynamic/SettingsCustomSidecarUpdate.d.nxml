@@ -1,5 +1,5 @@
 <nxml-dynamic>
-  <StackPanel Background="#F4F6FA" Surface="Solid" CornerRadius="12">
+  <StackPanel Background="#F4F6FA" Surface="Solid" CornerRadius="8">
     <StackPanel Margin="16" Spacing="10">
       <StackPanel Orientation="Horizontal" Spacing="16">
         <StackPanel Weight="1" Spacing="6">

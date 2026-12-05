@@ -33,7 +33,8 @@ internal static partial class Program
             var title = scene.Nodes.First(node => node.Role == XsrUiSemanticRole.TitleBar).VisualStyle;
             var root = scene.Nodes.First(node => node.Entity == shell.Root).VisualStyle;
             AssertTrue(scene.Nodes.All(node => node.ColorScheme == shell.Renderer.ColorScheme));
-            AssertEqual(new XsrUiColor(111, 66, 193), title.Background);
+            AssertEqual(shell.Renderer.ColorScheme.TitleBar(new XsrUiColor(111, 66, 193)), title.Background);
+            AssertTrue(title.Background != new XsrUiColor(111, 66, 193));
             AssertEqual(new XsrUiColor(255, 255, 255), title.Foreground);
             AssertEqual(new XsrUiColor(24, 29, 37), root.Background);
             var nativeBackground = AssertNotNull(window.TransparencyBackgroundFallback as LinearGradientBrush);

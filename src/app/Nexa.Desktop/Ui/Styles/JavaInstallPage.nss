@@ -58,4 +58,4 @@
 .layout-JavaInstallPage-JavaLiteLoaderPageTitle { Height: 28; }
 .layout-JavaInstallPage-JavaLoaderLiteLoader { Height: 40; }
 
-.java-install-navigation-surface { Height: 44; Background: #f1f5fa; Foreground: #2b3340; CornerRadius: 10; Surface: Solid; }
+.java-install-navigation-surface { Height: 44; Background: #f1f5fa; Foreground: #2b3340; CornerRadius: 8; Surface: Solid; }

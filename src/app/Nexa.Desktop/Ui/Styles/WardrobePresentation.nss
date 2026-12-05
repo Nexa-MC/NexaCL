@@ -1,8 +1,8 @@
 /* Complete wardrobe and public-library presentation. */
 .wardrobe-base { Foreground: #2B3340; Background: #00000000; CornerRadius: 0; FontSize: 14; WrapText: true; TextAlignment: Start; }
-.wardrobe-button { Background: #F1F5FA; CornerRadius: 10; WrapText: false; TextAlignment: Center; }
+.wardrobe-button { Background: #F1F5FA; CornerRadius: 8; WrapText: false; TextAlignment: Center; }
 .layout-WardrobePage-WardrobeLocalLayer { Background: #00000064; }
-.layout-WardrobePage-WardrobeLocalPanel { Background: #FFFFFF; CornerRadius: 18; Padding: 0; Spacing: 0; }
+.layout-WardrobePage-WardrobeLocalPanel { Background: #FFFFFF; CornerRadius: 12; Padding: 0; Spacing: 0; }
 .layout-WardrobePage-WardrobeCurrentTitle { FontSize: 19; FontWeight: 600; }
 .layout-WardrobePage-WardrobePageTitle { FontSize: 19; FontWeight: 600; }
 .layout-WardrobePage-WardrobeSkinTitle { FontSize: 19; FontWeight: 600; }
@@ -17,13 +17,13 @@
 .layout-WardrobePage-WardrobeStatus { FontSize: 12; Foreground: #606C7C; }
 .layout-WardrobePage-WardrobeLocalStatus { FontSize: 12; Foreground: #606C7C; }
 .layout-WardrobePage-WardrobeRailSurface { Background: #F4F7FB; }
-.layout-WardrobePage-WardrobeCurrentCard { Background: #FFFFFF; CornerRadius: 22; }
+.layout-WardrobePage-WardrobeCurrentCard { Background: #FFFFFF; CornerRadius: 12; }
 .layout-WardrobePage-WardrobeIdentity { TextAlignment: Center; FontSize: 17; FontWeight: 600; }
-.layout-WardrobePage-WardrobeBrowse { Background: #1370F3; Foreground: #FFFFFF; FontWeight: 600; CornerRadius: 12; }
-.layout-WardrobePage-WardrobeLibrary { Background: #F1F5FA; Border: #909FB5; BorderWidth: 1; CornerRadius: 12; FontWeight: 600; }
+.layout-WardrobePage-WardrobeBrowse { Background: #1370F3; Foreground: #FFFFFF; FontWeight: 600; CornerRadius: 8; }
+.layout-WardrobePage-WardrobeLibrary { Background: #F1F5FA; Border: #909FB5; BorderWidth: 1; CornerRadius: 8; FontWeight: 600; }
 .layout-WardrobePage-WardrobeCurrentView { Background: #00000000; }
 .wardrobe-choice-active { Background: #E0EAFD; }
-.wardrobe-card { Orientation: Vertical; Spacing: 0; Padding: 0; Background: #FFFFFF; CornerRadius: 18; Hover: #F1F5FA; }
+.wardrobe-card { Orientation: Vertical; Spacing: 0; Padding: 0; Background: #FFFFFF; CornerRadius: 8; Hover: #F1F5FA; }
 .wardrobe-card-body { Weight: 1; Spacing: 12; Margin: 12,10,12,10; }
 .wardrobe-card-details { Orientation: Vertical; Spacing: 6; VerticalAlignment: Center; }
 .wardrobe-card-title { FontSize: 15; FontWeight: 600; WrapText: false; }
@@ -32,15 +32,15 @@
 .wardrobe-card-text-center { TextAlignment: Center; }
 .wardrobe-card-view-layer { Width: 22; Height: 22; Margin: 0,4,4,0; HorizontalAlignment: End; VerticalAlignment: Start; }
 .wardrobe-card-view { Width: 22; Height: 22; Background: #00000000; BorderWidth: 0; FontWeight: 600; }
-.wardrobe-card-apply { Height: 32; Background: #F1F5FA; CornerRadius: 10; TextAlignment: Center; FontWeight: 600; Border: #909FB5; BorderWidth: 1; WrapText: false; }
+.wardrobe-card-apply { Height: 32; Background: #F1F5FA; CornerRadius: 8; TextAlignment: Center; FontWeight: 600; Border: #909FB5; BorderWidth: 1; WrapText: false; }
 .wardrobe-library-base { Foreground: #2B3340; Background: #00000000; CornerRadius: 0; FontSize: 13; WrapText: true; TextAlignment: Start; Hover: #E0EAFD; }
-.wardrobe-library-button { Background: #F1F5FA; CornerRadius: 10; WrapText: false; TextAlignment: Center; }
+.wardrobe-library-button { Background: #F1F5FA; CornerRadius: 8; WrapText: false; TextAlignment: Center; }
 .layout-WardrobeLibraryPage-WardrobeLibrarySiteName { FontSize: 20; FontWeight: 600; }
 .wardrobe-library-selected { Background: #E0EAFD; Foreground: #0B5BCB; }
 .wardrobe-library-site { Height: 60; WrapText: true; }
 .wardrobe-library-site-idle { Background: #00000000; }
 .wardrobe-library-row { Orientation: Horizontal; Height: 383; Spacing: 12; }
-.wardrobe-library-card { Orientation: Vertical; Spacing: 3; Width: 208; Height: 383; Padding: 0; Background: #F7F9FC; CornerRadius: 18; }
+.wardrobe-library-card { Orientation: Vertical; Spacing: 3; Width: 208; Height: 383; Padding: 0; Background: #F7F9FC; CornerRadius: 12; }
 .wardrobe-library-preview { Width: 84; Height: 168; HorizontalAlignment: Center; }
 .wardrobe-library-name { Height: 28; WrapText: true; TextAlignment: Center; }
 .wardrobe-library-metadata { Height: 26; WrapText: true; TextAlignment: Center; }

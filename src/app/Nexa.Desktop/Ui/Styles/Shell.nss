@@ -11,4 +11,4 @@
 
 /* Product navigation captions share the title hierarchy. */
 .layout-Shell-TitleMain, .layout-Shell-TitleBack, .layout-Shell-TitleSubpage { Foreground: #ffffff; FontSize: 17; FontWeight: 600; }
-.layout-Shell-TitleBack { Hover: #ffffff32; CornerRadius: 15; }
+.layout-Shell-TitleBack { Hover: #ffffff32; CornerRadius: 8; }

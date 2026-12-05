@@ -11064,5 +11064,7 @@
   {"source": "插件错误", "en": "Plugin error", "zh-Hant": "外掛錯誤"},
   {"source": "插件页面被拒绝", "en": "Plugin page rejected", "zh-Hant": "外掛頁面遭拒絕"},
   {"source": "加载开发包", "en": "Load developer package", "zh-Hant": "載入開發套件"},
-  {"source": "选择插件开发包", "en": "Choose a developer plugin package", "zh-Hant": "選擇開發外掛套件"}
+  {"source": "选择插件开发包", "en": "Choose a developer plugin package", "zh-Hant": "選擇開發外掛套件"},
+  {"source": "推理强度", "en": "Reasoning depth", "zh-Hant": "推理強度"},
+  {"source": "诊断包隐私", "en": "Diagnostic bundle privacy", "zh-Hant": "診斷包隱私"}
 ]

@@ -35,6 +35,23 @@ internal static partial class Program
         return (tree, renderer, root, content, scroll, intents, clock);
     }
 
+    private static void MousePressNeverDragScrollsContent()
+    {
+        var f = DirectScrollFixture();
+        // A mouse scrolls with its wheel and scrollbars; dragging must not move the panel.
+        AssertTrue(f.Renderer.PointerPressed(new(250, 40), dragGestures: false));
+        f.Clock.Advance(40);
+        f.Renderer.PointerMoved(new(130, 44));
+        AssertTrue(f.Renderer.PointerReleased(new(130, 44)));
+        AssertEqual(0d, f.Scroll.OffsetX);
+        // The same drag from touch or pen still scrolls.
+        AssertTrue(f.Renderer.PointerPressed(new(250, 40), dragGestures: true));
+        f.Clock.Advance(40);
+        AssertTrue(f.Renderer.PointerMoved(new(190, 42)));
+        AssertTrue(f.Renderer.PointerReleased(new(190, 42)));
+        AssertTrue(f.Scroll.OffsetX > 0);
+    }
+
     private static void HorizontalContentDragKeepsClicksAndPublishesAxisInertia()
     {
         var f = DirectScrollFixture();

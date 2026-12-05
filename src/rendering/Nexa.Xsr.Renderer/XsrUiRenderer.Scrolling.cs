@@ -185,9 +185,12 @@ public sealed partial class XsrUiRenderer
         motion.Velocity = 0; motion.Revision++;
         _tree.MarkDirty(entity, XsrUiDirtyKinds.Paint);
     }
+    private bool _pressDragGestures = true;
+
     private bool BeginScrollGesture(XsrUiPoint point)
     {
         _scrollCandidates.Clear();
+        if (!_pressDragGestures) return false;
         XsrUiEntityId entity = HitTest(point);
         while (entity.IsAssigned && _tree.IsAlive(entity))
         {

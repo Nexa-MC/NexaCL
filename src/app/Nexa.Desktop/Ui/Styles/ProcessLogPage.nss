@@ -6,12 +6,12 @@
 .process-log-button { Height: 30; Background: #f1f5fa; Foreground: #2b3340; CornerRadius: 8; TextAlignment: Center; VerticalAlignment: Center; }
 .process-log-chevron { Width: 30; FontSize: 22; }
 .process-log-icon { Width: 32; Height: 32; }
-.process-log-search-surface { Weight: 1; Height: 36; Background: #f1f5fa; CornerRadius: 9; Surface: Solid; }
+.process-log-search-surface { Weight: 1; Height: 36; Background: #f1f5fa; CornerRadius: 8; Surface: Solid; }
 .process-log-search { Height: 36; Padding: 10,0,10,0; }
-.process-log-source-track { Orientation: Horizontal; Spacing: 0; Padding: 3; Height: 36; Background: #f1f5fa; Foreground: #2b3340; CornerRadius: 9; Surface: Solid; }
-.process-log-source-thumb { Background: #ffffff; Foreground: #2b3340; CornerRadius: 7; Surface: Solid; }
-.process-log-source { Height: 30; FontSize: 12; TextAlignment: Center; CornerRadius: 7; }
-.process-log-output { Orientation: Vertical; Weight: 1; Spacing: 0; Background: #ffffff; Border: #5e6e8230; BorderWidth: 1; CornerRadius: 10; Surface: Solid; }
+.process-log-source-track { Orientation: Horizontal; Spacing: 0; Padding: 3; Height: 36; Background: #f1f5fa; Foreground: #2b3340; CornerRadius: 8; Surface: Solid; }
+.process-log-source-thumb { Background: #ffffff; Foreground: #2b3340; CornerRadius: 6; Surface: Solid; }
+.process-log-source { Height: 30; FontSize: 12; TextAlignment: Center; CornerRadius: 6; }
+.process-log-output { Orientation: Vertical; Weight: 1; Spacing: 0; Background: #ffffff; Border: #5e6e8230; BorderWidth: 1; CornerRadius: 8; Surface: Solid; }
 .process-log-reading { Weight: 1; }
 .process-log-rows { Orientation: Vertical; Weight: 1; Spacing: 2; Padding: 12,8,12,8; }
 .process-log-row { MinHeight: 22; FontSize: 12; WrapText: true; Background: #00000000; Foreground: #2b3340; CornerRadius: 2; Surface: Solid; Hover: #739edc14; }

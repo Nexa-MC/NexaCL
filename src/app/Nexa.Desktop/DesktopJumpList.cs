@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using System.Text;
+using Microsoft.Win32;
 using Nexa.Desktop.Ui;
 
 namespace Nexa.Desktop;
@@ -50,6 +51,22 @@ internal static unsafe class DesktopJumpList
         return completion.Task;
     }
 
+    /// <summary>
+    /// Names the explicit AppUserModelID. Windows titles notifications from an unregistered
+    /// explicit ID with the executable's absolute path, which exposes the user's profile folder
+    /// (and so often their name) in every tray notification.
+    /// </summary>
+    private static void RegisterApplicationIdentity()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        try
+        {
+            using RegistryKey identity = Registry.CurrentUser.CreateSubKey(@"Software\Classes\AppUserModelId\" + ApplicationId);
+            if (identity.GetValue("DisplayName") as string != "NexaCL") identity.SetValue("DisplayName", "NexaCL");
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or System.Security.SecurityException) { }
+    }
+
     internal static IReadOnlyList<DesktopJumpTask> CreateTasks(IReadOnlyList<string> command, IReadOnlyList<string>? captions = null)
     {
         ArgumentNullException.ThrowIfNull(command);
@@ -93,6 +110,7 @@ internal static unsafe class DesktopJumpList
         bool begun = false, committed = false;
         try
         {
+            RegisterApplicationIdentity();
             Check(SetCurrentProcessExplicitAppUserModelID(ApplicationId));
             SetString(destination, 3, ApplicationId);
             if (!enabled) { SetString(destination, 10, ApplicationId); return; }

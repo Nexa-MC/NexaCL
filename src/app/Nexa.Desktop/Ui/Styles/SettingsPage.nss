@@ -7,9 +7,9 @@
 
 .settings-section { Orientation: Vertical; Spacing: 24; VerticalAlignment: Stretch; Padding: 0,4,0,16; }
 
-.settings-navigation-surface { Weight: 1; Height: 44; Background: #f1f5fa; Foreground: #2b3340; CornerRadius: 10; Surface: Solid; }
+.settings-navigation-surface { Weight: 1; Height: 44; Background: #f1f5fa; Foreground: #2b3340; CornerRadius: 8; Surface: Solid; }
 
-.layout-SettingsPage-SettingsNavigation { HorizontalAlignment: Stretch; Background: #00000000; Foreground: #2b3340; CornerRadius: 10; Surface: Solid; }
+.layout-SettingsPage-SettingsNavigation { HorizontalAlignment: Stretch; Background: #00000000; Foreground: #2b3340; CornerRadius: 8; Surface: Solid; }
 .settings-navigation-thumb { Background: #ffffff; Foreground: #2b3340; CornerRadius: 8; Surface: Solid; }
 .settings-navigation-option { Height: 36; Foreground: #2b3340; FontSize: 13; FontWeight: 450; CornerRadius: 8; TextAlignment: Center; VerticalAlignment: Center; Hover: #cfe1fe; Surface: Solid; }
 .settings-navigation-option-selected { Foreground: #0b5bcb; FontWeight: 600; }

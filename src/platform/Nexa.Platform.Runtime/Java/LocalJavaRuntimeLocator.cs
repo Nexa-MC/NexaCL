@@ -159,17 +159,15 @@ public sealed class LocalJavaRuntimeLocator : IJavaRuntimeLocator
                 yield return new JavaSearchRoot(home, ExpandChildren: false);
             }
 
-            foreach (string root in EnumerateExisting(
+            foreach (string root in EnumerateExisting([
                          Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
                          Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86),
                          Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                          Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
-                         @"D:\Program Files",
-                         @"D:\Program Files (x86)",
-                         @"C:\Program Files",
-                         @"C:\Program Files (x86)",
-                         @"C:\Java",
-                         @"D:\Java"))
+                         .. FixedDriveRoots().SelectMany(drive => new[]
+                         {
+                             Path.Combine(drive, "Program Files"), Path.Combine(drive, "Program Files (x86)"), Path.Combine(drive, "Java"),
+                         })]))
             {
                 foreach (string vendor in VendorFolderNames())
                 {
@@ -212,6 +210,71 @@ public sealed class LocalJavaRuntimeLocator : IJavaRuntimeLocator
             {
                 yield return new JavaSearchRoot(root, ExpandChildren: true);
             }
+        }
+
+        foreach (JavaSearchRoot root in EnumerateToolAndLauncherRoots()) yield return root;
+    }
+
+    /// <summary>
+    /// Runtimes that developer tools and other Minecraft launchers keep outside the vendor
+    /// trees: IDE and Gradle toolchains, Scoop apps, and the Java components shipped by the
+    /// official launcher (including its Microsoft Store edition) and HMCL. Most players' Java
+    /// installations live in exactly these places.
+    /// </summary>
+    private static IEnumerable<JavaSearchRoot> EnumerateToolAndLauncherRoots()
+    {
+        string profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        string roaming = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+        string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        List<string> expanded = [];
+        if (profile.Length > 0)
+        {
+            expanded.Add(Path.Combine(profile, ".jdks"));
+            expanded.Add(Path.Combine(profile, ".gradle", "jdks"));
+            if (OperatingSystem.IsWindows()) expanded.Add(Path.Combine(profile, "scoop", "apps"));
+        }
+        List<string> minecraftRuntimes = [];
+        if (OperatingSystem.IsWindows())
+        {
+            if (roaming.Length > 0)
+            {
+                minecraftRuntimes.Add(Path.Combine(roaming, ".minecraft", "runtime"));
+                expanded.Add(Path.Combine(roaming, ".hmcl", "java"));
+            }
+            if (local.Length > 0)
+                minecraftRuntimes.Add(Path.Combine(local, "Packages", "Microsoft.4297127D64EC6_8wekyb3d8bbwe", "LocalCache", "Local", "runtime"));
+        }
+        else if (OperatingSystem.IsMacOS())
+        {
+            if (profile.Length > 0)
+            {
+                minecraftRuntimes.Add(Path.Combine(profile, "Library", "Application Support", "minecraft", "runtime"));
+                expanded.Add(Path.Combine(profile, "Library", "Application Support", "hmcl", "java"));
+            }
+        }
+        else if (profile.Length > 0)
+        {
+            minecraftRuntimes.Add(Path.Combine(profile, ".minecraft", "runtime"));
+            expanded.Add(Path.Combine(profile, ".local", "share", "hmcl", "java"));
+        }
+        foreach (string root in EnumerateExisting([.. expanded])) yield return new JavaSearchRoot(root, ExpandChildren: true);
+        // runtime/<component>/<platform>/<component>/bin/java: expand each component directory.
+        foreach (string runtime in EnumerateExisting([.. minecraftRuntimes]))
+            foreach (string component in SafeEnumerateDirectories(runtime))
+                yield return new JavaSearchRoot(component, ExpandChildren: true);
+    }
+
+    private static IEnumerable<string> FixedDriveRoots()
+    {
+        DriveInfo[] drives;
+        try { drives = DriveInfo.GetDrives(); }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException) { yield break; }
+        foreach (DriveInfo drive in drives)
+        {
+            bool fixedDrive;
+            try { fixedDrive = drive.DriveType == DriveType.Fixed && drive.IsReady; }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException) { continue; }
+            if (fixedDrive) yield return drive.RootDirectory.FullName;
         }
     }
 

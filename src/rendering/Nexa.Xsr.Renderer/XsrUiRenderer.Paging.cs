@@ -113,7 +113,7 @@ public sealed partial class XsrUiRenderer
 
     private bool BeginPagerGesture(XsrUiPoint point)
     {
-        _gesturePager = FindPager(HitTest(point));
+        _gesturePager = FindPager(HitTest(point)); // Snapping cards stay draggable with any pointer.
         if (!_gesturePager.IsAssigned) return false;
         XsrUiPager pager = _tree.GetComponent<XsrUiPager>(_gesturePager)!;
         _pagerGrab = ScenePointFor(_gesturePager, point);

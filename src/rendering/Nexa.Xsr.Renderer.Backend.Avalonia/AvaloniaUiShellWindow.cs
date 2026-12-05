@@ -19,10 +19,12 @@ namespace Nexa.Xsr.Renderer.Backend.Avalonia;
 /// </summary>
 public sealed partial class AvaloniaUiShellWindow : Window
 {
-    // Shadow space outside the preserved scene viewport, expressed in DIPs.
-    private const double ChromeMargin = 24;
+    // Shadow space outside the preserved scene viewport, expressed in DIPs. Kept just large
+    // enough for the shadow: the transparent ring still belongs to the window and would
+    // otherwise swallow clicks meant for whatever is behind it.
+    private const double ChromeMargin = 12;
     // The compositor owns the large radius; opaque fallback uses the same native region.
-    private const double ChromeCornerRadius = 24;
+    private const double ChromeCornerRadius = 12;
     private const double CloseIconSize = 112;
 
 
@@ -553,7 +555,7 @@ public sealed partial class AvaloniaUiShellWindow : Window
             _shadowSurface.Margin = new Thickness(inset);
             _shadowSurface.CornerRadius = radius;
             _shadowSurface.BoxShadow = composited && inset > 0 && !_closeAnimationStarted
-                ? new BoxShadows(new BoxShadow { Blur = 16, OffsetY = 4, Color = Color.FromArgb(64, 0, 0, 0) }) : default;
+                ? new BoxShadows(new BoxShadow { Blur = 10, OffsetY = 2, Color = Color.FromArgb(56, 0, 0, 0) }) : default;
             _chromeSurface.Margin = new Thickness(inset);
             _chromeSurface.CornerRadius = radius;
             _chromeSurface.Clip = new RectangleGeometry

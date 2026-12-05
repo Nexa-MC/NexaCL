@@ -19,7 +19,7 @@
 .world-counter { Height: 36; FontSize: 12; Foreground: #5e6e82; }
 .world-field { Orientation: Horizontal; Spacing: 12; }
 .world-field-label { Width: 100; Height: 36; FontSize: 13; Foreground: #5e6e82; }
-.world-input { Weight: 1; Height: 36; Padding: 12,0,12,0; Background: #f1f5fa; Foreground: #2b3340; CornerRadius: 9; FontSize: 13; Surface: Solid; }
+.world-input { Weight: 1; Height: 36; Padding: 12,0,12,0; Background: #f1f5fa; Foreground: #2b3340; CornerRadius: 8; FontSize: 13; Surface: Solid; }
 .world-server-identity { Orientation: Vertical; Spacing: 2; Weight: 1; }
 .world-server-name { Height: 26; FontSize: 15; Foreground: #2b3340; }
 .world-online-name { Height: 30; FontSize: 19; Foreground: #2b3340; }

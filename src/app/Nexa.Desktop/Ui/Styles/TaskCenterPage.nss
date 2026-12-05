@@ -15,7 +15,7 @@
 .task-workspace-slot { Weight: 1; }
 .layout-TaskCenterPage-TaskCenterTitle { Foreground: #28303c; FontSize: 28; FontWeight: 650; }
 .layout-TaskCenterPage-TaskCenterSummary { Foreground: #5e6e82; FontSize: 14; }
-.layout-TaskCenterPage-TaskCenterClear { Background: #eff4fb; Foreground: #305791; Surface: Solid; CornerRadius: 18; Hover: #1370f316; FontSize: 13; FontWeight: 550; TextAlignment: Center; }
+.layout-TaskCenterPage-TaskCenterClear { Background: #eff4fb; Foreground: #305791; Surface: Solid; CornerRadius: 8; Hover: #1370f316; FontSize: 13; FontWeight: 550; TextAlignment: Center; }
 .layout-TaskCenterPage-TaskCenterEmptyTitle { Foreground: #28303c; FontSize: 18; FontWeight: 600; }
 .layout-TaskCenterPage-TaskCenterEmptyHint { Foreground: #5e6e82; FontSize: 13; }
 .layout-TaskCenterPage-TaskCenterEmptyIcon { Foreground: #909fb5; }
