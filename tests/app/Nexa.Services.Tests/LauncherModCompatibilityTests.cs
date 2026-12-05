@@ -146,6 +146,7 @@ internal static partial class Program
             try { JvmOptionEncoding.SelectWindowsCodePage(process, locale, major); throw new InvalidOperationException("Unknown native encoding was guessed."); }
             catch (EncoderFallbackException exception) { AssertEqual("Unsupported JVM native option encoding.", exception.Message); }
         }
+        AssertJvmOptionPathAliases();
         const string unicode = "-Dfixture=中文😀";
         nint utf8 = JvmOptionEncoding.Allocate(unicode, 65001);
         try { AssertEqual(unicode, Marshal.PtrToStringUTF8(utf8)!); }
@@ -159,6 +160,47 @@ internal static partial class Program
             try { nint unexpected = JvmOptionEncoding.Allocate(value, 1252); Marshal.FreeCoTaskMem(unexpected); throw new InvalidOperationException("Lossy native JVM option was accepted."); }
             catch (EncoderFallbackException exception) { AssertFalse(exception.Message.Contains(value, StringComparison.Ordinal)); }
         }
+    }
+
+    private static void AssertJvmOptionPathAliases()
+    {
+        // Simulates a GBK-unaware runtime: only ASCII is representable, and 8.3 aliases exist.
+        static bool Ascii(string value) => value.All(char.IsAscii);
+        string instance = @"D:\Games\.minecraft\versions\惊变养老-服务器";
+        var aliases = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            [instance] = @"D:\Games\.minecraft\versions\D7E2~1",
+            [instance + @"\惊变养老-服务器.jar"] = @"D:\Games\.minecraft\versions\D7E2~1\D7E2~1.JAR",
+            [instance + @"\natives-windows-x86_64"] = @"D:\Games\.minecraft\versions\D7E2~1\NATIVE~1",
+            [instance + @"\agent.jar"] = @"D:\Games\.minecraft\versions\D7E2~1\agent.jar",
+        };
+        string? Short(string path) => aliases.GetValueOrDefault(path);
+        string[] options =
+        [
+            "-Xmx4G",
+            "-Djava.library.path=" + instance + @"\natives-windows-x86_64",
+            @"-Djava.class.path=D:\Games\.minecraft\libraries\a.jar;" + instance + @"\惊变养老-服务器.jar",
+            "-DignoreList=bootstraplauncher,forge-,惊变养老-服务器.jar",
+            "-javaagent:" + instance.Replace('\\', '/') + "/agent.jar=mode=x",
+            "-Dlog4j.configurationFile=" + instance + @"\log4j2.xml",
+        ];
+        aliases[instance + @"\log4j2.xml"] = @"D:\Games\.minecraft\versions\D7E2~1\log4j2.xml";
+        var result = JvmOptionPaths.Represent(options, Ascii, Short);
+        AssertTrue(ReferenceEquals(options[0], result[0]));
+        AssertEqual(@"-Djava.library.path=D:\Games\.minecraft\versions\D7E2~1\NATIVE~1", result[1]);
+        AssertEqual(@"-Djava.class.path=D:\Games\.minecraft\libraries\a.jar;D:\Games\.minecraft\versions\D7E2~1\D7E2~1.JAR", result[2]);
+        // Forge matches the version jar by file name, so the name follows its alias.
+        AssertEqual("-DignoreList=bootstraplauncher,forge-,D7E2~1.JAR", result[3]);
+        AssertEqual(@"-javaagent:D:\Games\.minecraft\versions\D7E2~1\agent.jar=mode=x", result[4]);
+        AssertEqual(@"-Dlog4j.configurationFile=D:\Games\.minecraft\versions\D7E2~1\log4j2.xml", result[5]);
+        // An agent's own options are not a path; non-path text that cannot be aliased still fails closed.
+        try { JvmOptionPaths.Represent([options[4].Replace("mode=x", "mode=惊变")], Ascii, Short); throw new InvalidOperationException("Unrepresentable agent options were accepted."); }
+        catch (EncoderFallbackException exception) { AssertEqual("Unsupported JVM native option encoding.", exception.Message); }
+        // Without 8.3 names (disabled on the volume) the launch is refused instead of corrupting paths.
+        try { JvmOptionPaths.Represent([options[1]], Ascii, static _ => null); throw new InvalidOperationException("Unaliased path was accepted."); }
+        catch (EncoderFallbackException) { }
+        // Representable options are passed through untouched.
+        AssertTrue(JvmOptionPaths.Represent([options[1]], static _ => true, static _ => throw new InvalidOperationException()).SequenceEqual([options[1]]));
     }
 
     private static async ValueTask LauncherAuxiliaryJavaLeaseOutlivesManagedGameAndGuardsRemoval()

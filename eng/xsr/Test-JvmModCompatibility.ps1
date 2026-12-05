@@ -204,7 +204,7 @@ try {
                 continue
             }
             if ($mode -eq 'unsupported-option') {
-                if ($parent.ExitCode -ne 1 -or $errorOutput -notmatch "JVM options cannot be represented in the selected Java runtime's native encoding\." -or $errorOutput -match 'VM created') { throw 'Unsupported VM option did not fail before VM creation with its fixed diagnostic' }
+                if ($parent.ExitCode -ne 1 -or $errorOutput -notmatch "JVM options cannot be represented in the selected Java runtime's native encoding" -or $errorOutput -match 'VM created') { throw 'Unsupported VM option did not fail before VM creation with its fixed diagnostic' }
                 if ($output.Contains($unsupportedVmText) -or $errorOutput.Contains($unsupportedVmText) -or $errorOutput.Contains('fixture.private')) { throw 'Unsupported VM option leaked its value' }
                 Write-Output 'PASS: JNI native VM option rejects unrepresentable text without disclosure'
                 continue
