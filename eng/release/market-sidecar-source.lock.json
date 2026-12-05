@@ -1,7 +1,7 @@
 {
   "repository": "Nexa-MC/Nexa-Cloud-Market-Sidecar",
-  "commit": "b26f0349768408050d294ff546e1a69892fa1ac9",
+  "commit": "cadaf99b9444863b4d638a03d1111162355ef33d",
   "hostReference": "42ad7a1a3c7279d1cbc093d765e87c98f3878fff",
-  "runtimeVersion": "1.1.0",
+  "runtimeVersion": "1.1.1",
   "minimumHostVersion": "2.0.0.alpha.20"
 }
