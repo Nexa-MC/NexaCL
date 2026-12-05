@@ -4,7 +4,7 @@
 .feedback-dialog-scrim { Surface: Solid; Background: #141C285C; Foreground: #343D4A; }
 .feedback-dialog-card { Surface: Solid; Background: #FFFFFFFC; Foreground: #343D4A; Border: #DAE1EB; BorderWidth: 1; CornerRadius: 12; }
 .feedback-dialog-icon { Surface: None; Foreground: #1370F3; }
-.feedback-dialog-title { Surface: None; Foreground: #262F3C; FontSize: 20; FontWeight: 600; }
+.feedback-dialog-title { Surface: None; Foreground: #262F3C; FontSize: 18; FontWeight: 600; }
 .feedback-dialog-message { Surface: None; Foreground: #5B697A; FontSize: 14; WrapText: true; }
 .feedback-dialog-secondary { Surface: Solid; Background: #EEF2F7; Foreground: #343D4A; CornerRadius: 8; Hover: #E0E6EE; FontSize: 14; FontWeight: 600; TextAlignment: Center; }
 .feedback-dialog-primary { Surface: Solid; Background: #0B5BCB; Foreground: #FFFFFF; CornerRadius: 8; Hover: #1370F3; FontSize: 14; FontWeight: 600; TextAlignment: Center; }

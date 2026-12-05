@@ -3,11 +3,11 @@
 .wardrobe-button { Background: #F1F5FA; CornerRadius: 8; WrapText: false; TextAlignment: Center; }
 .layout-WardrobePage-WardrobeLocalLayer { Background: #00000064; }
 .layout-WardrobePage-WardrobeLocalPanel { Background: #FFFFFF; CornerRadius: 12; Padding: 0; Spacing: 0; }
-.layout-WardrobePage-WardrobeCurrentTitle { FontSize: 19; FontWeight: 600; }
-.layout-WardrobePage-WardrobePageTitle { FontSize: 19; FontWeight: 600; }
-.layout-WardrobePage-WardrobeSkinTitle { FontSize: 19; FontWeight: 600; }
-.layout-WardrobePage-WardrobeCapeTitle { FontSize: 19; FontWeight: 600; }
-.layout-WardrobePage-WardrobeLocalTitle { FontSize: 19; FontWeight: 600; }
+.layout-WardrobePage-WardrobeCurrentTitle { FontSize: 18; FontWeight: 600; }
+.layout-WardrobePage-WardrobePageTitle { FontSize: 18; FontWeight: 600; }
+.layout-WardrobePage-WardrobeSkinTitle { FontSize: 18; FontWeight: 600; }
+.layout-WardrobePage-WardrobeCapeTitle { FontSize: 18; FontWeight: 600; }
+.layout-WardrobePage-WardrobeLocalTitle { FontSize: 18; FontWeight: 600; }
 .layout-WardrobePage-WardrobeCurrentSubtitle { FontSize: 12; Foreground: #606C7C; }
 .layout-WardrobePage-WardrobeProfileKind { FontSize: 12; Foreground: #606C7C; TextAlignment: Center; }
 .layout-WardrobePage-WardrobeSkinSubtitle { FontSize: 12; Foreground: #606C7C; }
@@ -18,7 +18,7 @@
 .layout-WardrobePage-WardrobeLocalStatus { FontSize: 12; Foreground: #606C7C; }
 .layout-WardrobePage-WardrobeRailSurface { Background: #F4F7FB; }
 .layout-WardrobePage-WardrobeCurrentCard { Background: #FFFFFF; CornerRadius: 12; }
-.layout-WardrobePage-WardrobeIdentity { TextAlignment: Center; FontSize: 17; FontWeight: 600; }
+.layout-WardrobePage-WardrobeIdentity { TextAlignment: Center; FontSize: 16; FontWeight: 600; }
 .layout-WardrobePage-WardrobeBrowse { Background: #1370F3; Foreground: #FFFFFF; FontWeight: 600; CornerRadius: 8; }
 .layout-WardrobePage-WardrobeLibrary { Background: #F1F5FA; Border: #909FB5; BorderWidth: 1; CornerRadius: 8; FontWeight: 600; }
 .layout-WardrobePage-WardrobeCurrentView { Background: #00000000; }
@@ -35,7 +35,7 @@
 .wardrobe-card-apply { Height: 32; Background: #F1F5FA; CornerRadius: 8; TextAlignment: Center; FontWeight: 600; Border: #909FB5; BorderWidth: 1; WrapText: false; }
 .wardrobe-library-base { Foreground: #2B3340; Background: #00000000; CornerRadius: 0; FontSize: 13; WrapText: true; TextAlignment: Start; Hover: #E0EAFD; }
 .wardrobe-library-button { Background: #F1F5FA; CornerRadius: 8; WrapText: false; TextAlignment: Center; }
-.layout-WardrobeLibraryPage-WardrobeLibrarySiteName { FontSize: 20; FontWeight: 600; }
+.layout-WardrobeLibraryPage-WardrobeLibrarySiteName { FontSize: 18; FontWeight: 600; }
 .wardrobe-library-selected { Background: #E0EAFD; Foreground: #0B5BCB; }
 .wardrobe-library-site { Height: 60; WrapText: true; }
 .wardrobe-library-site-idle { Background: #00000000; }

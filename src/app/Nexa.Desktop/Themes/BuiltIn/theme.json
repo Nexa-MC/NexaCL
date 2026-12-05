@@ -1,29 +1,42 @@
 {
   "format": "NTP/1",
   "id": "nexa.builtin",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "name": {
-    "en-US": "Built-in",
-    "zh-CN": "内置主题"
+    "en-US": "Liuli",
+    "zh-CN": "琉璃",
+    "zh-TW": "琉璃"
   },
   "styleApi": 1,
   "nss": "NSS/1",
   "styles": [
-    "styles/main.nss"
+    "styles/main.nss",
+    "styles/pages.nss",
+    "styles/tools.nss",
+    "styles/states.nss",
+    "styles/wallpaper.nss",
+    "styles/motion.nss"
   ],
   "requiredCapabilities": [],
   "optionalCapabilities": [],
-  "optionsVersion": 1,
+  "optionsVersion": 2,
   "options": [
     {
       "id": "appearance.accent",
       "kind": "Select",
-      "default": "blue",
+      "default": "teal",
       "label": {
         "en-US": "Accent",
         "zh-CN": "强调色"
       },
       "choices": [
+        {
+          "value": "teal",
+          "label": {
+            "en-US": "Liuli teal",
+            "zh-CN": "琉璃青"
+          }
+        },
         {
           "value": "blue",
           "label": {
@@ -64,6 +77,25 @@
         "zh-CN": "自定义主题（旧配置）"
       },
       "group": "color"
+    },
+    {
+      "id": "wallpaper-opacity",
+      "kind": "Range",
+      "default": 38,
+      "label": {
+        "en-US": "Wallpaper visibility",
+        "zh-CN": "壁纸可见度",
+        "zh-TW": "桌布可見度"
+      },
+      "group": "background",
+      "min": 0,
+      "max": 70,
+      "step": 1,
+      "control": "Slider",
+      "description": {
+        "en-US": "Applies to the bundled Liuli wallpaper; a chosen background image or video replaces it.",
+        "zh-CN": "作用于内置琉璃壁纸；设置背景图片或视频后改用你的背景。"
+      }
     },
     {
       "id": "appearance.background-path",
@@ -135,6 +167,33 @@
       "max": 100,
       "step": 1,
       "group": "background"
+    },
+    {
+      "id": "radius",
+      "kind": "Range",
+      "default": 20,
+      "label": {
+        "en-US": "Card corners",
+        "zh-CN": "卡片圆角",
+        "zh-TW": "卡片圓角"
+      },
+      "group": "window",
+      "min": 12,
+      "max": 28,
+      "step": 1,
+      "control": "Slider"
+    },
+    {
+      "id": "motion",
+      "kind": "Boolean",
+      "default": true,
+      "label": {
+        "en-US": "Enhanced motion",
+        "zh-CN": "增强动效",
+        "zh-TW": "增強動效"
+      },
+      "group": "window",
+      "control": "Switch"
     },
     {
       "id": "appearance.lock-window",

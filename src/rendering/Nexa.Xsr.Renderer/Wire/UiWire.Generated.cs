@@ -660,7 +660,7 @@ internal sealed partial class UiWireReader
     {
         return Boolean() ? XsrUiTextInputSnapshot() : null;
     }
-    internal global::Nexa.Xsr.Renderer.XsrUiAccent XsrUiAccent() { int value = Int32(); return value is 0 or 1 or 2 or 3 ? (global::Nexa.Xsr.Renderer.XsrUiAccent)value : throw new global::System.IO.InvalidDataException("Invalid wire enum."); }
+    internal global::Nexa.Xsr.Renderer.XsrUiAccent XsrUiAccent() { int value = Int32(); return value is 0 or 1 or 2 or 3 or 4 ? (global::Nexa.Xsr.Renderer.XsrUiAccent)value : throw new global::System.IO.InvalidDataException("Invalid wire enum."); }
     internal global::Nexa.Xsr.Renderer.XsrUiBackgroundImage? XsrUiBackgroundImage()
     {
         if (!Boolean()) return null;
@@ -1083,5 +1083,5 @@ internal sealed partial class UiWireReader
 
 internal static class UiWireSchema
 {
-    internal const string Fingerprint = "89640A9F74B775D3FC83F97C233C4AF25F5CB82E33531A4E5467BE1CF70D635A";
+    internal const string Fingerprint = "592AAD55961D9000C011693D98C352559D838E08F2787DA945A51E1004B6BE99";
 }

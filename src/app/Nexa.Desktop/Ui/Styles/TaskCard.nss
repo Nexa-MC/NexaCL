@@ -21,14 +21,14 @@
 
 .layout-TaskCard-TaskCard { Background: #ffffff; Foreground: #28303c; Border: #e4e9f0; BorderWidth: 1; CornerRadius: 12; Surface: Solid; }
 .layout-TaskCard-TaskCardIcon { Foreground: #1370f3; }
-.layout-TaskCard-TaskCardTitle { Foreground: #28303c; FontSize: 17; FontWeight: 600; }
+.layout-TaskCard-TaskCardTitle { Foreground: #28303c; FontSize: 16; FontWeight: 600; }
 .layout-TaskCard-TaskCardStage { Foreground: #5e6e82; FontSize: 13; }
 .layout-TaskCard-TaskCardPercent { Foreground: #28303c; FontSize: 13; FontWeight: 600; }
 .layout-TaskCard-TaskCardFill { Background: #1370f3; Foreground: #00000000; CornerRadius: 2; Surface: Solid; }
 .layout-TaskCard-TaskCardFiles { Foreground: #5e6e82; FontSize: 12; }
 .layout-TaskCard-TaskCardSpeed { Foreground: #5e6e82; FontSize: 12; }
 .layout-TaskCard-TaskCardError { Foreground: #c44036; FontSize: 12; WrapText: true; }
-.layout-TaskCard-TaskCardRetry { Background: #eff4fb; Foreground: #305791; Surface: Solid; CornerRadius: 8; Hover: #1370f316; FontSize: 13; FontWeight: 550; TextAlignment: Center; }
+.layout-TaskCard-TaskCardRetry { Background: #eff4fb; Foreground: #305791; Surface: Solid; CornerRadius: 8; Hover: #1370f316; FontSize: 13; FontWeight: 600; TextAlignment: Center; }
 .layout-TaskCard-TaskCardDetails { Foreground: #5e6e82; CornerRadius: 6; Hover: #1370f316; FontSize: 12; }
 .layout-TaskCard-TaskCardTrack { Background: #00000000; }
 .layout-TaskCard-TaskCardAction { Foreground: #5e6e82; CornerRadius: 8; Hover: #1370f316; }

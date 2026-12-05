@@ -88,6 +88,39 @@ internal static partial class Program
         Require((await service.CurrentAsync(new())).Value.Selection!.SourceIdentity == "builtin");
     }
 
+    private static async Task BuiltinAccentDefaultMigration()
+    {
+        static string Builtin(int schema, string fallback) => """
+            {"format":"NTP/1","id":"tests.builtin","version":"VERSION","name":{"en-US":"Built-in"},"styleApi":1,"nss":"NSS/1","styles":["styles/main.nss"],"optionsVersion":SCHEMA,
+            "options":[{"id":"appearance.accent","kind":"Select","default":"DEFAULT","label":{"en-US":"Accent"},"choices":[{"value":"teal","label":{"en-US":"Teal"}},{"value":"blue","label":{"en-US":"Blue"}},{"value":"green","label":{"en-US":"Green"}}]}],"appearance":{}}
+            """.Replace("VERSION", schema + ".0.0", StringComparison.Ordinal).Replace("SCHEMA", schema.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal)
+            .Replace("DEFAULT", fallback, StringComparison.Ordinal);
+        static async Task Save(ThemePackageService service, string accent)
+        {
+            Require((await service.CatalogueAsync(new())).IsSuccess);
+            long revision = (await service.CurrentAsync(new())).Value.Revision;
+            var result = await service.SaveOptionsAsync(new("builtin", new Dictionary<string, ThemeOptionValue> { ["appearance.accent"] = new(ThemeOptionKind.Select, accent) }, revision));
+            Require(result.IsSuccess, result.Error?.Message ?? "save failed");
+        }
+        static async Task<string> Accent(ThemePackageService service, string root) =>
+            (await Prepare(service, root, ThemeSourceKind.BuiltIn)).Options["appearance.accent"].Value;
+        foreach (var (stored, expected) in new[] { ("blue", "teal"), ("green", "green") })
+        {
+            using var workspace = new Workspace();
+            string legacy = workspace.Theme("legacy", Builtin(1, "blue"));
+            using (var service = workspace.Service(legacy))
+                await Save(service, stored);
+            string current = workspace.Theme("current", Builtin(2, "teal"));
+            using (var service = workspace.Service(current))
+            {
+                Require(await Accent(service, current) == expected, "Schema 1 " + stored + " must become " + expected + ".");
+                await Save(service, "blue");
+            }
+            using (var service = workspace.Service(current))
+                Require(await Accent(service, current) == "blue", "A blue choice saved by schema 2 is kept.");
+        }
+    }
+
     private static async Task LegacyBuiltinCollision()
     {
         using var workspace = new Workspace();

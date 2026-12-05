@@ -124,7 +124,7 @@ public static class SettingsPolicySchema
         new("appearance.theme-pack-id", SettingsValueKind.Text, "builtin", false, false, null, SettingsApplyTiming.Immediate),
         new("appearance.launcher-icon-mode", SettingsValueKind.Enum, "theme", false, false, null, SettingsApplyTiming.Immediate, Choices: "theme|default|custom"),
         new("appearance.launcher-icon-path", SettingsValueKind.Text, "", false, false, null, SettingsApplyTiming.Immediate, Exportable: false),
-        new("appearance.accent", SettingsValueKind.Enum, "blue", false, false, "UiAccentColor", SettingsApplyTiming.Immediate, Choices: "blue|purple|green|orange"),
+        new("appearance.accent", SettingsValueKind.Enum, "teal", false, false, "UiAccentColor", SettingsApplyTiming.Immediate, Choices: "teal|blue|purple|green|orange"),
         new("java.runtime", SettingsValueKind.Path, "", true, true, null, SettingsApplyTiming.NextLaunch, Exportable: false),
         new("java.auto-install", SettingsValueKind.Boolean, "false", true, false, null, SettingsApplyTiming.NextLaunch),
         new("java.vendor", SettingsValueKind.Enum, "", true, false, null, SettingsApplyTiming.NextLaunch,

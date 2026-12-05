@@ -16,6 +16,6 @@
 .settings-save-status { Height: 18; VerticalAlignment: Center; Foreground: #5e6e82; FontSize: 12; TextAlignment: End; }
 .settings-instance-missing { Height: 28; Foreground: #5e6e82; FontSize: 13; }
 .settings-category-empty { Orientation: Vertical; Spacing: 18; }
-.settings-category-title { Height: 30; Foreground: #2b3340; FontSize: 20; FontWeight: 600; }
+.settings-category-title { Height: 30; Foreground: #2b3340; FontSize: 18; FontWeight: 600; }
 .settings-category-description { Height: 24; Foreground: #5e6e82; FontSize: 13; }
 .settings-privacy-notice { Height: 72; Foreground: #5e6e82; FontSize: 12; WrapText: true; }

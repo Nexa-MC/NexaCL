@@ -10,7 +10,7 @@ public sealed partial class XsrUiRenderer
         get => _colorScheme;
         set
         {
-            if (value.Accent is not (XsrUiAccent.Blue or XsrUiAccent.Purple or XsrUiAccent.Green or XsrUiAccent.Orange))
+            if (value.Accent is not (XsrUiAccent.Blue or XsrUiAccent.Purple or XsrUiAccent.Green or XsrUiAccent.Orange or XsrUiAccent.Teal))
                 throw new ArgumentOutOfRangeException(nameof(value));
             if (_colorScheme == value) return;
             _colorScheme = value;
