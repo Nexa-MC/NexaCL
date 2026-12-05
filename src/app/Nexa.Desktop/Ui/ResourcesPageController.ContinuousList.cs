@@ -14,6 +14,7 @@ internal sealed partial class ResourcesPageController
     private int _nextCatalogPage;
     private bool _listHasMore = true, _autoLoadStalled, _listMediaPaused;
     private string? _listFailure;
+    private bool _listFailureInResults;
 
     private sealed class RetainedCatalogPage(ResourceSearchQuery query, ResourceSearchResult result)
     {
@@ -29,7 +30,7 @@ internal sealed partial class ResourcesPageController
         CancelIcons(); ReleaseIcons(); _iconPage = Page; CancelTranslations();
         _listGeneration++;
         _retainedPages.Clear(); _result = null; _nextCatalogPage = 0;
-        _listHasMore = true; _autoLoadStalled = false; _listMediaPaused = false; _listFailure = null;
+        _listHasMore = true; _autoLoadStalled = false; _listMediaPaused = false; _listFailure = null; _listFailureInResults = false;
         _filter = _filter with { Text = Draft(_search), GameVersion = Draft(_game), Loader = Draft(_loader), Page = 0, WaitForRefresh = false };
         Clear(_entities["ResourceList"], _listActions);
         _shell.Tree.GetComponent<XsrUiScroll>(_entities["ResourceList"])!.OffsetY = 0;
@@ -43,7 +44,7 @@ internal sealed partial class ResourcesPageController
     {
         if (_disposed || _favoriteMode || _shell.Stage.Navigation.Current != Page || _searching is not null
             || !_listHasMore) return;
-        _listFailure = null; _listMediaPaused = false;
+        _listFailure = null; _listFailureInResults = false; _listMediaPaused = false;
         if (!_queries.TryResolve(ResourceCatalogContract.Search, out var route))
         { _listFailure = DesktopResourcesText.Raw("copy.0260b97dada7"); UpdateContinuousStatus(); return; }
         _listRequest = _filter with { Page = _nextCatalogPage, WaitForRefresh = false };
@@ -73,13 +74,14 @@ internal sealed partial class ResourcesPageController
                 int previousCount = _result?.Projects.Count ?? 0;
                 RebuildRetainedProjects();
                 _autoLoadStalled = _result!.Projects.Count == previousCount;
-                _listFailure = null;
+                _listFailure = null; _listFailureInResults = false;
                 ShowResults();
                 _listLayoutVersion = _shell.Renderer.SceneVersion;
             }
             else if (matching)
             {
                 _listFailure = DesktopResourcesText.Raw("copy.0260b97dada7");
+                _listFailureInResults = _result is null;
                 if (_result is null) ShowFailure(_entities["ResourceList"], _listFailure, RequestNextPage, _listActions);
             }
             UpdateContinuousStatus();
@@ -181,7 +183,11 @@ internal sealed partial class ResourcesPageController
     {
         _windowDirty = true;
         bool refreshing = _retainedPages.Values.Any(page => page.Renewal is not null);
+        // An initial failure is already explained, with its own retry, in the result area; repeating
+        // it in the footer showed the same sentence and a second retry button.
+        bool initialFailure = _searching is null && _result is null && _listFailure is not null && _listFailureInResults;
         string status = _searching is not null ? _result is null ? L(DesktopResourcesText.Raw("copy.da0d228992f9")) : L(DesktopResourcesText.Raw("copy.4d050d55d8aa"))
+            : initialFailure ? ""
             : _listFailure is { } failure ? _shell.Renderer.LocalizeText(failure)
             : _result is null ? L(DesktopResourcesText.Raw("copy.d1d044826a45")) : ResourceFormat("Loaded", ("count", _result.Projects.Count.ToString(CultureInfo.InvariantCulture)));
         if (_result is not null && _searching is null && _listFailure is null)
@@ -193,7 +199,7 @@ internal sealed partial class ResourcesPageController
         // Localize finite status fragments before appending provider notices/counts.
         WorkspaceResource(("initialLoading", Flag(_searching is not null && _result is null)),
             ("appendLoading", Flag(_searching is not null && _result is not null)), ("status", status), ("previousEnabled", Flag(_result?.Projects.Count > 0)),
-            ("nextEnabled", Flag(_searching is null && !_favoriteMode && _listHasMore)),
+            ("nextEnabled", Flag(_searching is null && !_favoriteMode && _listHasMore && !initialFailure)),
             ("nextCaption", L(_listFailure is null ? DesktopResourcesText.Raw("copy.af90a08fec8e") : DesktopResourcesText.Raw("copy.8924c7887461"))));
     }
 

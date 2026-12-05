@@ -23,7 +23,7 @@ internal sealed partial class ResourcesPageController
     internal void SetStartupOffline()
     {
         if (_shell.Stage.Navigation.Current != Page && _shell.Stage.Navigation.Current != DetailPage) return;
-        PauseContinuousList(); _listMediaPaused = true; _listFailure = DesktopResourcesText.Raw("copy.2ab252189eb7");
+        PauseContinuousList(); _listMediaPaused = true; _listFailure = DesktopResourcesText.Raw("copy.2ab252189eb7"); _listFailureInResults = false;
         Cancel(); CancelIcons(); CancelTranslations();
         // Keep the resolved placeholder state until navigation or an explicit retry. A final
         // preparation frame must not re-admit the icon requests that just exhausted its budget.

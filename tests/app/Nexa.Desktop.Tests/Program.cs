@@ -288,6 +288,7 @@ internal static partial class Program
         ("ResourcePagesRenewCachedMetadataOnceAndRetireLateDetail", ResourcePagesRenewCachedMetadataOnceAndRetireLateDetail),
         ("ResourceContinuousListAppendsOnceAndRetainsRowsScrollAndDraft", ResourceContinuousListAppendsOnceAndRetainsRowsScrollAndDraft),
         ("ResourceContinuousListPreservesRowsAndExplicitlyRetriesTheSamePage", ResourceContinuousListPreservesRowsAndExplicitlyRetriesTheSamePage),
+        ("resource initial failure offers one retry", ResourceInitialFailureOffersOneRetry),
         ("ResourceContinuousListRetiresSearchAndSourceGenerations", ResourceContinuousListRetiresSearchAndSourceGenerations),
         ("ResourceContinuousListKeepsHiddenBatchesAndSourceQualifiedIdentities", ResourceContinuousListKeepsHiddenBatchesAndSourceQualifiedIdentities),
         ("ResourceContinuousListBoundsRowsProjectsAndViewportMedia", ResourceContinuousListBoundsRowsProjectsAndViewportMedia),
