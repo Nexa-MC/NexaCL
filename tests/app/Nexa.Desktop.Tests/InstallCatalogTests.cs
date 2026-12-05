@@ -15,6 +15,9 @@ internal static partial class Program
         var retry = FindByKey(fixture.Shell, scene, "JavaMinecraftPageRetry");
         AssertEqual(XsrUiSemanticRole.Button, retry.Role);
         AssertTrue(retry.IsEnabled && retry.IsClickable);
+        // The failure reads as a message with a separate, visibly styled retry action.
+        AssertEqual("获取失败，请重试。", FindByKey(fixture.Shell, scene, "JavaMinecraftPageStatus").Text);
+        AssertEqual("重新获取版本", retry.Text);
         AssertTrue(fixture.Shell.Renderer.Activate(retry.Entity));
         fixture.Controller.WaitUntilIdle().GetAwaiter().GetResult();
         AssertTrue(SpinWait.SpinUntil(() =>
