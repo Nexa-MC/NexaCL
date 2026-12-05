@@ -369,6 +369,46 @@ internal static partial class Program
         AssertEqual("second", ReadCell(fixture.Store, LaunchPageState.SelectedInstanceKey));
     }
 
+    private static void VersionSelectionImportsModpackFromLibrary()
+    {
+        var effects = new ModpackImportEffects();
+        using (var fixture = new LaunchPageFixture(new ImmediateInstanceSource([]), directoryEffects: effects))
+        {
+            fixture.Controller.WaitUntilIdle().GetAwaiter().GetResult();
+            var shell = fixture.Shell;
+            var scene = shell.Render(new(850, 500));
+            AssertTrue(shell.Renderer.Activate(FindByKey(shell, scene, "InstanceListButton").Entity));
+            scene = shell.Render(new(850, 500));
+            AssertTrue(HasKey(shell, scene, "LibraryImportModpack"));
+            // The directory chooser keeps a readable width beside the extra action at the minimum window width.
+            AssertTrue(FindByKey(shell, scene, "LibraryChooseDirectory").Rect.Width >= 300);
+            AssertTrue(FindByKey(shell, scene, "LibraryEmpty").Text!.Contains("导入整合包", StringComparison.Ordinal));
+            AssertTrue(shell.Renderer.Activate(FindByKey(shell, scene, "LibraryImportModpack").Entity));
+            fixture.Controller.Versions.WaitUntilIdle().GetAwaiter().GetResult();
+            AssertEqual(1, effects.Imported.Count);
+            AssertEqual(effects.Picked, effects.Imported[0]);
+        }
+        using (var fixture = new LaunchPageFixture(new ImmediateInstanceSource([]), directoryEffects: new DeferredDirectoryPicker()))
+        {
+            fixture.Controller.WaitUntilIdle().GetAwaiter().GetResult();
+            var shell = fixture.Shell;
+            var scene = shell.Render(new(850, 500));
+            AssertTrue(shell.Renderer.Activate(FindByKey(shell, scene, "InstanceListButton").Entity));
+            scene = shell.Render(new(850, 500));
+            AssertFalse(HasKey(shell, scene, "LibraryImportModpack"));
+            AssertEqual("暂无已安装版本", FindByKey(shell, scene, "LibraryEmpty").Text);
+        }
+    }
+
+    private sealed class ModpackImportEffects : IVersionDirectoryEffects
+    {
+        public string Picked { get; } = Path.Combine(Path.GetTempPath(), "pack.mrpack");
+        public List<string> Imported { get; } = [];
+        public bool CanImportModpack => true;
+        public Task<string?> PickDirectoryAsync() => Task.FromResult<string?>(null);
+        public Task<string?> PickModpackFileAsync() => Task.FromResult<string?>(Picked);
+        public void ImportModpack(string file) => Imported.Add(file);
+    }
     private sealed class RecordingVersionDirectoryEffects : IVersionDirectoryEffects
     {
         public List<string> Opened { get; } = [];

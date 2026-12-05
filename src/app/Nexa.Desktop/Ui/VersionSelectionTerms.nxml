@@ -8,6 +8,7 @@
     <Text Key="loading.reading" Content="正在读取目录中的版本…" />
     <Text Key="list.failed" Content="无法读取此目录" />
     <Text Key="list.empty" Content="暂无已安装版本" />
+    <Text Key="list.empty.import" Content="暂无已安装版本。可在“下载”页安装新版本，或点击“导入整合包”，也可以直接把整合包文件拖进窗口。" />
     <Text Key="list.filtered" Content="无匹配版本" />
     <Text Key="version.unavailable" Content="实例信息不可用 · 请修复后启动" />
     <Text Key="delete.body" Content="版本将移入游戏目录的 .recycle 文件夹，可手动恢复。共享资源不会移除。" />

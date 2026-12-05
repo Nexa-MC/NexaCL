@@ -10,6 +10,7 @@
         </StackPanel>
       </Button>
       <Button Key="LibraryAddDirectory" Content="添加文件夹" Label="添加文件夹" Command="ui.versions.browse" Icon="lucide/plus" MaxLines="1" TrimOverflow="true" Class="layout-VersionSelectionPage-LibraryAddDirectory version-base capsule version-add" />
+      <Button Key="LibraryImportModpack" Content="导入整合包" Label="导入整合包" Command="ui.versions.import-modpack" Icon="lucide/package-plus" IsVisible="{data importModpack}" MaxLines="1" TrimOverflow="true" Class="layout-VersionSelectionPage-LibraryImportModpack version-base capsule version-add" />
       <Button Key="LibraryRefresh" Label="刷新版本" Command="ui.versions.refresh" Icon="pcl/refresh" Class="layout-VersionSelectionPage-LibraryRefresh version-base capsule version-refresh" />
     </StackPanel>
     <StackPanel Key="LibraryVersions" Class="layout-VersionSelectionPage-LibraryVersions version-base" IsVisible="{data !loading}">

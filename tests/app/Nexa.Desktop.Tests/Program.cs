@@ -529,6 +529,7 @@ internal static partial class Program
         ("version transfer selection supports toggle range and filter cleanup", VersionTransferSelectionSupportsRanges),
         (nameof(VersionTemplatesRetainDraftsRowsScopesAndLiteralNames), VersionTemplatesRetainDraftsRowsScopesAndLiteralNames),
         ("version selection bounds large lists and keeps logical transfers", VersionSelectionBoundsLargeListsAndKeepsLogicalTransfers),
+        ("version selection imports a modpack from the library", VersionSelectionImportsModpackFromLibrary),
         ("version selection uses the captured directory for launch and restores each selection", VersionSelectionUsesDirectoryQualifiedLaunch),
         ("version list remains compact searchable and scrollable with distinct icons", VersionListKeepsCompactGeometryAndIcons),
         ("directory pickers cannot publish after leaving the version page", VersionDirectoryPickerDiscardsLateResult),
