@@ -22,9 +22,9 @@ public sealed partial class AvaloniaUiShellWindow : Window
     // Shadow space outside the preserved scene viewport, expressed in DIPs. Kept just large
     // enough for the shadow: the transparent ring still belongs to the window and would
     // otherwise swallow clicks meant for whatever is behind it.
-    private const double ChromeMargin = 12;
+    internal const double ChromeMargin = 12;
     // The compositor owns the large radius; opaque fallback uses the same native region.
-    private const double ChromeCornerRadius = 12;
+    internal const double ChromeCornerRadius = 12;
     private const double CloseIconSize = 112;
 
 

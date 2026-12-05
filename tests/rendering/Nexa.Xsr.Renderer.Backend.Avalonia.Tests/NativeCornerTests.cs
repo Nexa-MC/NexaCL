@@ -345,14 +345,17 @@ internal static partial class Program
         // Native pixel bounds round fractional DIPs at scales such as 125%.
         AssertTrue(Math.Abs(width - window.Surface.Bounds.Width) <= 1 / window.RenderScaling);
         AssertTrue(Math.Abs(height - window.Surface.Bounds.Height) <= 1 / window.RenderScaling);
+        // Follow the product's shadow ring and corner instead of copying their values, so a
+        // deliberate chrome resize does not read as a restoration regression.
+        const double margin = AvaloniaUiShellWindow.ChromeMargin, radius = AvaloniaUiShellWindow.ChromeCornerRadius;
         var root = (Control)window.Content!;
-        AssertEqual(new Size(window.Surface.Bounds.Width + 48, window.Surface.Bounds.Height + 48), root.Bounds.Size);
-        AssertEqual(new Point(24, 24), window.Surface.TranslatePoint(default, root)!.Value);
-        AssertEqual(new Point(0, 0), root.TranslatePoint(new Point(24, 24), window.Surface)!.Value);
+        AssertEqual(new Size(window.Surface.Bounds.Width + 2 * margin, window.Surface.Bounds.Height + 2 * margin), root.Bounds.Size);
+        AssertEqual(new Point(margin, margin), window.Surface.TranslatePoint(default, root)!.Value);
+        AssertEqual(new Point(0, 0), root.TranslatePoint(new Point(margin, margin), window.Surface)!.Value);
         AssertTrue(window.Background is ISolidColorBrush { Color.A: 0 });
         var chrome = (Border)window.Surface.Parent!.Parent!;
-        AssertEqual(new CornerRadius(24), chrome.CornerRadius);
-        AssertTrue(chrome.Clip is RectangleGeometry { RadiusX: 24, RadiusY: 24 });
+        AssertEqual(new CornerRadius(radius), chrome.CornerRadius);
+        AssertTrue(chrome.Clip is RectangleGeometry { RadiusX: radius, RadiusY: radius });
         AssertTrue(chrome.Background is LinearGradientBrush background && background.GradientStops.All(stop => stop.Color.A == 255));
     }
     private static void VerifyNoClientCornerClipping(AvaloniaUiShellWindow window)
