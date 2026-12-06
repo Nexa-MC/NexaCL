@@ -15,13 +15,13 @@
         <StackPanel Class="world-field">
           <Text Content="新版整合包" Class="world-field-label" />
           <TextInput Key="ModpackUpdate.Archive" Label="新版整合包路径" Placeholder="新版整合包的完整文件路径" Class="world-input" />
+          <Button Key="ModpackUpdate.Pick" Content="选择新版整合包" Command="ui.settings.management.action" Class="settings-catalog-action world-button-health" IsVisible="{data picker}" Enabled="{data enabled}" />
         </StackPanel>
-        <Button Key="ModpackUpdate.Pick" Content="选择新版整合包" Command="ui.settings.management.action" Class="settings-catalog-action world-button-health" IsVisible="{data picker}" Enabled="{data enabled}" />
         <StackPanel Class="world-field">
-          <Text Content="原整合包（旧安装未记录文件清单时选择）" Class="world-field-label" />
-          <TextInput Key="ModpackUpdate.Original" Label="原整合包路径" Placeholder="已有文件清单时无需填写" Class="world-input" />
+          <Text Content="原整合包（可选）" Class="world-field-label" />
+          <TextInput Key="ModpackUpdate.Original" Label="原整合包路径" Placeholder="仅旧安装未记录文件清单时需要" Class="world-input" />
+          <Button Key="ModpackUpdate.PickOriginal" Content="选择原整合包" Command="ui.settings.management.action" Class="settings-catalog-action world-button-health" IsVisible="{data picker}" Enabled="{data enabled}" />
         </StackPanel>
-        <Button Key="ModpackUpdate.PickOriginal" Content="选择原整合包" Command="ui.settings.management.action" Class="settings-catalog-action world-button-health" IsVisible="{data picker}" Enabled="{data enabled}" />
         <CheckBox Key="ModpackUpdate.Optional" Label="包含可选文件" Content="包含可选文件" Checked="{data optional}" Command="ui.settings.management.action" Class="world-category" Enabled="{data enabled}" />
 <Dynamic Key="ModpackUpdate.OptionalFiles" Class="world-rows" />
         <CheckBox Key="ModpackUpdate.Replace" Label="替换已修改的模组，保留原文件备份" Content="替换已修改的模组（原文件会备份）" Checked="{data replace}" Command="ui.settings.management.action" Class="world-category" Enabled="{data enabled}" />

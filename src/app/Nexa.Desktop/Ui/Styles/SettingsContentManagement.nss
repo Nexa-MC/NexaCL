@@ -21,6 +21,8 @@
 .settings-content-pill { Height: 32; CornerRadius: 8; Background: #e0eafd; Foreground: #0b5bcb; HoverExpand: true; }
 .settings-content-selection-mark { Width: 3; Height: 28; Margin: 5,0,0,0; HorizontalAlignment: Start; Background: #0b5bcb; Foreground: #0b5bcb; CornerRadius: 1.5; Surface: Solid; }
 .settings-content-empty { Height: 48; FontSize: 13; Foreground: #5e6e82; }
+.settings-content-overview-open { Margin: 0,8,0,0; }
+.settings-content-overview-modpack { Margin: 0,20,0,4; }
 .settings-content-facts { Orientation: Vertical; Spacing: 0; }
 .settings-content-fact { Orientation: Horizontal; Spacing: 20; }
 .settings-content-fact-label { Width: 90; Height: 28; FontSize: 12; Foreground: #5e6e82; }

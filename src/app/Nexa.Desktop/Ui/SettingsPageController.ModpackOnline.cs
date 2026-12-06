@@ -76,10 +76,11 @@ internal sealed partial class SettingsPageController
             ["version"] = info.InstalledVersion?.Number ?? WorldTerm("unrecorded"),
             ["description"] = project.DisplayDescription.Length > 1200 ? project.DisplayDescription[..1200] : project.DisplayDescription
         }) : "";
+        void Line(string line) => text = text.Length == 0 ? line : text + "\n" + line;
         string? notice = _modpackOnlineError ?? info.Notice;
-        if (notice is not null) text += "\n" + notice;
-        if (info.IsStale) text += "\n" + WorldTerm("modpack.online.stale");
-        else if (info.Project is not null && info.InstalledVersion is not null && info.Versions.Count == 0 && string.IsNullOrWhiteSpace(info.Notice)) text += "\n" + WorldTerm("modpack.online.latest");
+        if (!string.IsNullOrWhiteSpace(notice)) Line(notice);
+        if (info.IsStale) Line(WorldTerm("modpack.online.stale"));
+        else if (info.Project is not null && info.InstalledVersion is not null && info.Versions.Count == 0 && string.IsNullOrWhiteSpace(info.Notice)) Line(WorldTerm("modpack.online.latest"));
         return text;
     }
     private void BuildModpackOnline(Dictionary<string, XsrUiEntityId> nodes, bool enabled)
