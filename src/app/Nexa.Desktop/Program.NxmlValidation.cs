@@ -733,6 +733,11 @@ internal static partial class Program
                 }
                 catch (OperationCanceledException) when (timeout.IsCancellationRequested)
                 {
+                    var rowsHost = Find("JavaMinecraftVersions");
+                    var rows = shell.Tree.Children(rowsHost).Take(4).Select(child => shell.Tree.Name(child));
+                    string typed = shell.Tree.GetComponent<XsrUiTextInput>(Find("JavaInstallVersionInput"))?.ReadDraft() ?? "";
+                    Console.Error.WriteLine("Launch/install validation timed out waiting for " + key + ": draft=" + typed.Length
+                        + " rows=" + shell.Tree.Children(rowsHost).Count + " [" + string.Join(",", rows) + "] " + controller.DescribeInstallCatalogForValidation());
                     throw new InvalidOperationException("Timed out waiting for launch/install validation element: " + key);
                 }
             }
