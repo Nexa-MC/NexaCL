@@ -278,9 +278,15 @@ internal static partial class Program
                 var scrollNode = scene.Nodes.Single(node => node.Entity == scrollEntity);
                 bool horizontal = shell.Tree.GetComponent<XsrUiStackPanel>(scrollEntity)?.Direction == XsrUiOrientation.Horizontal;
                 double delta = target is { } hidden && (horizontal ? hidden.Rect.X < scrollNode.Rect.X : hidden.Rect.Y < scrollNode.Rect.Y) ? -120 : 120;
-                Require(shell.Renderer.PointerScroll(new(scrollNode.Rect.X + Math.Min(20, scrollNode.Rect.Width / 2),
-                    scrollNode.Rect.Y + Math.Min(20, scrollNode.Rect.Height / 2)), horizontal ? 0 : delta, horizontal ? delta : 0),
-                    "The actual settings scroll owner did not accept a viewport gesture.");
+                var gesture = new XsrUiPoint(scrollNode.Rect.X + Math.Min(20, scrollNode.Rect.Width / 2),
+                    scrollNode.Rect.Y + Math.Min(20, scrollNode.Rect.Height / 2));
+                if (!shell.Renderer.PointerScroll(gesture, horizontal ? 0 : delta, horizontal ? delta : 0))
+                {
+                    var scroll = shell.Tree.GetComponent<XsrUiScroll>(scrollEntity);
+                    var hit = scene.Nodes.LastOrDefault(node => node.Rect.Contains(gesture));
+                    throw new InvalidOperationException(FormattableString.Invariant(
+                        $"The actual settings scroll owner did not accept a viewport gesture: target={shell.Tree.Name(entity)} owner={shell.Tree.Name(scrollEntity)} pass={pass} delta={delta} offset={scroll?.OffsetY} owner={scrollNode.Rect} content={scrollNode.Scroll?.ContentHeight} targetRect={target?.Rect} clip={target?.ClipRect} top={shell.Tree.Name(hit.Entity)}"));
+                }
             }
             throw new InvalidOperationException("The controlled settings target did not enter the viewport: " + shell.Tree.Name(entity));
         }
