@@ -925,22 +925,22 @@ internal static partial class Program
             XsrUiScene scene = shell.Render(new XsrUiSize(1280, 800));
             try
             {
-            if (validateThemes)
-                await ValidateThemesAsync(shell, themes, settingsPage, uiIntents, host.StateStore).ConfigureAwait(false);
-            else
-            {
-                await ValidateDynamicNetworkPageAsync(shell, settingsPage, uiIntents).ConfigureAwait(false);
-                await ValidateDynamicLaunchInstallAsync().ConfigureAwait(false);
-                await ValidateDynamicLaunchInstallAsync(country: "CN").ConfigureAwait(false);
-                await ValidateDynamicSettingsMigrationAsync(shell, host.StateStore, uiIntents).ConfigureAwait(false);
-                ValidateDynamicTaskPage(shell, taskCenterPage, host.Tasks, uiIntents);
-                ValidateDynamicDock(shell, host.StateStore);
-                ValidateDynamicGlobalOverlays(shell, host.StateStore, uiIntents, feedback);
-                ValidateDynamicVersionSelection(shell, host.StateStore);
-                ValidateDynamicBootstrap(shell, host.StateStore);
-                ValidateDynamicWardrobe(shell, host.StateStore);
-                ValidateDynamicResources(shell, host.StateStore, uiIntents);
-            }
+                if (validateThemes)
+                    await ValidateThemesAsync(shell, themes, settingsPage, uiIntents, host.StateStore).ConfigureAwait(false);
+                else
+                {
+                    await ValidateDynamicNetworkPageAsync(shell, settingsPage, uiIntents).ConfigureAwait(false);
+                    await ValidateDynamicLaunchInstallAsync().ConfigureAwait(false);
+                    await ValidateDynamicLaunchInstallAsync(country: "CN").ConfigureAwait(false);
+                    await ValidateDynamicSettingsMigrationAsync(shell, host.StateStore, uiIntents).ConfigureAwait(false);
+                    ValidateDynamicTaskPage(shell, taskCenterPage, host.Tasks, uiIntents);
+                    ValidateDynamicDock(shell, host.StateStore);
+                    ValidateDynamicGlobalOverlays(shell, host.StateStore, uiIntents, feedback);
+                    ValidateDynamicVersionSelection(shell, host.StateStore);
+                    ValidateDynamicBootstrap(shell, host.StateStore);
+                    ValidateDynamicWardrobe(shell, host.StateStore);
+                    ValidateDynamicResources(shell, host.StateStore, uiIntents);
+                }
             }
             catch (Exception failure) when (failure is InvalidOperationException or InvalidDataException)
             {
