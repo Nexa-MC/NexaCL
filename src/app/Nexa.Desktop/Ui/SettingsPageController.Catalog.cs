@@ -112,6 +112,7 @@ internal sealed partial class SettingsPageController
             ["instance"] = "SettingsInstanceJava." + key,
             ["instanceSelected"] = "false",
             ["javaPolicy"] = "",
+            ["hasJavaPolicy"] = "false",
         });
         nodes = CatalogNodes(inputRoot);
         var apply = nodes["SettingsEdit." + key];
