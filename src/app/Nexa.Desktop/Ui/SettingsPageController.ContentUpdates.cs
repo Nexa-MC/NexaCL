@@ -50,7 +50,7 @@ internal sealed partial class SettingsPageController
     private void BuildContentUpdateActions(XsrUiEntityId parent)
     {
         if (_resourceCommands?.TryResolve(ResourceCatalogContract.UpdateContentBatch, out _) != true) return;
-        _contentUpdateWorkspace = AppendContent(parent, "SettingsContentUpdates.d.nxml", new() { ["caption"] = "", ["clearEnabled"] = "false", ["updateEnabled"] = "false", ["enabled"] = ContentFlag(_managementWrite is null) });
+        _contentUpdateWorkspace = AppendContent(parent, "SettingsContentUpdates.d.nxml", new() { ["caption"] = "", ["visible"] = "false", ["clearEnabled"] = "false", ["updateEnabled"] = "false", ["enabled"] = "false" });
         var nodes = ContentNodes(_contentUpdateWorkspace); _contentSelectionCount = nodes["ContentSelectionCount"]; _contentSelectionClear = nodes["ContentSelectionClear"]; _contentSelectionUpdate = nodes[ContentKey("updateSelected")];
         BindContentAction(nodes, "ContentSelectionClear", () => { _selectedContentUpdates.Clear(); _contentSelectionAnchor = null; UpdateContentSelectionPresentation(); });
         BindContentAction(nodes, ContentKey("updateSelected"), () => DispatchContentUpdates(selectedOnly: true));
@@ -112,8 +112,11 @@ internal sealed partial class SettingsPageController
         if (!_contentSelectionCount.IsAssigned || !_shell.Tree.IsAlive(_contentSelectionCount)) return;
         int count = _selectedContentUpdates.Count(query => query.InstanceDirectory == _instance && query.PageId == _selected);
         int updates = _onlineList.Count(pair => pair.Key.InstanceDirectory == _instance && pair.Key.PageId == _selected && _selectedContentUpdates.Contains(pair.Key) && pair.Value.UpdateVersion is not null);
+        bool anyUpdate = _onlineList.Any(pair => pair.Key.InstanceDirectory == _instance && pair.Key.PageId == _selected && pair.Value.UpdateVersion is not null);
+        bool hasContent = _management?.Contents.FirstOrDefault(item => item.PageId == _selected) is { Entries.Count: > 0 };
         ReloadContent(_contentUpdateWorkspace, ("caption", count == 0 ? ContentTerm("selectionHint") : ContentFormat("SelectionCount", ("count", count.ToString(System.Globalization.CultureInfo.CurrentCulture)), ("updates", updates.ToString(System.Globalization.CultureInfo.CurrentCulture)))),
-            ("clearEnabled", ContentFlag(count > 0)), ("updateEnabled", ContentFlag(updates > 0 && _managementWrite is null)), ("enabled", ContentFlag(_managementWrite is null)));
+            ("clearEnabled", ContentFlag(count > 0)), ("updateEnabled", ContentFlag(updates > 0 && _managementWrite is null)), ("enabled", ContentFlag(anyUpdate && _managementWrite is null)),
+            ("visible", ContentFlag(hasContent)));
     }
 
     private void BuildContentUpdateHistory(XsrUiEntityId parent, InstanceManagementSnapshot snapshot)
