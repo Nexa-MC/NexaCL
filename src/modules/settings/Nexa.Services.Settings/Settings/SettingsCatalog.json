@@ -497,7 +497,7 @@
     "scope": "global",
     "page": "game",
     "section": "资源与性能",
-    "label": "逻辑处理器集合（留空使用系统默认）",
+    "label": "逻辑处理器集合",
     "kind": "Setting",
     "key": "game.cpu-sets",
     "developer": false,

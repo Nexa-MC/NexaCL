@@ -172,6 +172,7 @@
     <Text Key="catalog.scheduling.default" Content="系统默认调度" Localize="false" />
     <Text Key="catalog.scheduling.efficiency" Content="节能调度" Localize="false" />
     <Text Key="catalog.scheduling.background" Content="后台调度" Localize="false" />
+    <Text Key="catalog.copy.cpu-sets" Content="留空使用系统默认，例如 0,2-4" Localize="false" />
     <Text Key="catalog.reasoning.provider" Content="跟随服务商" Localize="false" />
     <Text Key="catalog.reasoning.low" Content="低" Localize="false" />
     <Text Key="catalog.reasoning.medium" Content="中" Localize="false" />
