@@ -824,8 +824,12 @@ internal static partial class Program
         settingsPage.ConfigureUpdates(updateQueries, new(buildInfo.ProductVersion, updateRid, updateChannel), platformActions.OpenHttpsUri,
             automaticUpdate, () => { restartAfterUpdate = true; platformActions.RequestClose(); },
             error => host.Logging.Error("Update", "自动更新失败。", ExceptionDiagnostics.Describe(error)));
-        settingsPage.ConfigureBackgroundUpdates(new Nexa.Platform.Updates.AutomaticUpdateHost().IsSystemInstallation,
-            () => { restartInTrayAfterUpdate = true; platformActions.RequestClose(); });
+        // Headless validation must not race a live release check: an installed build would otherwise
+        // open the update offer dialog over the fixtures whenever the network answers in time.
+        if (!args.Contains("--validate-shell", StringComparer.OrdinalIgnoreCase)
+            && !args.Contains("--validate-themes", StringComparer.OrdinalIgnoreCase))
+            settingsPage.ConfigureBackgroundUpdates(new Nexa.Platform.Updates.AutomaticUpdateHost().IsSystemInstallation,
+                () => { restartInTrayAfterUpdate = true; platformActions.RequestClose(); });
         platformActions.WindowHiddenToTray += settingsPage.NotifyHiddenToTray;
         settingsPage.ConfigureSidecarUpdates(sidecarUpdates, () =>
         {
@@ -919,21 +923,30 @@ internal static partial class Program
             setStage("validate_shell");
             host.Logging.Info("Launcher", "Headless shell validation started viewport=1280x800");
             XsrUiScene scene = shell.Render(new XsrUiSize(1280, 800));
-            if (validateThemes)
-                await ValidateThemesAsync(shell, themes, settingsPage, uiIntents, host.StateStore).ConfigureAwait(false);
-            else
+            try
             {
-                await ValidateDynamicNetworkPageAsync(shell, settingsPage, uiIntents).ConfigureAwait(false);
-                await ValidateDynamicLaunchInstallAsync().ConfigureAwait(false);
-                await ValidateDynamicLaunchInstallAsync(country: "CN").ConfigureAwait(false);
-                await ValidateDynamicSettingsMigrationAsync(shell, host.StateStore, uiIntents).ConfigureAwait(false);
-                ValidateDynamicTaskPage(shell, taskCenterPage, host.Tasks, uiIntents);
-                ValidateDynamicDock(shell, host.StateStore);
-                ValidateDynamicGlobalOverlays(shell, host.StateStore, uiIntents, feedback);
-                ValidateDynamicVersionSelection(shell, host.StateStore);
-                ValidateDynamicBootstrap(shell, host.StateStore);
-                ValidateDynamicWardrobe(shell, host.StateStore);
-                ValidateDynamicResources(shell, host.StateStore, uiIntents);
+                if (validateThemes)
+                    await ValidateThemesAsync(shell, themes, settingsPage, uiIntents, host.StateStore).ConfigureAwait(false);
+                else
+                {
+                    await ValidateDynamicNetworkPageAsync(shell, settingsPage, uiIntents).ConfigureAwait(false);
+                    await ValidateDynamicLaunchInstallAsync().ConfigureAwait(false);
+                    await ValidateDynamicLaunchInstallAsync(country: "CN").ConfigureAwait(false);
+                    await ValidateDynamicSettingsMigrationAsync(shell, host.StateStore, uiIntents).ConfigureAwait(false);
+                    ValidateDynamicTaskPage(shell, taskCenterPage, host.Tasks, uiIntents);
+                    ValidateDynamicDock(shell, host.StateStore);
+                    ValidateDynamicGlobalOverlays(shell, host.StateStore, uiIntents, feedback);
+                    ValidateDynamicVersionSelection(shell, host.StateStore);
+                    ValidateDynamicBootstrap(shell, host.StateStore);
+                    ValidateDynamicWardrobe(shell, host.StateStore);
+                    ValidateDynamicResources(shell, host.StateStore, uiIntents);
+                }
+            }
+            catch (Exception failure) when (failure is InvalidOperationException or InvalidDataException)
+            {
+                // Validation messages are fixed fixture descriptions; packaged smoke logs redact exception text otherwise.
+                Console.Error.WriteLine("Shell validation failed: " + failure.Message);
+                throw;
             }
             Console.WriteLine($"NXML shell and dynamic network templates validated: {scene.Count} shell semantic nodes.");
             host.Logging.Info("Launcher", $"Headless shell validation completed nodes={scene.Count}");

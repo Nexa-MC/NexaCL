@@ -254,6 +254,19 @@ internal sealed partial class LaunchPageController
             _projections.Signal();
         }, CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
     }
+    /// <summary>Summarises catalogue projection inputs for packaged validation failures; holds no user data.</summary>
+    internal string DescribeInstallCatalogForValidation()
+    {
+        var state = _store.ReadAppliedValue(_installCatalogId) as InstallCatalogState;
+        string catalogs = state is null ? "none" : string.Join(",", state.Catalogs.Select(item =>
+            (item.Loader?.ToString() ?? "game") + ":" + item.Versions.Count + (item.Loading ? ":loading" : "") + (item.Error is null ? "" : ":error")));
+        return "page=" + (_shell.Stage.Navigation.Current == _javaInstallPage) + " sub=" + _activeJavaInstallPage
+            + " chosen=" + _installGameChosen + " edit=" + (_installEdit is not null) + " search=" + _catalogSearch.Length
+            + " request=" + _catalogRequest + " cache=" + string.Join(",", _catalogCache.Keys)
+            + " stateRev=" + (state?.Revision ?? -1) + " seenRev=" + _catalogStateRevision + " catalogs=" + catalogs
+            + " task=" + _installCatalogTask.Status + " first=" + _catalogFirst + " count=" + _catalogCount
+            + " filteredRev=" + _filteredRevision + " passes=" + ProjectionPasses;
+    }
     private void ProjectInstallCatalog()
     {
         if (_shell.Stage.Navigation.Current != _javaInstallPage || _installCatalogCommands is null) return;

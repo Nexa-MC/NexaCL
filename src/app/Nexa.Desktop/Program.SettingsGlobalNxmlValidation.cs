@@ -278,9 +278,28 @@ internal static partial class Program
                 var scrollNode = scene.Nodes.Single(node => node.Entity == scrollEntity);
                 bool horizontal = shell.Tree.GetComponent<XsrUiStackPanel>(scrollEntity)?.Direction == XsrUiOrientation.Horizontal;
                 double delta = target is { } hidden && (horizontal ? hidden.Rect.X < scrollNode.Rect.X : hidden.Rect.Y < scrollNode.Rect.Y) ? -120 : 120;
-                Require(shell.Renderer.PointerScroll(new(scrollNode.Rect.X + Math.Min(20, scrollNode.Rect.Width / 2),
-                    scrollNode.Rect.Y + Math.Min(20, scrollNode.Rect.Height / 2)), horizontal ? 0 : delta, horizontal ? delta : 0),
-                    "The actual settings scroll owner did not accept a viewport gesture.");
+                var gesture = new XsrUiPoint(scrollNode.Rect.X + Math.Min(20, scrollNode.Rect.Width / 2),
+                    scrollNode.Rect.Y + Math.Min(20, scrollNode.Rect.Height / 2));
+                if (!shell.Renderer.PointerScroll(gesture, horizontal ? 0 : delta, horizontal ? delta : 0))
+                {
+                    var scroll = shell.Tree.GetComponent<XsrUiScroll>(scrollEntity);
+                    var hit = scene.Nodes.LastOrDefault(node => node.Rect.Contains(gesture));
+                    var cover = new List<string>();
+                    if (hit.Entity.IsAssigned)
+                    {
+                        var dialog = hit.Entity;
+                        for (var up = hit.Entity; up.IsAssigned; up = shell.Tree.Parent(up))
+                            if (shell.Tree.Name(up) is { } upName && upName.Contains("Dialog", StringComparison.Ordinal)) dialog = up;
+                        shell.Tree.Walk(dialog, child =>
+                        {
+                            if (cover.Count < 12 && (shell.Tree.Name(child) is { Length: > 0 } || shell.Tree.GetComponent<XsrUiText>(child) is not null))
+                                cover.Add(shell.Tree.Name(child) + "=" + shell.Tree.GetComponent<XsrUiText>(child)?.Content);
+                            return true;
+                        });
+                    }
+                    throw new InvalidOperationException(FormattableString.Invariant(
+                        $"The actual settings scroll owner did not accept a viewport gesture: target={shell.Tree.Name(entity)} owner={shell.Tree.Name(scrollEntity)} pass={pass} delta={delta} offset={scroll?.OffsetY} owner={scrollNode.Rect} content={scrollNode.Scroll?.ContentHeight} targetRect={target?.Rect} clip={target?.ClipRect} top={shell.Tree.Name(hit.Entity)} cover=[{string.Join(" | ", cover)}]"));
+                }
             }
             throw new InvalidOperationException("The controlled settings target did not enter the viewport: " + shell.Tree.Name(entity));
         }
