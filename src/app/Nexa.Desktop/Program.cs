@@ -919,6 +919,8 @@ internal static partial class Program
             setStage("validate_shell");
             host.Logging.Info("Launcher", "Headless shell validation started viewport=1280x800");
             XsrUiScene scene = shell.Render(new XsrUiSize(1280, 800));
+            try
+            {
             if (validateThemes)
                 await ValidateThemesAsync(shell, themes, settingsPage, uiIntents, host.StateStore).ConfigureAwait(false);
             else
@@ -934,6 +936,13 @@ internal static partial class Program
                 ValidateDynamicBootstrap(shell, host.StateStore);
                 ValidateDynamicWardrobe(shell, host.StateStore);
                 ValidateDynamicResources(shell, host.StateStore, uiIntents);
+            }
+            }
+            catch (Exception failure) when (failure is InvalidOperationException or InvalidDataException)
+            {
+                // Validation messages are fixed fixture descriptions; packaged smoke logs redact exception text otherwise.
+                Console.Error.WriteLine("Shell validation failed: " + failure.Message);
+                throw;
             }
             Console.WriteLine($"NXML shell and dynamic network templates validated: {scene.Count} shell semantic nodes.");
             host.Logging.Info("Launcher", $"Headless shell validation completed nodes={scene.Count}");
