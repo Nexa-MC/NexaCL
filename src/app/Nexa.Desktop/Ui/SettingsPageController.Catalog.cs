@@ -100,7 +100,7 @@ internal sealed partial class SettingsPageController
         {
             ["input"] = "SettingsInput." + key,
             ["label"] = entry.Label,
-            ["placeholder"] = key switch { "java.runtime" => CatalogCopy("catalog.copy.d8d98ef47e23d67c"), "game.memory" => CatalogCopy("catalog.copy.17fc89da68477c26"), _ => entry.Label },
+            ["placeholder"] = key switch { "java.runtime" => CatalogCopy("catalog.copy.d8d98ef47e23d67c"), "game.memory" => CatalogCopy("catalog.copy.17fc89da68477c26"), "game.cpu-sets" => CatalogCopy("catalog.copy.cpu-sets"), _ => entry.Label },
             ["maximum"] = key == "game.wrapper" ? "32768" : "2048",
             ["apply"] = "SettingsEdit." + key,
             ["mode"] = "SettingsMode." + key,

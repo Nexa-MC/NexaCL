@@ -355,7 +355,6 @@ internal sealed partial class SettingsPageController : IDisposable
         }
         if (_instanceDirectory is not null && _selected == "game")
         {
-            BuildInstanceDevelopmentMode();
             BuildLaunchProfiles();
         }
         var groups = available.GroupBy(item => (Section: item.DeveloperOnly ? CatalogCopy("catalog.copy.38084d301e3f1a31")
@@ -367,6 +366,7 @@ internal sealed partial class SettingsPageController : IDisposable
             var cardContent = AppendSettingGroup(section, section.Key.Section);
             if (_instanceDirectory is not null && section.Key.Section == CatalogCopy("catalog.copy.2720b4221e5e4ca3")) BuildJavaInventory(cardContent);
         }
+        if (_instanceDirectory is not null && _selected == "game") BuildInstanceDevelopmentMode();
         if (_instanceDirectory is null && _selected == "network") BuildProxyPreferences();
         if (_instanceDirectory is null && _selected == "privacy") { BuildDiskLogActions(); BuildPrivacyDiagnosticExport(); }
         if (_instanceDirectory is null && _selected == "storage") { BuildContentWorkspace(); BuildLauncherMigration(); }
