@@ -433,7 +433,7 @@ internal static partial class Program
         ("Java registration picker retires on navigation and dispatches captured revision", JavaRegistrationPickerRetiresOnNavigationAndDispatchesCapturedRevision),
         ("Presentation settings apply outside navigation and preserve activity policy", PresentationSettingsApplyWithoutNavigation),
         ("retired low power facts cannot override presentation preferences", RetiredLowPowerFactsCannotOverridePresentationPreferences),
-        ("Java vendor selector fits and scrolls in a narrow window", JavaVendorSelectorFitsAndScrollsInNarrowWindow),
+        ("Java vendor selector wraps inside a narrow window", JavaVendorSelectorWrapsInsideNarrowWindow),
         ("Settings pointer selection scrolls fully visible options", SettingsPointerSelectionScrollsFullyVisibleOptions),
         ("version settings use scoped controls and inset forms", VersionSettingsUseScopedControlsAndInsetForms),
         ("instance Java inventory writes only the selected instance", InstanceJavaInventoryWritesOnlySelectedInstance),
