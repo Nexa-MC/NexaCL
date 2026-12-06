@@ -6,9 +6,9 @@
         <Button Key="SettingsCheckUpdate" Label="检查所有更新" Content="检查更新" Command="ui.settings.update.check" Enabled="{data canCheck}" Class="settings-custom-update-check" />
       </StackPanel>
       <Text Content="通道 · {data channel}　上次检查：{data lastCheck}" Class="settings-custom-update-note" />
-      <StackPanel Orientation="Horizontal" Spacing="12">
-        <Button Key="SettingsInstallAllUpdates" Content="下载并安装全部" Command="ui.settings.update.all" Enabled="{data canInstallAll}" Width="160" Height="40" Class="settings-catalog-action" />
-        <Button Key="SettingsRestartAllUpdates" Content="重新启动以完成更新" Command="ui.settings.update.restartAll" Enabled="{data canRestartAll}" Width="200" Height="40" Class="settings-catalog-action" />
+      <StackPanel Orientation="Horizontal" Spacing="12" IsVisible="{data showBulkActions}">
+        <Button Key="SettingsInstallAllUpdates" IsVisible="{data showInstallAll}" Content="下载并安装全部" Command="ui.settings.update.all" Enabled="{data canInstallAll}" Width="160" Height="40" Class="settings-catalog-action" />
+        <Button Key="SettingsRestartAllUpdates" IsVisible="{data showRestartAll}" Content="重新启动以完成更新" Command="ui.settings.update.restartAll" Enabled="{data canRestartAll}" Width="200" Height="40" Class="settings-catalog-action" />
       </StackPanel>
       <StackPanel Key="SettingsLauncherUpdateRow" Background="#F4F6FA" Surface="Solid" CornerRadius="8">
         <StackPanel Margin="16" Spacing="10">

@@ -13,6 +13,26 @@ internal static partial class Program
     private static void UnifiedUpdatesSerializeFailuresAndRestart()
     { RunUnifiedUpdateQueue(false); RunUnifiedUpdateQueue(true); }
 
+    private static void UpdateCenterHidesIdleBulkActions()
+    {
+        using var fixture = new LaunchPageFixture(new ImmediateInstanceSource([]));
+        using var settings = new SettingsPageController(fixture.Shell, fixture.Intents, fixture.Foundation.Queries,
+            fixture.Foundation.Commands, fixture.Store, fixture.Feedback);
+        fixture.Shell.Renderer.ReducedMotion = true;
+        var queries = new XsrQueryRouterBuilder();
+        queries.Register<NexaUpdateQuery, NexaUpdateStatus>(NexaUpdateContract.Check, (_, _) => new(XsrResult.Success(new NexaUpdateStatus(null))));
+        settings.ConfigureUpdates(queries.Build(new NoopDispatchObserver()), new("2.0.0.alpha.29", "linux-x64", "alpha"), _ => { }, null, () => { }, _ => { });
+        fixture.Shell.Stage.Navigation.Replace(settings.Page);
+        var scene = fixture.Shell.Render(new(1040, 1200));
+        Emit(fixture.Intents, "ui.settings.section", FindByKey(fixture.Shell, scene, "SettingsNav.advanced").Entity);
+        Emit(fixture.Intents, "ui.settings.update.check", FindByKey(fixture.Shell, fixture.Shell.Render(new(1040, 1200)), "SettingsCheckUpdate").Entity);
+        AssertTrue(SpinWait.SpinUntil(() => fixture.Shell.Render(new(1040, 1200)).Nodes.Any(node => node.Text == "此通道没有可用的新版本。"), TimeSpan.FromSeconds(5)));
+        scene = fixture.Shell.Render(new(1040, 1200));
+        AssertTrue(HasKey(fixture.Shell, scene, "SettingsCheckUpdate"));
+        AssertFalse(HasKey(fixture.Shell, scene, "SettingsInstallAllUpdates"));
+        AssertFalse(HasKey(fixture.Shell, scene, "SettingsRestartAllUpdates"));
+    }
+
     private static void RunUnifiedUpdateQueue(bool changeChannelDuringInstall)
     {
         using var fixture = new LaunchPageFixture(new ImmediateInstanceSource([]));
