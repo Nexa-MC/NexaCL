@@ -10,6 +10,7 @@
         </StackPanel>
       </Button>
       <Button Key="LibraryAddDirectory" Content="添加文件夹" Label="添加文件夹" Command="ui.versions.browse" Icon="lucide/plus" MaxLines="1" TrimOverflow="true" Class="layout-VersionSelectionPage-LibraryAddDirectory version-base capsule version-add" />
+      <Button Key="LibraryImportModpack" Content="导入整合包" Label="导入整合包" Command="ui.versions.import-modpack" Icon="lucide/package-plus" IsVisible="{data importModpack}" MaxLines="1" TrimOverflow="true" Class="layout-VersionSelectionPage-LibraryImportModpack version-base capsule version-add" />
       <Button Key="LibraryRefresh" Label="刷新版本" Command="ui.versions.refresh" Icon="pcl/refresh" Class="layout-VersionSelectionPage-LibraryRefresh version-base capsule version-refresh" />
     </StackPanel>
     <StackPanel Key="LibraryVersions" Class="layout-VersionSelectionPage-LibraryVersions version-base" IsVisible="{data !loading}">
@@ -17,8 +18,8 @@
         <Text Key="LibraryCount" Content="{data count}" Localize="false" MaxLines="1" TrimOverflow="true" Class="layout-VersionSelectionPage-LibraryCount version-base version-detail" />
         <TextInput Key="LibrarySearch" Label="搜索版本" Placeholder="搜索版本" MaximumLength="2048" Class="layout-VersionSelectionPage-LibrarySearch version-base version-input" />
       </StackPanel>
-      <Dynamic Key="LibraryVersionRows" Scroll="true" ScrollGesture="true" ShowsVerticalIndicator="true" StableContent="true" Class="layout-VersionSelectionPage-LibraryVersionRows version-base" />
       <Text Key="LibraryEmpty" Content="{data status}" Localize="false" IsVisible="{data empty}" Class="layout-VersionSelectionPage-LibraryEmpty version-base version-empty" />
+      <Dynamic Key="LibraryVersionRows" Scroll="true" ScrollGesture="true" ShowsVerticalIndicator="true" StableContent="true" Class="layout-VersionSelectionPage-LibraryVersionRows version-base" />
     </StackPanel>
     <LoadingView Key="LibraryLoading" IsVisible="{data loading}">
       <Text Content="正在读取版本列表…" Class="loading-hint" LiveSetting="Polite" />

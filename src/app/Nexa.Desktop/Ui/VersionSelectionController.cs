@@ -15,9 +15,15 @@ internal interface IVersionDirectoryEffects
     void ArmDirectoryDoubleClick(Action openDirectory) { }
     void CancelDirectoryDoubleClick() { }
     Task OpenDirectoryAsync(string directory) => Task.CompletedTask;
+    bool CanImportModpack => false;
+    Task<string?> PickModpackFileAsync() => Task.FromResult<string?>(null);
+    void ImportModpack(string file) { }
 }
-internal sealed class NativeVersionDirectoryEffects(AvaloniaUiPlatformActions actions) : IVersionDirectoryEffects
+internal sealed class NativeVersionDirectoryEffects(AvaloniaUiPlatformActions actions, Action<string>? importModpack = null) : IVersionDirectoryEffects
 {
+    public bool CanImportModpack => importModpack is not null;
+    public Task<string?> PickModpackFileAsync() => actions.PickModpackFileAsync();
+    public void ImportModpack(string file) => importModpack?.Invoke(file);
     public Task<string?> PickDirectoryAsync() => actions.PickDirectoryAsync();
     public void ArmDirectoryDoubleClick(Action openDirectory) => actions.ArmPostNavigationDoubleClick(openDirectory);
     public void CancelDirectoryDoubleClick() => actions.CancelPostNavigationDoubleClick();
@@ -79,7 +85,7 @@ internal sealed partial class VersionSelectionController : IDisposable
         Page = NxmlUiLoader.LoadDetached(DesktopMarkup.Load("VersionSelectionPage.nxml"), shell.Tree, store);
         var slots = Nodes(Page);
         _workspace = Append(slots["VersionSelectionWorkspace"], "VersionSelectionWorkspace.d.nxml", new()
-        { ["loading"] = "false", ["path"] = "", ["name"] = "", ["named"] = "false", ["count"] = "", ["status"] = "", ["empty"] = "false" });
+        { ["loading"] = "false", ["path"] = "", ["name"] = "", ["named"] = "false", ["count"] = "", ["status"] = "", ["empty"] = "false", ["importModpack"] = Flag(effects?.CanImportModpack == true) });
         _dropdown = Append(slots["VersionDirectoryWorkspace"], "VersionDirectoryDropdown.d.nxml", PopupData());
         foreach (var pair in Nodes(Page)) _entities[pair.Key] = pair.Value;
         shell.Tree.SetComponent(_entities["LibraryVersionRows"], new XsrUiFocusNavigation(NavigateVersionFocus));
@@ -144,6 +150,7 @@ internal sealed partial class VersionSelectionController : IDisposable
         }
         else if (command == "ui.versions.dismiss") CloseDropdown();
         else if (command == "ui.versions.browse" && !_picking) _pending = BrowseAsync();
+        else if (command == "ui.versions.import-modpack" && !_picking) _pending = ImportModpackAsync();
         else if (command == "ui.versions.add-path")
         {
             string path = _shell.Tree.GetComponent<XsrUiTextInput>(_entities["LibraryDirectoryInput"])!.ReadDraft().Trim();
@@ -189,6 +196,20 @@ internal sealed partial class VersionSelectionController : IDisposable
         try { await _effects!.OpenDirectoryAsync(directory).ConfigureAwait(false); }
         catch (Exception error) when (error is not OutOfMemoryException and not AccessViolationException)
         { if (!_disposed) _feedback.Error(Format("FolderFailure", new() { ["error"] = error.Message }), localizeMessage: false); }
+    }
+
+    private async Task ImportModpackAsync()
+    {
+        if (_effects is not { CanImportModpack: true } effects) return;
+        _picking = true;
+        try
+        {
+            if (await effects.PickModpackFileAsync().ConfigureAwait(false) is { Length: > 0 } file && !_disposed)
+                effects.ImportModpack(file);
+        }
+        catch (Exception error) when (error is not OutOfMemoryException and not AccessViolationException)
+        { if (!_disposed) _feedback.Error(error.Message, localizeMessage: false); }
+        finally { _picking = false; }
     }
 
     private async Task BrowseAsync()
@@ -275,7 +296,8 @@ internal sealed partial class VersionSelectionController : IDisposable
             ? Format("TransferCount", new() { ["count"] = Number(shown.Count), ["selected"] = Number(_transferSelection.Count) })
             : Format("Count", new() { ["count"] = Number(shown.Count) });
         string status = Copy(snapshot.IsProvisional ? "loading.cached" : snapshot.IsLoading ? "loading.reading"
-            : snapshot.Error is not null ? "list.failed" : snapshot.Instances.Count == 0 ? "list.empty" : "list.filtered");
+            : snapshot.Error is not null ? "list.failed" : snapshot.Instances.Count > 0 ? "list.filtered"
+            : _effects?.CanImportModpack == true ? "list.empty.import" : "list.empty");
         Reload(_workspace, new()
         {
             ["path"] = current.Path,
@@ -284,7 +306,8 @@ internal sealed partial class VersionSelectionController : IDisposable
             ["count"] = count,
             ["status"] = status,
             ["loading"] = Flag(snapshot.IsLoading),
-            ["empty"] = Flag(shown.Count == 0)
+            ["empty"] = Flag(shown.Count == 0),
+            ["importModpack"] = Flag(_effects?.CanImportModpack == true)
         });
         Publish("directory.name", name); Publish("directory.path", current.Path); Publish("directory.named", current.HasName);
         Publish("list.count", count); Publish("list.empty", shown.Count == 0); Publish("list.status", status);

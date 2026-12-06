@@ -761,7 +761,7 @@ internal static partial class Program
             runtime.Commands,
             runtime.Host.StateStore,
             library, feedback, accountCommands: accounts.Commands,
-            directoryEffects: new NativeVersionDirectoryEffects(platformActions), installCatalogCommands: installCatalog.Commands, installCatalogQueries: installCatalog.Queries, installRunCommands: installRun.Commands, recoveryQueries: runtime.Queries);
+            directoryEffects: new NativeVersionDirectoryEffects(platformActions, dropController.OpenFile), installCatalogCommands: installCatalog.Commands, installCatalogQueries: installCatalog.Queries, installRunCommands: installRun.Commands, recoveryQueries: runtime.Queries);
         platformActions.ExtensionShortcutRequested = sidecarNxml.HandleShortcut;
         launchPage.CopyProcessLogText = platformActions.CopyTextAsync;
         using WardrobePageController wardrobePage = new(shell, uiIntents, accounts.Queries!, accounts.Commands, host.StateStore, feedback);
