@@ -20,7 +20,7 @@ internal sealed partial class SettingsPageController
             {
                 string description = value?.Value is { } text && SettingsPolicySchema.TryJavaMajor(text, out int major) ? "Java " + major
                     : value?.Value is { } relative && SettingsPolicySchema.TryRelativeJava(relative, out string path) ? path : "";
-                ReloadCatalog(_autoModeViews[track], ("javaPolicy", description));
+                ReloadCatalog(_autoModeViews[track], ("javaPolicy", description), ("hasJavaPolicy", Flag(description.Length > 0)));
             }
             var selected = instance ? mode.Instance : auto ? mode.Auto : mode.Manual;
             _shell.Tree.GetComponent<XsrUiSegmentedTrack>(track)!.Selected = selected;
