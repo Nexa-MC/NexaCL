@@ -824,8 +824,12 @@ internal static partial class Program
         settingsPage.ConfigureUpdates(updateQueries, new(buildInfo.ProductVersion, updateRid, updateChannel), platformActions.OpenHttpsUri,
             automaticUpdate, () => { restartAfterUpdate = true; platformActions.RequestClose(); },
             error => host.Logging.Error("Update", "自动更新失败。", ExceptionDiagnostics.Describe(error)));
-        settingsPage.ConfigureBackgroundUpdates(new Nexa.Platform.Updates.AutomaticUpdateHost().IsSystemInstallation,
-            () => { restartInTrayAfterUpdate = true; platformActions.RequestClose(); });
+        // Headless validation must not race a live release check: an installed build would otherwise
+        // open the update offer dialog over the fixtures whenever the network answers in time.
+        if (!args.Contains("--validate-shell", StringComparer.OrdinalIgnoreCase)
+            && !args.Contains("--validate-themes", StringComparer.OrdinalIgnoreCase))
+            settingsPage.ConfigureBackgroundUpdates(new Nexa.Platform.Updates.AutomaticUpdateHost().IsSystemInstallation,
+                () => { restartInTrayAfterUpdate = true; platformActions.RequestClose(); });
         platformActions.WindowHiddenToTray += settingsPage.NotifyHiddenToTray;
         settingsPage.ConfigureSidecarUpdates(sidecarUpdates, () =>
         {
