@@ -14,6 +14,8 @@
 .settings-catalog-mode-option { Width: 56; }
 .settings-catalog-selector-surface { Height: 40; }
 .settings-catalog-selector { Orientation: Horizontal; Spacing: 0; Padding: 3; HorizontalAlignment: End; VerticalAlignment: Center; Background: #f1f5fa; Foreground: #2b3340; CornerRadius: 8; Surface: Solid; }
+.settings-catalog-grid { Orientation: Vertical; Spacing: 2; }
+.settings-catalog-grid-row { Orientation: Horizontal; Spacing: 0; }
 .settings-catalog-thumb { Background: #ffffff; Foreground: #2b3340; CornerRadius: 6; Surface: Solid; }
 .settings-catalog-option { Height: 34; FontSize: 12; FontWeight: 450; Foreground: #2b3340; CornerRadius: 6; TextAlignment: Center; Hover: #cfe1fe; Surface: Solid; VerticalAlignment: Center; }
 .settings-catalog-option-selected { Foreground: #0b5bcb; FontWeight: 600; }

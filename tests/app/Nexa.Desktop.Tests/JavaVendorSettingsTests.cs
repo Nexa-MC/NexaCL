@@ -5,7 +5,7 @@ namespace Nexa.Desktop.Tests;
 
 internal static partial class Program
 {
-    private static void JavaVendorSelectorFitsAndScrollsInNarrowWindow()
+    private static void JavaVendorSelectorWrapsInsideNarrowWindow()
     {
         using var fixture = new LaunchPageFixture(new ImmediateInstanceSource([]));
         fixture.Shell.Renderer.ReducedMotion = true;
@@ -27,15 +27,18 @@ internal static partial class Program
         AssertEqual(Nexa.Services.Settings.SettingsPolicySchema.InstanceJavaRuntime,
             fixture.Foundation.Host.SettingsPolicy.Read(new()).Value!.Values.Single(value => value.Key == "java.runtime").Value.Value);
         var selector = FindByKey(fixture.Shell, scene, "SettingsSelector.java.vendor");
-        AssertTrue(selector.Rect.Width < 400);
+        AssertEqual(XsrUiSemanticRole.RadioGroup, selector.Role);
         AssertTrue(selector.Rect.X + selector.Rect.Width <= body.Rect.X + body.Rect.Width);
-        AssertTrue(selector.Scroll!.Value.ContentWidth > selector.Scroll.Value.ViewportWidth);
-        var scroll = fixture.Shell.Tree.GetComponent<XsrUiScroll>(selector.Entity)!;
-        scroll.OffsetX = 10000;
-        fixture.Shell.Tree.MarkDirty(selector.Entity, XsrUiDirtyKinds.Layout);
-        scene = fixture.Shell.Render(new(700, 650));
+        // Long vendor lists wrap into rows instead of hiding options behind a horizontal scroll.
+        var options = scene.Nodes.Where(node => fixture.Shell.Tree.Name(node.Entity).StartsWith("SettingsOption.java.vendor.", StringComparison.Ordinal)).ToArray();
+        AssertEqual(14, options.Length);
+        AssertTrue(options.Select(option => option.Rect.Y).Distinct().Count() > 1);
+        foreach (var option in options)
+        {
+            AssertEqual(XsrUiSemanticRole.RadioButton, option.Role);
+            AssertTrue(option.Rect.X >= selector.Rect.X - .01 && option.Rect.X + option.Rect.Width <= selector.Rect.X + selector.Rect.Width + .01);
+        }
         var last = FindByKey(fixture.Shell, scene, "SettingsOption.java.vendor.Unknown");
-        AssertTrue(last.Rect.X + last.Rect.Width <= selector.Rect.X + selector.Rect.Width + .01);
         var point = new XsrUiPoint(last.Rect.X + last.Rect.Width / 2, last.Rect.Y + last.Rect.Height / 2);
         AssertTrue(fixture.Shell.Renderer.PointerPressed(point));
         AssertTrue(fixture.Shell.Renderer.PointerReleased(point));

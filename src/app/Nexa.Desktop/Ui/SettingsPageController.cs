@@ -317,7 +317,7 @@ internal sealed partial class SettingsPageController : IDisposable
         _catalogViews.Clear(); _inheritRows.Clear(); _autoModeViews.Clear();
         _javaChoices.Clear(); _javaChoiceViews.Clear();
         _javaInventoryGroup = default;
-        _editors.Clear(); _inheritButtons.Clear(); _selectors.Clear(); _autoModes.Clear(); _argumentEditors.Clear(); _argumentActions.Clear(); _choices.Clear();
+        _editors.Clear(); _inheritButtons.Clear(); _selectors.Clear(); _gridSelectors.Clear(); _autoModes.Clear(); _argumentEditors.Clear(); _argumentActions.Clear(); _choices.Clear();
         _hookEditors.Clear(); _hookActions.Clear();
         ResetLaunchProfileControls(); ResetIdentityControls();
         _managementActions.Clear(); _diagnosticControls.Clear(); _diagnosticViews.Clear(); _contentSearch = default; _contentList = default; _contentWindowStart = -1;
