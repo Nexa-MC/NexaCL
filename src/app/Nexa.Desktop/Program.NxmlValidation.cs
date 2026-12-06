@@ -741,6 +741,23 @@ internal static partial class Program
                     throw new InvalidOperationException("Timed out waiting for launch/install validation element: " + key);
                 }
             }
+            async Task WaitForInstallPageVisibleAsync(string key, XsrUiSize viewport)
+            {
+                try
+                {
+                    while (true)
+                    {
+                        await controller.WaitUntilIdle().WaitAsync(timeout.Token).ConfigureAwait(false);
+                        shell.Render(viewport);
+                        if (shell.Tree.GetComponent<XsrUiElement>(Find(key))?.IsVisible != false) return;
+                        await Task.Delay(TimeSpan.FromMilliseconds(10), timeout.Token).ConfigureAwait(false);
+                    }
+                }
+                catch (OperationCanceledException) when (timeout.IsCancellationRequested)
+                {
+                    throw new InvalidOperationException("Timed out waiting for launch/install page: " + key);
+                }
+            }
             var workspace = Find("JavaInstallContent");
             var list = Find("JavaMinecraftVersions");
             var input = Find("JavaInstallVersionInput");
@@ -805,8 +822,22 @@ internal static partial class Program
                     || !ReferenceEquals(reveal, shell.Tree.GetComponent<XsrUiSegmentReveal>(Find("JavaFabricTab"))))
                     throw new InvalidOperationException("Theme/constrained layout lost interactive geometry, drafts or declarative segment state.");
             }
-            intents.Emit(XsrSemanticId.Parse("ui.install.page.fabric"), Find("JavaFabricTab"), XsrCorrelationId.Create());
-            var loader = await WaitForCatalogNodeAsync("CatalogRow:loader:0.16.0", narrow).ConfigureAwait(false);
+            // Loader tabs appear once the chosen game's loader catalogues arrive, and the visible page set can
+            // still change while they do; a selection made against a stale page set is re-issued, as a user would.
+            await WaitForInstallPageVisibleAsync("JavaFabricPage", narrow).ConfigureAwait(false);
+            XsrUiEntityId loader = default;
+            for (int attempt = 0; attempt < 5 && !loader.IsAssigned; attempt++)
+            {
+                intents.Emit(XsrSemanticId.Parse("ui.install.page.fabric"), Find("JavaFabricTab"), XsrCorrelationId.Create());
+                for (int frame = 0; frame < 50 && !loader.IsAssigned; frame++)
+                {
+                    await controller.WaitUntilIdle().WaitAsync(timeout.Token).ConfigureAwait(false);
+                    shell.Render(narrow);
+                    loader = FindLaunchInstallValidationNode(shell, page, "CatalogRow:loader:0.16.0", required: false);
+                    if (!loader.IsAssigned) await Task.Delay(TimeSpan.FromMilliseconds(10), timeout.Token).ConfigureAwait(false);
+                }
+            }
+            if (!loader.IsAssigned) loader = await WaitForCatalogNodeAsync("CatalogRow:loader:0.16.0", narrow).ConfigureAwait(false);
             const string detail = "literal <loader> {data detail} {state private}";
             if (shell.Tree.Parent(loader) != Find("JavaFabricPageRows")
                 || shell.Tree.GetComponent<NxmlDynamicSlot>(Find("JavaFabricPageRows")) is null

@@ -262,7 +262,11 @@ internal static partial class Program
                     break;
                 }
                 if (viewport is not { } visibleViewport)
+                {
+                    // A replaced workspace can still be laying out its new owned rows; give it frames before failing.
+                    if (iteration < 63) { await Task.Delay(10, timeout.Token).ConfigureAwait(false); continue; }
                     throw new InvalidOperationException("Offscreen Settings fixture action has no visible live scroll ancestor: " + key);
+                }
                 bool horizontal = shell.Tree.GetComponent<XsrUiStackPanel>(scrollEntity)?.Direction == XsrUiOrientation.Horizontal;
                 double delta = target is { } hidden
                     ? (horizontal ? hidden.Rect.X < visibleViewport.Rect.X : hidden.Rect.Y < visibleViewport.Rect.Y) ? -120 : 120
