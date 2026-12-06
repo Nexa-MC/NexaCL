@@ -236,6 +236,11 @@ internal sealed partial class SettingsPageController
     private Dictionary<string, string> UpdateCardProjection()
     {
         string? phase = AutomaticUpdateInProgress ? _automaticStatus?.Phase : null;
+        // Bulk actions appear only when they have something to act on; a row of two disabled
+        // buttons beside "no new version" read as a broken update center.
+        bool installable = CanInstallLauncher || SidecarItems.Any(CanInstallSidecar);
+        bool restartable = UpdateNeedsRestart || SidecarItems.Any(item => item.Phase == "restart");
+        bool showInstallAll = installable || UpdateCenterBusy;
         return new()
         {
             ["version"] = _updateQuery?.CurrentVersion ?? CustomCopy("update.unknown"),
@@ -248,8 +253,11 @@ internal sealed partial class SettingsPageController
             ["showSidecarNotice"] = Flag(_sidecarSnapshot?.Phase is "failed" or "unpublished"),
             ["busy"] = Flag(AutomaticUpdateInProgress || _updateReading is not null),
             ["canCheck"] = Flag(!UpdateCenterBusy && _updateQuery is not null),
-            ["canInstallAll"] = Flag(!UpdateCenterBusy && (CanInstallLauncher || SidecarItems.Any(CanInstallSidecar))),
-            ["canRestartAll"] = Flag(!UpdateCenterBusy && (UpdateNeedsRestart || SidecarItems.Any(item => item.Phase == "restart"))),
+            ["canInstallAll"] = Flag(!UpdateCenterBusy && installable),
+            ["canRestartAll"] = Flag(!UpdateCenterBusy && restartable),
+            ["showInstallAll"] = Flag(showInstallAll),
+            ["showRestartAll"] = Flag(restartable),
+            ["showBulkActions"] = Flag(showInstallAll || restartable),
             ["centerBusy"] = Flag(UpdateCenterBusy),
             ["status"] = _queuedLauncherUpdate is not null ? CustomCopy("update.queued") : AutomaticUpdateInProgress ? CustomCopy("update.phase." + (phase is "downloading" or "preparing" or "activating" ? phase : "verifying"))
                 : _updateStatus.Length == 0 ? CustomCopy("update.initial") : _updateStatus,

@@ -475,6 +475,7 @@ internal static partial class Program
         ("Sidecar standalone pages navigate, return and retire", SidecarStandalonePagesNavigateAndRetire),
         ("Host composes without plugin SDK assemblies or a fixed plugin page", HostCompositionIsPluginIndependent),
         ("External theme preview retains ownership across appearance updates", ExternalThemePreviewRetiresOnlyItsOwnPresentation),
+        ("update center hides idle bulk actions", UpdateCenterHidesIdleBulkActions),
         ("Unified updates serialize failures and restart", UnifiedUpdatesSerializeFailuresAndRestart),
         ("Sidecar updates publish only verified complete packages", SidecarUpdatesPublishOnlyVerifiedCompletePackages),
         ("Host and Sidecar share one onboarding sequence and persist selected root", FirstRunAndSidecarShareOneOnboardingSequence),
