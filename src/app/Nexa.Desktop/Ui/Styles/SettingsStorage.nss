@@ -5,7 +5,7 @@
 .settings-storage-move { Width: 112; }
 .settings-storage-action { Width: 84; }
 .settings-storage-cleanup-row { Orientation: Horizontal; Spacing: 12; Padding: 0,6,0,6; }
-.settings-storage-labels { Orientation: Vertical; Spacing: 3; Weight: 1; }
+.settings-storage-labels { Orientation: Vertical; Spacing: 3; Weight: 1; VerticalAlignment: Center; }
 .settings-storage-label { Height: 22; FontSize: 14; FontWeight: 500; Foreground: #2b3340; }
 .settings-storage-cleanup-description { Height: 32; FontSize: 11; Foreground: #5e6e82; WrapText: true; }
 .settings-storage-path-row { Orientation: Horizontal; Spacing: 16; Padding: 0,9,0,9; }
